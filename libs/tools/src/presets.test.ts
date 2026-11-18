@@ -31,7 +31,13 @@ async function dirWith(files: Record<string, unknown>): Promise<string> {
 describe("loadPresets", () => {
   it("loads the shipped presets", async () => {
     const presets = await loadPresets(PRESET_DIR);
-    expect(presets.map((p) => p.id)).toEqual(["distortion_hard", "eq_lowcut", "limiter_loud"]);
+    expect(presets.map((p) => p.id)).toEqual([
+      "distortion_hard",
+      "eq_high_boost",
+      "eq_lowcut",
+      "eq_sub_boost",
+      "limiter_loud",
+    ]);
   });
 
   it("loads a valid file", async () => {

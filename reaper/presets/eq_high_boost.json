@@ -1,0 +1,11 @@
+{
+  "id": "eq_high_boost",
+  "description": "High-shelf boost that brightens everything above the shelf frequency. Raises bands.highMid and bands.high.",
+  "fx": [
+    { "plugin": "ReaEQ (Cockos)", "params": { "Freq-High Shelf 4": { "knob": "frequency" }, "Gain-High Shelf 4": { "knob": "gain" } } }
+  ],
+  "knobs": {
+    "frequency": { "description": "Shelf corner frequency", "unit": "Hz", "min": 2000, "max": 12000, "default": 5000 },
+    "gain": { "description": "Boost above the corner", "unit": "dB", "min": 0, "max": 12, "default": 6 }
+  }
+}
