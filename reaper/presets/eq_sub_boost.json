@@ -1,0 +1,11 @@
+{
+  "id": "eq_sub_boost",
+  "description": "Low-shelf boost that lifts the sub and low end below the shelf frequency. Raises bands.sub; place it before distortion so the boosted low end is the part that gets driven.",
+  "fx": [
+    { "plugin": "ReaEQ (Cockos)", "params": { "Freq-Low Shelf": { "knob": "frequency" }, "Gain-Low Shelf": { "knob": "gain" } } }
+  ],
+  "knobs": {
+    "frequency": { "description": "Shelf corner frequency", "unit": "Hz", "min": 30, "max": 150, "default": 70 },
+    "gain": { "description": "Boost below the corner", "unit": "dB", "min": 0, "max": 12, "default": 6 }
+  }
+}
