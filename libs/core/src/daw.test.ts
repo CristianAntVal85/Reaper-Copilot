@@ -70,6 +70,9 @@ describe("FxChain and AppliedFxChain", () => {
   it("validate their shape", () => {
     expect(FxChainSchema.safeParse([{ plugin: "ReaEQ (Cockos)", params: [{ name: "a", value: 1 }] }]).success).toBe(true);
     expect(FxChainSchema.safeParse([{ plugin: "", params: [] }]).success).toBe(false);
+    expect(FxChainSchema.safeParse([{ plugin: "Vital (Vital Audio)", params: [{ name: "a", option: "On" }] }]).success).toBe(true);
+    expect(FxChainSchema.safeParse([{ plugin: "Vital (Vital Audio)", params: [{ name: "a", option: "" }] }]).success).toBe(false);
+    expect(FxChainSchema.safeParse([{ plugin: "x", params: [{ name: "a", option: "On", value: 1 }] }]).success).toBe(false);
     expect(AppliedFxChainSchema.safeParse({ trackId: GUID, fx: [{ plugin: "p", params: [{ name: "a", text: "1.0" }], config: [] }] }).success).toBe(true);
     expect(AppliedFxChainSchema.safeParse({ trackId: GUID, fx: [{ plugin: "p", params: [] }] }).success).toBe(false);
   });
@@ -151,5 +154,15 @@ describe("MidiClipSpecSchema", () => {
     expect(MidiClipSpecSchema.safeParse({ ...spec, notes: [{ ...note, pitch: 128 }] }).success).toBe(false);
     expect(MidiClipSpecSchema.safeParse({ ...spec, name: "bad\nname" }).success).toBe(false);
     expect(MidiClipSpecSchema.safeParse({ ...spec, name: "Bass" }).success).toBe(true);
+  });
+});
+
+describe("preset option parameters", () => {
+  const base = { id: "s", description: "d", fx: [{ plugin: "Vital (Vital Audio)", params: {} as Record<string, unknown> }], knobs: {} };
+  it("accepts a fixed option and refuses an option mixed with a knob", () => {
+    const ok = { ...base, fx: [{ ...base.fx[0]!, params: { a: { option: "On" } } }] };
+    expect(PresetSchema.safeParse(ok).success).toBe(true);
+    const bad = { ...base, fx: [{ ...base.fx[0]!, params: { a: { option: "On", knob: "k" } } }] };
+    expect(PresetSchema.safeParse(bad).success).toBe(false);
   });
 });

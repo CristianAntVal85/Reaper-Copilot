@@ -44,6 +44,7 @@ export const applyFxChain = defineTool({
       plugin: fx.plugin,
       params: Object.entries(fx.params).map(([name, param]) => {
         if ("value" in param) return { name, value: param.value };
+        if ("option" in param) return { name, option: param.option };
         const knob = preset.knobs[param.knob];
         if (!knob) throw new CopilotError("preset_not_found", "the preset is inconsistent");
         return { name, value: Object.hasOwn(knobs, param.knob) ? (knobs[param.knob] as number) : knob.default };

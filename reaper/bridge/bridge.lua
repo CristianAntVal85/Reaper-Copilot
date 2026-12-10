@@ -252,6 +252,8 @@ local FX_ALLOWED = {
   ["ReaLimit (Cockos)"] = true,
   ["ReaEQ (Cockos)"] = true,
   ["ReaComp (Cockos)"] = true,
+  ["Vital (Vital Audio)"] = true,
+  ["ReaSynth (Cockos)"] = true,
 }
 
 -- Closed list of FX configuration keys per plugin, and the values each accepts. Keep equal to
@@ -514,6 +516,22 @@ local function set_param_displayed(track, fx, param, target, is_js)
   reaper.TrackFX_SetParamNormalized(track, fx, param, best)
 end
 
+-- Choice parameters (e.g. Vital switches) show text instead of a number: scan the normalized range in 1024
+-- steps and keep the first position whose text equals the option exactly.
+local function set_param_option(track, fx, param, option)
+  for i = 0, 1023 do
+    local normalized = i / 1023
+    local _, text = reaper.TrackFX_FormatParamValueNormalized(track, fx, param, normalized, "")
+    if text == option then
+      reaper.TrackFX_SetParamNormalized(track, fx, param, normalized)
+      local _, shown = reaper.TrackFX_GetFormattedParamValue(track, fx, param, "")
+      if shown ~= option then fail("out_of_range", "the plugin did not keep the option") end
+      return
+    end
+  end
+  fail("out_of_range", "the plugin has no such option")
+end
+
 function methods.apply_fx_chain(params)
   local track = find_track(params.trackId)
   local chain = params.chain
@@ -524,8 +542,10 @@ function methods.apply_fx_chain(params)
     end
     if not FX_ALLOWED[entry.plugin] then fail("fx_not_allowed", "plugin is not in the allowed list") end
     for _, p in ipairs(entry.params) do
-      if type(p) ~= "table" or type(p.name) ~= "string" or type(p.value) ~= "number" then
-        fail("invalid_params", "each parameter needs a name and a numeric value")
+      local numeric = type(p) == "table" and type(p.value) == "number" and p.option == nil
+      local named = type(p) == "table" and type(p.option) == "string" and p.value == nil
+      if type(p) ~= "table" or type(p.name) ~= "string" or not (numeric or named) then
+        fail("invalid_params", "each parameter needs a name and either a numeric value or an option text")
       end
     end
     if entry.config ~= nil and type(entry.config) ~= "table" then fail("invalid_params", "config must be an array") end
@@ -551,7 +571,11 @@ function methods.apply_fx_chain(params)
         local out = array()
         for _, p in ipairs(entry.params) do
           local index = find_param(track, fx, p.name)
-          set_param_displayed(track, fx, index, p.value, is_js)
+          if p.option ~= nil then
+            set_param_option(track, fx, index, p.option)
+          else
+            set_param_displayed(track, fx, index, p.value, is_js)
+          end
           local _, text = reaper.TrackFX_GetFormattedParamValue(track, fx, index, "")
           out[#out + 1] = { name = p.name, text = text }
         end

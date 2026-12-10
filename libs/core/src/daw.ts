@@ -93,10 +93,17 @@ export const StretchSpecSchema = z.strictObject({
 });
 export type StretchSpec = z.infer<typeof StretchSpecSchema>;
 
+const optionText = z.string().min(1).max(64);
+
 export const FxChainSchema = z.array(
   z.strictObject({
     plugin: z.string().min(1),
-    params: z.array(z.strictObject({ name: z.string().min(1), value: finite })),
+    params: z.array(
+      z.union([
+        z.strictObject({ name: z.string().min(1), value: finite }),
+        z.strictObject({ name: z.string().min(1), option: optionText }),
+      ]),
+    ),
     config: z.array(z.strictObject({ name: z.string().min(1), value: z.string() })).default([]),
   }),
 );
@@ -163,6 +170,8 @@ export const ALLOWED_FX_PLUGINS = [
   "ReaLimit (Cockos)",
   "ReaEQ (Cockos)",
   "ReaComp (Cockos)",
+  "Vital (Vital Audio)",
+  "ReaSynth (Cockos)",
 ] as const;
 
 /**
@@ -177,6 +186,7 @@ export const ALLOWED_FX_CONFIG: Readonly<Record<string, { key: RegExp; value: Re
 const PresetParamSchema = z.union([
   z.strictObject({ knob: knobName }),
   z.strictObject({ value: finite }),
+  z.strictObject({ option: optionText }),
 ]);
 
 export const PresetSchema = z

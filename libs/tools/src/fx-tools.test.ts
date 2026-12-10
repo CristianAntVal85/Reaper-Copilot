@@ -69,6 +69,24 @@ describe("apply_fx_chain", () => {
     });
   });
 
+  it("passes an option parameter to the chain as { name, option }", async () => {
+    const daw = new FakeDaw();
+    const trackId = await trackOf(daw);
+    const preset: Preset = {
+      id: "synth",
+      description: "d",
+      fx: [{ plugin: "Vital (Vital Audio)", params: { "Filter 1 On": { option: "On" }, Level: { value: 0.5 } } }],
+      knobs: {},
+    };
+    const out = applyFxChain.outputSchema.parse(
+      await applyFxChain.handler({ trackId, preset: "synth" }, { ...context(daw), presets: [preset] }),
+    );
+    expect(daw.calls.at(-1)?.args[1]).toMatchObject([
+      { plugin: "Vital (Vital Audio)", params: [{ name: "Filter 1 On", option: "On" }, { name: "Level", value: 0.5 }] },
+    ]);
+    expect(out.fx[0]?.params[0]).toEqual({ name: "Filter 1 On", text: "On" });
+  });
+
   it("resolves knobs and defaults into a concrete chain", async () => {
     const daw = new FakeDaw();
     const trackId = await trackOf(daw);
