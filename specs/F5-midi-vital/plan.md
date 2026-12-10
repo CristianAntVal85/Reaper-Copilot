@@ -225,7 +225,7 @@ Herramienta `create_midi_clip` (riesgo `write`). Entrada: `MidiClipSpecSchema`. 
   - Hecho cuando: hay pruebas de esquema (nota que acaba después del item, 513 notas, `pitch` 128, nombre con carácter de control: rechazados; `velocity` por defecto 100), de la herramienta (devuelve `kind: "midi"` y `source: null`) y del adaptador (envía `beats = bars × beatsPerBar`). El registro da 15 herramientas en `agent` y 7 en `mentor`. `pnpm check` en verde.
 - [x] **T4. Parámetros `option` y sintes en la lista blanca.** `option` en `PresetParamSchema` y `FxChainSchema`; `loadPresets` y `apply-fx-chain.ts` lo pasan; recorrido de 1024 pasos en `bridge.lua`; `ALLOWED_FX_PLUGINS` y `FX_ALLOWED` con los dos sintes. Prueba de paridad que lee `bridge.lua` y compara `FX_ALLOWED` con `ALLOWED_FX_PLUGINS` (cierra un pendiente de F2a).
   - Hecho cuando: hay pruebas en verde de que un preset con `{ option: "On" }` llega al `FxChain` como `{ name, option }`; un `knob` apuntando a `option` es imposible por esquema; la prueba de paridad falla si se borra un plugin de un solo lado. `pnpm check` en verde.
-- [ ] **T5. Presets `vital_bass`, `vital_lead` y `reasynth_basic`.** Los tres JSON de la sección 2.
+- [x] **T5. Presets `vital_bass`, `vital_lead` y `reasynth_basic`.** Los tres JSON de la sección 2.
   - Hecho cuando: `loadPresets` los carga en la prueba de presets y `list_presets` los devuelve con sus `knobs`; `pnpm mcp:call list_presets '{}'` los muestra. `pnpm check` en verde.
 - [ ] **T6. Pruebas con Reaper real** (`reaper-daw.reaper.test.ts`, limpiando con `try/finally`):
   - (a) `createMidiClip` de 4 compases a 120 BPM con ReaSynth y `reasynth_basic`, y render de 8,0 s ±20 ms;

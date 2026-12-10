@@ -1,0 +1,21 @@
+{
+  "id": "vital_bass",
+  "description": "Vital synthesizer, filtered saw bass. It is an instrument: put it first on a MIDI track, before any FX preset. Cutoff is in semitones relative to C4 (261.6 Hz); higher means brighter (raises bands.highMid and bands.high), lower is darker and keeps energy in bands.sub and bands.bass. Resonance emphasizes the region around the cutoff; release sets how long notes ring after they end.",
+  "fx": [
+    {
+      "plugin": "Vital (Vital Audio)",
+      "params": {
+        "Filter 1 Switch": { "option": "On" },
+        "Oscillator 1 Unison Voices": { "value": 1 },
+        "Filter 1 Cutoff": { "knob": "cutoff" },
+        "Filter 1 Resonance": { "knob": "resonance" },
+        "Envelope 1 Release": { "knob": "release" }
+      }
+    }
+  ],
+  "knobs": {
+    "cutoff": { "description": "Low-pass cutoff in semitones relative to C4 (261.6 Hz); higher is brighter", "unit": "semitones", "min": -24, "max": 36, "default": 0 },
+    "resonance": { "description": "Filter resonance; more gives a pronounced peak at the cutoff", "unit": "%", "min": 0, "max": 80, "default": 20 },
+    "release": { "description": "Time the notes keep sounding after they end", "unit": "s", "min": 0.01, "max": 1, "default": 0.1 }
+  }
+}
