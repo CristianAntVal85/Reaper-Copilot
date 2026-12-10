@@ -17,7 +17,7 @@ export const startTask = defineTool({
   name: "start_task",
   description:
     "Register the user's request and the success criteria of a piece of work, so the result can be verified with measurements afterwards. " +
-    "Call it BEFORE working, with the user's request verbatim in request, and source = the audio file (relative to the workspace) the work starts from. " +
+    "Call it BEFORE working, with the user's request verbatim in request, and source = the audio file (relative to the workspace) the work starts from; omit it when the work starts from nothing (for example a new MIDI clip), but then delta criteria are not allowed. " +
     "Each own criterion has an id, a metric (file.durationSec, tempo.bpm, loudness.integratedLufs, loudness.peakDb, bands.sub, bands.bass, bands.lowMid, bands.mid, bands.highMid, bands.high, dynamics.crestFactorDb), " +
     "a basis and min and/or max. Basis absolute checks the metric of the render; basis delta checks render minus source, and its interval must exclude 0 (min > 0 or max < 0) because a change is required. " +
     "Criteria are derived from target: with bpm and bars, duration within ±0.020 s of the expected length; with bpm, tempo within ±1 BPM. " +
@@ -32,9 +32,12 @@ export const startTask = defineTool({
   }),
   handler: async (input, ctx) => {
     // Validate the path before storing anything (constitution, rule 13).
-    const sourcePath = await resolveAssetPath(ctx.workspaceRoot, input.source);
-    const source = await relativeToWorkspace(ctx.workspaceRoot, sourcePath);
-    if (source === null) throw new CopilotError("path_outside_workspace", "invalid path");
+    let source: string | null = null;
+    if (input.source !== undefined) {
+      const sourcePath = await resolveAssetPath(ctx.workspaceRoot, input.source);
+      source = await relativeToWorkspace(ctx.workspaceRoot, sourcePath);
+      if (source === null) throw new CopilotError("path_outside_workspace", "invalid path");
+    }
     if (ctx.trace?.reserveTask() === false) {
       throw new CopilotError(
         "out_of_range",

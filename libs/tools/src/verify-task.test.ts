@@ -81,6 +81,34 @@ describe("verify_task", () => {
     expect(JSON.stringify(second.output)).not.toContain(ws);
   });
 
+  it("stores source null and verifies a target-only task without analyzing any source", async () => {
+    const result = await invokeTool(
+      startTask,
+      { request: "midi clip", target: { bpm: 120, bars: 2 } },
+      ctx,
+      session,
+    );
+    if (!result.ok) throw new Error(result.message);
+    const taskId = startTask.outputSchema.parse(result.output).taskId;
+    expect(storage.tasks[0]?.source).toBeNull();
+    const verified = await invokeTool(verifyTask, { taskId, path: "render1.wav" }, ctx, session);
+    if (!verified.ok) throw new Error(verified.message);
+    const out = verifyTask.outputSchema.parse(verified.output);
+    expect(out.results.map((r) => r.id)).toEqual(["duration", "tempo"]);
+    expect(analyzer.calls.map((c) => path.basename(c.path))).toEqual(["render1.wav"]);
+  });
+
+  it("rejects a delta criterion in start_task without source", async () => {
+    const result = await invokeTool(
+      startTask,
+      { request: "x", criteria: deltaCriteria },
+      ctx,
+      session,
+    );
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.message).toContain("invalid_input");
+  });
+
   it("rejects a criteria field in the input", async () => {
     const taskId = await start({ criteria: deltaCriteria });
     const result = await invokeTool(

@@ -184,8 +184,15 @@ export function describeStorageBehaviour(name: string, create: () => Promise<Sto
       expect(await storage.getTask(TASK_ID)).toEqual(task());
     });
 
+    it("round-trips a task without source as null", async () => {
+      const storage = await create();
+      await storage.createTask(task({ source: null }));
+      expect(await storage.getTask(TASK_ID)).toEqual(task({ source: null }));
+    });
+
     it("rejects a task outside the schema without storing it", async () => {
       const storage = await create();
+      await expect(storage.createTask(task({ source: null, criteria: [{ id: "d", derived: false, metric: "loudness.peakDb", basis: "delta", min: 1, max: null }] }))).rejects.toThrow();
       await expect(storage.createTask(task({ criteria: [] }))).rejects.toThrow();
       await expect(storage.createTask(task({ taskId: "not-a-uuid" }))).rejects.toThrow();
       expect(await storage.getTask(TASK_ID)).toBeNull();

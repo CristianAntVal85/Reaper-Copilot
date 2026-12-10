@@ -220,6 +220,36 @@ describe("evaluateCriteria", () => {
   });
 });
 
+describe("optional source", () => {
+  it("accepts a task input without source when criteria are absolute", () => {
+    const parsed = StartTaskInputSchema.parse({ request: "midi", target: { bpm: 120, bars: 4 } });
+    expect(parsed.source).toBeUndefined();
+  });
+
+  it("rejects a delta criterion without source", () => {
+    const msg = issues({
+      request: "midi",
+      target: { bpm: 120 },
+      criteria: [{ id: "louder", metric: "loudness.integratedLufs", basis: "delta", min: 1 }],
+    });
+    expect(msg).toContain("needs a source");
+  });
+
+  it("stores source null and rejects a stored delta criterion without source", () => {
+    const task = {
+      taskId: "123e4567-e89b-42d3-a456-426614174000",
+      createdAt: "2026-11-17T10:00:00.000Z",
+      request: "midi",
+      source: null,
+      target: { bpm: 120, bars: 4, beatsPerBar: 4 },
+      criteria: deriveCriteria({ bpm: 120, bars: 4 }),
+    };
+    expect(TaskSchema.parse(task)).toEqual(task);
+    const delta = { id: "d", derived: false, metric: "loudness.peakDb", basis: "delta", min: 1, max: null };
+    expect(TaskSchema.safeParse({ ...task, criteria: [delta] }).success).toBe(false);
+  });
+});
+
 describe("Task and Verification schemas", () => {
   const taskId = "123e4567-e89b-42d3-a456-426614174000";
   const sha = "b".repeat(64);

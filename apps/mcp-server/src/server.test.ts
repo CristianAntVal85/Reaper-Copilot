@@ -138,7 +138,7 @@ describe("MCP server", () => {
     expect(Object.keys(start?.inputSchema.properties ?? {}).sort()).toEqual(
       ["criteria", "request", "source", "target"],
     );
-    expect(start?.inputSchema.required).toEqual(expect.arrayContaining(["request", "source"]));
+    expect(start?.inputSchema.required).toEqual(expect.arrayContaining(["request"]));
     await close();
   });
 

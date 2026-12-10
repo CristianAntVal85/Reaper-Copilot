@@ -217,7 +217,7 @@ Herramienta `create_midi_clip` (riesgo `write`). Entrada: `MidiClipSpecSchema`. 
 
 ## 5. Tareas
 
-- [ ] **T1. `source` opcional en las tareas.** `StartTaskInputSchema` y `TaskSchema` en `core` (con la regla de `delta`), `start_task`, `verify_task`, `storage-behaviour.ts` (las dos copias) y `replay-export.ts` (rechazo claro).
+- [x] **T1. `source` opcional en las tareas.** `StartTaskInputSchema` y `TaskSchema` en `core` (con la regla de `delta`), `start_task`, `verify_task`, `storage-behaviour.ts` (las dos copias) y `replay-export.ts` (rechazo claro).
   - Hecho cuando: hay pruebas en verde de que (a) una tarea sin `source` y con `target { bpm, bars }` se guarda con `source: null` y `verify_task` la evalúa sin analizar ningún origen; (b) un `delta` sin `source` da error de entrada; (c) `replay:export` de una tarea sin `source` falla con un mensaje claro; (d) las tareas con `source` siguen igual. `pnpm check` en verde.
 - [ ] **T2. `kind` en los items e `item_not_audio`.** `DawItemSchema`, `COPILOT_ERROR_CODES`, `item-info.ts`, `FakeDaw` y adaptador (traducción del error). En el puente: `item_info` con `kind`, rechazo en `slice` y `stretch`, y `BRIDGE_PROTOCOL_VERSION` 2 en los dos lados.
   - Hecho cuando: `get_project_state`, `import_audio`, `slice_loop` y `time_stretch` devuelven `kind` en sus pruebas; `slice_loop` sobre un item MIDI del `FakeDaw` y del puente falso da `item_not_audio`; la prueba del adaptador exige el protocolo 2. `pnpm check` en verde.
