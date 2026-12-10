@@ -107,15 +107,33 @@ export class FakeDaw implements DawPort {
       startOffsetSec: 0,
       playRate: 1,
       source: path,
+      kind: "audio",
     };
     this.state.tracks.push({ id: trackId, name, fx: [], items: [item] });
     this.sourceLengthByItem.set(itemId, length);
     return { track: { id: trackId, name }, item: { ...item } };
   }
 
+  /** Test helper: adds a track with a MIDI item, without going through any port method. */
+  seedMidiItem(lengthSec = 8): { track: TrackRef; item: DawItem } {
+    const trackId = this.nextId();
+    const item: DawItem = {
+      id: this.nextId(),
+      trackId,
+      positionSec: 0,
+      lengthSec,
+      startOffsetSec: 0,
+      playRate: 1,
+      source: null,
+      kind: "midi",
+    };
+    this.state.tracks.push({ id: trackId, name: "MIDI", fx: [], items: [item] });
+    return { track: { id: trackId, name: "MIDI" }, item: { ...item } };
+  }
+
   async sliceByBars(itemId: ItemId, spec: SliceSpec): Promise<DawItem> {
     this.enter("sliceByBars", [itemId, spec]);
-    const item = this.findItem(itemId);
+    const item = this.findAudioItem(itemId);
     const beatsPerBar = spec.beatsPerBar ?? 4;
     const offsetSec = spec.offsetSec ?? 0;
     const barSec = (beatsPerBar * 60) / spec.sourceBpm;
@@ -133,7 +151,7 @@ export class FakeDaw implements DawPort {
 
   async stretchToTempo(itemId: ItemId, spec: StretchSpec): Promise<DawItem> {
     this.enter("stretchToTempo", [itemId, spec]);
-    const item = this.findItem(itemId);
+    const item = this.findAudioItem(itemId);
     const rate = spec.targetBpm / spec.sourceBpm;
     if (rate < MIN_RATE || rate > MAX_RATE) {
       throw new CopilotError("out_of_range", "the playback rate must lie within [0.5, 2]");
@@ -237,6 +255,12 @@ export class FakeDaw implements DawPort {
       if (item) return item;
     }
     throw new CopilotError("item_not_found", "no item with that id");
+  }
+
+  private findAudioItem(itemId: string): DawItem {
+    const item = this.findItem(itemId);
+    if (item.kind !== "audio") throw new CopilotError("item_not_audio", "the item is not audio");
+    return item;
   }
 
   private snapshotState(): ProjectState {

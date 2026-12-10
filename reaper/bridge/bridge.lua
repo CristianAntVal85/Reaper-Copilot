@@ -3,7 +3,7 @@
 -- answers outbox/<id>.json (both written as .tmp and renamed). See section 8.2 of the master document.
 -- Keep the logic here minimal: validate, execute, check. Everything else lives in TypeScript.
 
-local PROTOCOL = 1
+local PROTOCOL = 2
 local SEP = package.config:sub(1, 1)
 local HEARTBEAT_EVERY = 0.5
 local LOCK_MAX_AGE = 3
@@ -160,7 +160,7 @@ end
 -- Errors ------------------------------------------------------------------
 local CODES = {
   bad_request = true, unknown_method = true, invalid_params = true, file_not_found = true,
-  item_not_found = true, track_not_found = true, fx_not_found = true, param_not_found = true,
+  item_not_found = true, item_not_audio = true, track_not_found = true, fx_not_found = true, param_not_found = true,
   out_of_range = true, output_exists = true, media_offline = true, render_failed = true,
   nothing_to_undo = true, internal = true, fx_not_allowed = true, path_outside_workspace = true,
 }
@@ -209,6 +209,7 @@ local function item_info(item, track_id)
     startOffsetSec = take and reaper.GetMediaItemTakeInfo_Value(take, "D_STARTOFFS") or 0,
     playRate = take and reaper.GetMediaItemTakeInfo_Value(take, "D_PLAYRATE") or 1,
     source = (file ~= "") and file or NULL,
+    kind = (take and reaper.TakeIsMIDI(take)) and "midi" or "audio",
   }
 end
 
@@ -347,6 +348,10 @@ local function item_info_of(item)
   return item_info(item, reaper.GetTrackGUID(reaper.GetMediaItem_Track(item)))
 end
 
+local function require_audio(take)
+  if reaper.TakeIsMIDI(take) then fail("item_not_audio", "the item is a MIDI item") end
+end
+
 local function number_param(params, name, min, max, integer)
   local v = params[name]
   if type(v) ~= "number" or v ~= v or v == math.huge or v == -math.huge then
@@ -366,6 +371,7 @@ function methods.slice(params)
   local beats_per_bar = number_param(params, "beatsPerBar", 1, 16, true)
   local offset_sec = number_param(params, "offsetSec", 0, nil)
   local item, take = find_item(params.itemId)
+  require_audio(take)
   local source = reaper.GetMediaItemTake_Source(take)
   local source_length = source and reaper.GetMediaSourceLength(source) or 0
   if source_length <= 0 then fail("media_offline", "the item's source has no length") end
@@ -390,6 +396,7 @@ function methods.stretch(params)
   local source_bpm = number_param(params, "sourceBpm", 60, 320)
   local target_bpm = number_param(params, "targetBpm", 60, 320)
   local item, take = find_item(params.itemId)
+  require_audio(take)
   local rate = target_bpm / source_bpm
   if rate < 0.5 or rate > 2 then fail("out_of_range", "the playback rate must lie within [0.5, 2]") end
   return undoable("time_stretch", function()

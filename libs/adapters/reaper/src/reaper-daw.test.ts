@@ -19,8 +19,8 @@ const stateResult = {
       name: "Loop",
       fx: ["ReaEQ (Cockos)"],
       items: [
-        { id: ITEM, trackId: TRACK, positionSec: 0, lengthSec: 4, startOffsetSec: 0.5, playRate: 1, source: secret },
-        { id: ITEM, trackId: TRACK, positionSec: 4, lengthSec: 1, startOffsetSec: 0, playRate: 1, source: "C:\\x\\b.wav" },
+        { id: ITEM, trackId: TRACK, positionSec: 0, lengthSec: 4, startOffsetSec: 0.5, playRate: 1, source: secret, kind: "audio" },
+        { id: ITEM, trackId: TRACK, positionSec: 4, lengthSec: 1, startOffsetSec: 0, playRate: 1, source: "C:\\x\\b.wav", kind: "audio" },
       ],
     },
   ],
@@ -96,7 +96,7 @@ describe("ReaperDaw", () => {
   it("pings", async () => {
     handler = () => ({
       ok: true,
-      result: { pong: true, protocol: 1, instance: "x", reaper: "7.86/win64" },
+      result: { pong: true, protocol: 2, instance: "x", reaper: "7.86/win64" },
     });
     await bridge.start();
     expect(await daw().ping()).toEqual({ reaperVersion: "7.86/win64" });
@@ -294,7 +294,7 @@ describe("ReaperDaw", () => {
         ok: true,
         result: {
           track: { id: TRACK, name: "a.wav" },
-          item: { id: ITEM, trackId: TRACK, positionSec: 0, lengthSec: 4, startOffsetSec: 0, playRate: 1, source: secret },
+          item: { id: ITEM, trackId: TRACK, positionSec: 0, lengthSec: 4, startOffsetSec: 0, playRate: 1, source: secret, kind: "audio" },
         },
       };
     };
@@ -335,7 +335,7 @@ describe("ReaperDaw", () => {
 
   it("slices and stretches with the full parameters and translates errors", async () => {
     const seen: { method: string; params: unknown }[] = [];
-    const item = { id: ITEM, trackId: TRACK, positionSec: 0, lengthSec: 6.4, startOffsetSec: 6.9, playRate: 1, source: null };
+    const item = { id: ITEM, trackId: TRACK, positionSec: 0, lengthSec: 6.4, startOffsetSec: 6.9, playRate: 1, source: null, kind: "audio" };
     handler = (method, params) => {
       seen.push({ method, params });
       return { ok: true, result: item };
@@ -352,6 +352,9 @@ describe("ReaperDaw", () => {
     expect(await code(d.stretchToTempo(ITEM, { sourceBpm: 150, targetBpm: 320 }))).toBe("out_of_range");
     handler = () => ({ ok: false, error: { code: "item_not_found", message: "x" } });
     expect(await code(d.sliceByBars(ITEM, { sourceBpm: 150, startBar: 1, bars: 1 }))).toBe("item_not_found");
+    handler = () => ({ ok: false, error: { code: "item_not_audio", message: "x" } });
+    expect(await code(d.sliceByBars(ITEM, { sourceBpm: 150, startBar: 1, bars: 1 }))).toBe("item_not_audio");
+    expect(await code(d.stretchToTempo(ITEM, { sourceBpm: 150, targetBpm: 170 }))).toBe("item_not_audio");
   });
 
   it("undoes and translates nothing_to_undo", async () => {

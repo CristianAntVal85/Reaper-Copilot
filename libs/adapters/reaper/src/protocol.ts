@@ -2,7 +2,7 @@ import { CopilotError, type CopilotErrorCode, ProjectStateSchema, TrackRefSchema
 import { z } from "zod";
 
 /** Version of the request envelope; the bridge refuses any other. */
-export const BRIDGE_PROTOCOL_VERSION = 1;
+export const BRIDGE_PROTOCOL_VERSION = 2;
 
 export const BRIDGE_METHODS = ["ping", "get_project_state", "import_audio", "set_tempo", "slice", "stretch", "apply_fx_chain", "render", "undo", "quit"] as const;
 export type BridgeMethod = (typeof BRIDGE_METHODS)[number];
@@ -13,6 +13,7 @@ export const BRIDGE_ERROR_CODES = [
   "invalid_params",
   "file_not_found",
   "item_not_found",
+  "item_not_audio",
   "track_not_found",
   "fx_not_found",
   "fx_not_allowed",
@@ -97,6 +98,7 @@ const TRANSLATION: Record<BridgeErrorCode, { code: CopilotErrorCode; message: st
   invalid_params: { code: "daw_error", message: "the Reaper bridge rejected the parameters" },
   file_not_found: { code: "file_not_found", message: "Reaper could not find the file" },
   item_not_found: { code: "item_not_found", message: "no such item in the Reaper project" },
+  item_not_audio: { code: "item_not_audio", message: "the item is not audio" },
   track_not_found: { code: "track_not_found", message: "no such track in the Reaper project" },
   fx_not_found: { code: "daw_error", message: "Reaper could not load the requested plugin" },
   fx_not_allowed: { code: "daw_error", message: "the plugin is not in the allowed list" },

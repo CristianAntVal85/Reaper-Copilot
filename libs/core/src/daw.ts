@@ -26,6 +26,7 @@ export const DawItemSchema = z.strictObject({
   startOffsetSec: finite.min(0),
   playRate: finite.positive(),
   source: z.string().nullable(),
+  kind: z.enum(["audio", "midi"]),
 });
 export type DawItem = z.infer<typeof DawItemSchema>;
 

@@ -160,10 +160,7 @@ export async function exportReplayRun(options: ExportReplayRunOptions): Promise<
   const steps = (await storage.listToolCalls({ taskId })).slice().sort(compareTraces).map(toStep);
 
   if (task.source === null) {
-    throw new CopilotError(
-      "task_not_found",
-      `task ${taskId} has no source audio: replay:export only supports tasks that started from a source`,
-    );
+    throw new Error(`task ${taskId} has no source audio: replay:export only supports tasks that started from a source`);
   }
   const sourcePath = await resolveAssetPath(workspaceRoot, task.source);
   const renderPaths: AssetPath[] = [];

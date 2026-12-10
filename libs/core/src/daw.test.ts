@@ -34,6 +34,7 @@ const item = {
   startOffsetSec: 6.9,
   playRate: 1.13,
   source: "/ws/a.wav",
+  kind: "audio",
 };
 
 describe("Reaper GUIDs", () => {
