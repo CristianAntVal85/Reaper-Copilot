@@ -233,7 +233,7 @@ Herramienta `create_midi_clip` (riesgo `write`). Entrada: `MidiClipSpecSchema`. 
   - (c) `sliceByBars` sobre el item MIDI da `item_not_audio`;
   - (d) se mide el tiempo de `apply_fx_chain` con `option`.
   - Hecho cuando: `pnpm reaper:bridge` y después `pnpm test:reaper` en verde en local, con Reaper abierto. El tiempo medido se anota en el commit.
-- [ ] **T7. Documentos.**
+- [x] **T7. Documentos.**
   - `docs/reaper-copilot.md`:
     - 5.2: Vital, excepción a «plugins de terceros»;
     - 6.4: `createMidiClip`;
