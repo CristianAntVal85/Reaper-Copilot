@@ -8,6 +8,8 @@ import {
   type ItemId,
   type JobId,
   type JobStatus,
+  type MidiClipSpec,
+  MidiClipSpecSchema,
   type ProjectState,
   type SliceSpec,
   type StretchSpec,
@@ -19,6 +21,7 @@ export type FakeDawMethod =
   | "getProjectState"
   | "setTempo"
   | "importAudio"
+  | "createMidiClip"
   | "sliceByBars"
   | "stretchToTempo"
   | "applyFxChain"
@@ -111,6 +114,26 @@ export class FakeDaw implements DawPort {
     };
     this.state.tracks.push({ id: trackId, name, fx: [], items: [item] });
     this.sourceLengthByItem.set(itemId, length);
+    return { track: { id: trackId, name }, item: { ...item } };
+  }
+
+  async createMidiClip(spec: MidiClipSpec): Promise<{ track: TrackRef; item: DawItem }> {
+    this.enter("createMidiClip", [spec]);
+    const parsed = MidiClipSpecSchema.parse(spec);
+    this.begin("create_midi_clip");
+    const name = parsed.name ?? "MIDI";
+    const trackId = this.nextId();
+    const item: DawItem = {
+      id: this.nextId(),
+      trackId,
+      positionSec: 0,
+      lengthSec: (parsed.bars * parsed.beatsPerBar * 60) / this.state.tempo,
+      startOffsetSec: 0,
+      playRate: 1,
+      source: null,
+      kind: "midi",
+    };
+    this.state.tracks.push({ id: trackId, name, fx: [], items: [item] });
     return { track: { id: trackId, name }, item: { ...item } };
   }
 

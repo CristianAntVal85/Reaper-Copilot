@@ -305,6 +305,26 @@ describe("ReaperDaw", () => {
     expect(out.item.source).toBe("/home/secret/a.wav");
   });
 
+  it("creates a MIDI clip sending beats = bars x beatsPerBar", async () => {
+    let seen: unknown;
+    handler = (_method, params) => {
+      seen = params;
+      return {
+        ok: true,
+        result: {
+          track: { id: TRACK, name: "Bass" },
+          item: { id: ITEM, trackId: TRACK, positionSec: 0, lengthSec: 6, startOffsetSec: 0, playRate: 1, source: null, kind: "midi" },
+        },
+      };
+    };
+    await bridge.start();
+    const out = await daw().createMidiClip({ name: "Bass", bars: 2, beatsPerBar: 3, notes: [{ beat: 0, length: 1, pitch: 45 }] });
+    expect(seen).toEqual({ name: "Bass", beats: 6, notes: [{ beat: 0, length: 1, pitch: 45, velocity: 100 }] });
+    expect(bridge.seen).toEqual(["create_midi_clip"]);
+    expect(out.item).toMatchObject({ kind: "midi", source: null });
+    expect(out.track.name).toBe("Bass");
+  });
+
   it("applies an FX chain and validates the answer", async () => {
     const seen: { method: string; params: unknown }[] = [];
     const chain = [{ plugin: "ReaLimit (Cockos)", params: [{ name: "Threshold", value: -6 }], config: [] }];

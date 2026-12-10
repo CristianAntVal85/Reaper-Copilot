@@ -362,6 +362,56 @@ local function number_param(params, name, min, max, integer)
   return v
 end
 
+local MAX_MIDI_NOTES = 512
+
+-- Positions and lengths are in quarter notes; the item keeps the project's timebase, so it follows the tempo.
+function methods.create_midi_clip(params)
+  local name = params.name
+  if type(name) ~= "string" or #name < 1 or #name > 64 or name:find("%c") then
+    fail("invalid_params", "name must be 1-64 characters without control characters")
+  end
+  local beats = number_param(params, "beats", 1, 768, true)
+  local notes = params.notes
+  if type(notes) ~= "table" or #notes < 1 or #notes > MAX_MIDI_NOTES then
+    fail("invalid_params", "notes must hold 1 to " .. MAX_MIDI_NOTES .. " entries")
+  end
+  for i = 1, #notes do
+    local n = notes[i]
+    if type(n) ~= "table" then fail("invalid_params", "each note must be an object") end
+    local beat = number_param(n, "beat", 0, nil)
+    local length = number_param(n, "length", 0, nil)
+    if length <= 0 then fail("invalid_params", "length must be positive") end
+    if beat + length > beats + 1e-9 then fail("out_of_range", "a note ends after the item") end
+    number_param(n, "pitch", 0, 127, true)
+    number_param(n, "velocity", 1, 127, true)
+  end
+  return undoable("create_midi_clip", function()
+    local index = reaper.CountTracks(0)
+    reaper.InsertTrackAtIndex(index, true)
+    local track = reaper.GetTrack(0, index)
+    if not track then fail("internal", "could not create the track") end
+    local function abort(code, message)
+      reaper.DeleteTrack(track)
+      fail(code, message)
+    end
+    reaper.GetSetMediaTrackInfo_String(track, "P_NAME", name, true)
+    local item = reaper.CreateNewMIDIItemInProj(track, 0, beats, true)
+    local take = item and reaper.GetActiveTake(item)
+    if not take then abort("internal", "Reaper did not create a MIDI item") end
+    for i = 1, #notes do
+      local n = notes[i]
+      local start_ppq = reaper.MIDI_GetPPQPosFromProjQN(take, n.beat)
+      local end_ppq = reaper.MIDI_GetPPQPosFromProjQN(take, n.beat + n.length)
+      reaper.MIDI_InsertNote(take, false, false, start_ppq, end_ppq, 0, n.pitch, n.velocity, true)
+    end
+    reaper.MIDI_Sort(take)
+    local _, note_count = reaper.MIDI_CountEvts(take)
+    if note_count ~= #notes then abort("internal", "the MIDI item does not hold every note") end
+    reaper.UpdateArrange()
+    return { track = track_ref(track), item = item_info(item, reaper.GetTrackGUID(track)) }
+  end)
+end
+
 -- Cuts by moving the take's start offset (no SplitMediaItem: it adds a fade). All values are absolute,
 -- so repeating the call gives the same result.
 function methods.slice(params)

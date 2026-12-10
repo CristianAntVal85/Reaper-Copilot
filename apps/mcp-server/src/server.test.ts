@@ -95,6 +95,7 @@ describe("MCP server", () => {
   const READ_TOOLS = ["get_project_state", "list_presets", "get_job_status", "analyze_audio", "compare_audio", "start_task", "verify_task"];
   const WRITE_TOOLS = [
     "import_audio",
+    "create_midi_clip",
     "set_tempo",
     "slice_loop",
     "time_stretch",
@@ -114,7 +115,7 @@ describe("MCP server", () => {
     await close();
   });
 
-  it("lists the 14 tools in agent mode, with readOnlyHint matching the risk", async () => {
+  it("lists the 15 tools in agent mode, with readOnlyHint matching the risk", async () => {
     const { client, close } = await connect({ mode: "agent" });
     const { tools } = await client.listTools();
     expect(tools.map((tool) => tool.name).sort()).toEqual([...READ_TOOLS, ...WRITE_TOOLS].sort());

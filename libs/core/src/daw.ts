@@ -30,6 +30,39 @@ export const DawItemSchema = z.strictObject({
 });
 export type DawItem = z.infer<typeof DawItemSchema>;
 
+export const MidiNoteSchema = z.strictObject({
+  /** Start, in quarter notes from the item start. */
+  beat: finite.min(0),
+  /** Duration in quarter notes. */
+  length: finite.positive(),
+  pitch: z.number().int().min(0).max(127),
+  velocity: z.number().int().min(1).max(127).default(100),
+});
+export type MidiNote = z.input<typeof MidiNoteSchema>;
+
+export const MidiClipSpecSchema = z
+  .strictObject({
+    /** Track name; data only, never interpreted. */
+    name: z.string().min(1).max(64).regex(/^[^\p{Cc}]*$/u).optional(),
+    bars: z.number().int().min(1).max(64),
+    beatsPerBar: z.number().int().min(1).max(12).default(4),
+    notes: z.array(MidiNoteSchema).min(1).max(512),
+  })
+  .superRefine((spec, ctx) => {
+    const total = spec.bars * spec.beatsPerBar;
+    spec.notes.forEach((note, index) => {
+      if (note.beat + note.length > total + 1e-9) {
+        ctx.addIssue({
+          code: "custom",
+          message: `the note ends after the item (${total} quarter notes)`,
+          path: ["notes", index],
+        });
+      }
+    });
+  });
+export type MidiClipSpec = z.input<typeof MidiClipSpecSchema>;
+export type ParsedMidiClipSpec = z.output<typeof MidiClipSpecSchema>;
+
 export const ProjectStateSchema = z.strictObject({
   tempo: finite.positive(),
   lengthSec: finite.min(0),
