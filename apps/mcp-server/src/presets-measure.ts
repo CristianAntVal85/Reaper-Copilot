@@ -147,10 +147,21 @@ export async function measurePreset(options: MeasureOptions): Promise<VariantRes
     log("warning: the project already has items; the render is the master mix, so they may sound in the measurement");
   }
 
-  // Undoes the copilot's own steps until the project matches `target` (at most `max`).
-  const restore = async (target: string, max: number): Promise<void> => {
-    for (let i = 0; i < max && (await snapshot()) !== target; i += 1) {
-      await call(undoLast, {});
+  // Undoes exactly the steps taken (newest first) and then checks the project against `target`. A render adds an
+  // undo step only sometimes (Reaper records it when something it tracks changed), so that one is optional; any
+  // other label out of order, or a project that still differs, aborts without undoing anything else.
+  const restore = async (target: string, taken: string[]): Promise<void> => {
+    const pending = [...taken];
+    while (pending.length > 0) {
+      const { undone } = await call<{ undone: string }>(undoLast, {});
+      if (pending.at(-1) === "Copilot: render" && undone !== "Copilot: render") pending.pop();
+      const expected = pending.pop();
+      if (undone !== expected) {
+        throw new Error(`undo mismatch: undid "${undone}" but expected "${expected ?? "nothing"}"; the project may need a manual check`);
+      }
+    }
+    if ((await snapshot()) !== target) {
+      throw new Error("the project does not match its state before the measurement after undoing the copilot's own steps; check it manually");
     }
   };
 
@@ -170,24 +181,27 @@ export async function measurePreset(options: MeasureOptions): Promise<VariantRes
 
     for (const variant of variants) {
       log(`measuring ${variant.label}`);
+      const taken: string[] = [];
       try {
         const clip = await call<{ track: { id: string }; item: { id: string } }>(createMidiClip, {
           name: "measure",
           bars: MEASURE_BARS,
           notes,
         });
+        taken.push("Copilot: create_midi_clip");
         await call(applyFxChain, { trackId: clip.track.id, preset: preset.id, knobs: variant.knobs });
+        taken.push("Copilot: apply_fx_chain");
         const { jobId } = await call<{ jobId: string }>(renderSelection, { itemId: clip.item.id });
+        taken.push("Copilot: render");
         const renderPath = await waitForRender(call, jobId, options.pollMs ?? 500, options.timeoutMs ?? 120_000);
         const features = await call<AudioFeatures>(analyzeAudio, { path: renderPath });
         results.push({ variant, renderPath, features });
       } finally {
-        // clip, FX chain and render: up to three steps.
-        await restore(tempoState, 3);
+        await restore(tempoState, taken);
       }
     }
   } finally {
-    if (tempoChanged) await restore(initial, 1);
+    if (tempoChanged) await restore(initial, ["Copilot: set_tempo"]);
   }
   return results;
 }

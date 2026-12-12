@@ -124,4 +124,26 @@ describe("measurePreset", () => {
     ).rejects.toThrow();
     expect(await daw.getProjectState()).toEqual(before);
   });
+
+  it("aborts without undoing more when an undone step is not the one it took", async () => {
+    class OddUndoDaw extends RenderingDaw {
+      override async undo(): Promise<{ undone: string }> {
+        await super.undo();
+        return { undone: "Copilot: something_else" };
+      }
+    }
+    const daw = new OddUndoDaw();
+    const analyzer = new FakeAnalyzer({ resultFor: () => SAMPLE_AUDIO_FEATURES });
+    await expect(
+      measurePreset({
+        ctx: { workspaceRoot: workspace, analyzer, storage: new FakeStorage(), daw, presets: [preset], log: () => {} },
+        session: createToolSession("s"),
+        presetId: "p",
+        overrides: [],
+        log: () => {},
+        pollMs: 1,
+      }),
+    ).rejects.toThrow(/undo mismatch/);
+    expect(daw.calls.filter((c) => c.method === "undo")).toHaveLength(1);
+  });
 });
