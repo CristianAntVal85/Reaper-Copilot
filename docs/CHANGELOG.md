@@ -2,6 +2,9 @@
 
 Entradas nuevas arriba. Una línea por cambio relevante: fecha, fase o vía, qué se hizo y, si cambió una decisión del documento maestro, cuál.
 
+## 2026-12-12
+- Fase F5-midi-vital validada: demostración en `agent` (4 compases a 120 BPM con `vital_bass`, `verify_task` en `pass`, tonalidad La menor 0,84), `check:full` y `test:reaper` en verde; `reviewer` y `reviewer-security` APROBADO, bajos anotados en `estado.md`.
+
 ## 2026-12-10
 - Spike `midi-vital` (pull request #11): MIDI por el puente (`CreateNewMIDIItemInProj`, `MIDI_InsertNote`) y Vital cargado por nombre; nota en `specs/spikes/midi-vital.md`.
 - Fase F5-midi-vital implementada (7 de 7 tareas), pendiente de validación y pull request: `source` opcional en `start_task` y en la tarea (`replay:export` rechaza las tareas sin origen); `kind` en los items y error `item_not_audio` en `slice_loop` y `time_stretch`; herramienta `create_midi_clip` (`MidiClipSpec`, `DawPort.createMidiClip`, método del puente); parámetros `option` en presets y `FxChain` (recorrido de 1024 pasos, 144 ms medido con Vital en frío); Vital y ReaSynth en la lista blanca con prueba de paridad TS/Lua; protocolo del puente v2; presets `vital_bass`, `vital_lead` y `reasynth_basic`; pruebas con Reaper real (12/12). 15 herramientas en `ALL_TOOLS`, 7 en `mentor`.
