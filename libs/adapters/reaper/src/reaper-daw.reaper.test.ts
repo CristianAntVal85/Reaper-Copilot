@@ -2,8 +2,16 @@ import { spawn } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { asAssetPath, CopilotError, ProjectStateSchema, type JobStatus } from "@reaper-copilot/core";
-import { afterAll, describe, expect, it } from "vitest";
+import {
+  asAssetPath,
+  CopilotError,
+  ProjectStateSchema,
+  VITAL_MOD_DESTINATIONS,
+  VITAL_MOD_SOURCES,
+  type FxChain,
+  type JobStatus,
+} from "@reaper-copilot/core";
+import { afterAll, describe, expect, it, type TestContext } from "vitest";
 import { type PathOptions, toDawPath } from "./paths.ts";
 import { ReaperDaw } from "./reaper-daw.ts";
 import { readWavDuration } from "./wav.ts";
@@ -123,6 +131,162 @@ function toneLevelDb(file: Buffer, freq: number, fromSec: number, toSec: number)
   }
   const amplitude = (2 * Math.hypot(re, im)) / (last - first);
   return 20 * Math.log10(amplitude);
+}
+
+/** Mean power in dB of each analysis band (same edges as python/analysis levels.py) of the first channel of a WAV. */
+function bandsDb(file: Buffer): Record<"sub" | "bass" | "lowMid" | "mid" | "highMid" | "high", number> {
+  let rate = 48000;
+  let bits = 16;
+  let channels = 1;
+  let float = false;
+  let dataAt = 0;
+  let dataSize = 0;
+  for (let at = 12; at + 8 <= file.length; ) {
+    const id = file.toString("latin1", at, at + 4);
+    const size = file.readUInt32LE(at + 4);
+    if (id === "fmt ") {
+      const tag = file.readUInt16LE(at + 8);
+      channels = file.readUInt16LE(at + 10);
+      rate = file.readUInt32LE(at + 12);
+      bits = file.readUInt16LE(at + 22);
+      float = tag === 3 || (tag === 0xfffe && file.readUInt16LE(at + 32) === 3);
+    } else if (id === "data") {
+      dataAt = at + 8;
+      dataSize = Math.min(size, file.length - dataAt);
+      break;
+    }
+    at += 8 + size + (size % 2);
+  }
+  const bytes = bits / 8;
+  const frames = Math.floor(dataSize / (bytes * channels));
+  const sampleAt = (n: number): number => {
+    const o = dataAt + n * channels * bytes;
+    if (float) return file.readFloatLE(o);
+    if (bits === 16) return file.readInt16LE(o) / 32768;
+    if (bits === 24) return file.readIntLE(o, 3) / 8388608;
+    return file.readInt32LE(o) / 2147483648;
+  };
+  const N = 4096;
+  const power = new Float64Array(N / 2);
+  const re = new Float64Array(N);
+  const im = new Float64Array(N);
+  for (let start = 0; start + N <= frames; start += N / 2) {
+    for (let i = 0; i < N; i++) {
+      re[i] = sampleAt(start + i) * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / N));
+      im[i] = 0;
+    }
+    for (let i = 1, j = 0; i < N; i++) {
+      let bit = N >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) {
+        [re[i], re[j]] = [re[j] as number, re[i] as number];
+      }
+    }
+    for (let len = 2; len <= N; len <<= 1) {
+      const ang = (-2 * Math.PI) / len;
+      for (let i = 0; i < N; i += len) {
+        for (let k = 0; k < len / 2; k++) {
+          const wr = Math.cos(ang * k);
+          const wi = Math.sin(ang * k);
+          const a = i + k;
+          const b = a + len / 2;
+          const xr = (re[b] as number) * wr - (im[b] as number) * wi;
+          const xi = (re[b] as number) * wi + (im[b] as number) * wr;
+          re[b] = (re[a] as number) - xr;
+          im[b] = (im[a] as number) - xi;
+          re[a] = (re[a] as number) + xr;
+          im[a] = (im[a] as number) + xi;
+        }
+      }
+    }
+    for (let k = 0; k < N / 2; k++) power[k] = (power[k] as number) + (re[k] as number) ** 2 + (im[k] as number) ** 2;
+  }
+  const edges = { sub: [20, 60], bass: [60, 250], lowMid: [250, 500], mid: [500, 2000], highMid: [2000, 6000], high: [6000, 20000] } as const;
+  const out = {} as Record<keyof typeof edges, number>;
+  for (const [name, [lo, hi]] of Object.entries(edges) as [keyof typeof edges, readonly [number, number]][]) {
+    let sum = 0;
+    for (let k = Math.ceil((lo * N) / rate); k < Math.min(N / 2, Math.ceil((hi * N) / rate)); k++) sum += power[k] as number;
+    out[name] = sum > 0 ? 10 * Math.log10(sum) : -120;
+  }
+  return out;
+}
+
+const VITAL = "Vital (Vital Audio)";
+const VITAL_NOTES = [0, 1, 2, 3].map((beat) => ({ beat, length: 1, pitch: 48 }));
+
+type Applied = Awaited<ReturnType<typeof daw.applyFxChain>>;
+
+/** Undoes `steps` Copilot steps (a variant is a MIDI clip plus the FX applied to it). */
+async function undoSteps(steps: number): Promise<void> {
+  for (let i = 0; i < steps; i++) await daw.undo();
+}
+
+/**
+ * Applies a chain on a new track with a one-bar MIDI clip (4 notes, 120 bpm), renders it, and removes the track
+ * again by undo: apply_fx_chain appends, so each variant needs its own track.
+ */
+async function measureVariant(chain: FxChain, name: string, render = true): Promise<{ applied: Applied; bands?: ReturnType<typeof bandsDb>; ms: number }> {
+  const { track, item } = await daw.createMidiClip({ bars: 1, notes: VITAL_NOTES });
+  let steps = 1;
+  try {
+    const started = Date.now();
+    const applied = await daw.applyFxChain(track.id, chain);
+    const ms = Date.now() - started;
+    steps++;
+    if (!render) return { applied, ms };
+    const output = path.join(tmp as string, `${name}.wav`);
+    try {
+      const job = await waitForJob(await daw.render(item.id, asAssetPath(output)));
+      expect(job.status).toBe("done");
+      return { applied, bands: bandsDb(await readFile(output)), ms };
+    } finally {
+      await rm(output, { force: true });
+    }
+  } finally {
+    await undoSteps(steps);
+  }
+}
+
+/** Runs `body`, restoring the project afterwards. Skips the test when Vital cannot be loaded. */
+async function withVital(ctx: TestContext, body: () => Promise<void>): Promise<void> {
+  await mkdir(WORKSPACE, { recursive: true });
+  tmp ??= await mkdtemp(path.join(WORKSPACE, "test-reaper-"));
+  const before = await daw.getProjectState();
+  try {
+    await daw.setTempo(120);
+    const { track } = await daw.createMidiClip({ bars: 1, notes: VITAL_NOTES });
+    const probeLoad = await daw.applyFxChain(track.id, [{ plugin: VITAL, params: [] }]).catch((e: unknown) => e);
+    if (probeLoad instanceof CopilotError && (probeLoad.code === ("fx_not_found" as string) || probeLoad.message.includes("could not load"))) {
+      console.log("Vital is not installed: skipping");
+      ctx.skip();
+      return;
+    }
+    if (probeLoad instanceof Error) throw probeLoad;
+    await undoSteps(2);
+    await body();
+  } finally {
+    await restore(before.tracks.map((t) => t.id));
+    await daw.setTempo(before.tempo).catch(() => {});
+  }
+}
+
+/** Filter 1 on with a low cutoff, and a short, percussive Envelope 2 (attack 0, decay 0.1 s, sustain 0). */
+const PLUCK_PARAMS = [
+  { name: "Filter 1 Switch", option: "On" },
+  { name: "Filter 1 Cutoff", value: -24 },
+  { name: "Envelope 2 Attack", value: 0 },
+  { name: "Envelope 2 Decay", value: 0.1 },
+  { name: "Envelope 2 Sustain", value: 0 },
+];
+
+function vitalChain(state: unknown, extra: { name: string; value?: number; option?: string }[] = []): FxChain {
+  // The Init patch clips at full scale in the render; a lower Volume and one unison voice keep the bands meaningful.
+  const base = [
+    { name: "Volume", value: -24 },
+    { name: "Oscillator 1 Unison Voices", value: 1 },
+  ];
+  return [{ plugin: VITAL, params: [...base, ...extra], ...(state === undefined ? {} : { state }) }] as unknown as FxChain;
 }
 
 let tmp: string | undefined;
@@ -590,5 +754,118 @@ describe("Reaper bridge (real)", () => {
     } finally {
       await restore(before.tracks.map((t) => t.id));
     }
+  });
+  it("Vital: env_2 -> filter_1_cutoff raises bands.highMid with the modulation amount, and the amount reads back", { timeout: 120_000 }, async (ctx) => {
+    await withVital(ctx, async () => {
+      const state = { modulations: [{ source: "env_2", destination: "filter_1_cutoff" }] };
+      const texts: string[] = [];
+      const bands: Record<string, ReturnType<typeof bandsDb>> = {};
+      for (const amount of [-1, 0, 1]) {
+        const { applied, bands: b } = await measureVariant(
+          vitalChain(state, [...PLUCK_PARAMS, { name: "Modulation 1 Amount", value: amount }]),
+          `vital-mod-${amount}`,
+        );
+        texts.push(applied.fx[0]?.params.find((p) => p.name === "Modulation 1 Amount")?.text ?? "?");
+        bands[amount] = b as ReturnType<typeof bandsDb>;
+      }
+      const gain = (bands["1"]?.highMid ?? 0) - (bands["0"]?.highMid ?? 0);
+      console.log(`Modulation 1 Amount text at -1/0/1: ${texts.join(" | ")}; highMid amount 0 -> 1: ${gain.toFixed(1)} dB`);
+      expect(texts).toEqual(["-1", "0", "1"]);
+      expect(gain).toBeGreaterThanOrEqual(3);
+    });
+  });
+
+  it("Vital: the sine wavetable removes bands.high versus Init", { timeout: 120_000 }, async (ctx) => {
+    await withVital(ctx, async () => {
+      const off = [{ name: "Filter 1 Switch", option: "Off" }];
+      const sine = await measureVariant(vitalChain({ modulations: [], wavetables: { osc1: "sine" } }, off), "vital-sine");
+      expect(sine.applied.fx[0]?.state).toEqual({ modulations: [], wavetables: { osc1: "sine" } });
+      const init = await measureVariant(vitalChain(undefined, off), "vital-init");
+      expect(init.applied.fx[0]?.state).toBeNull();
+      const drop = (init.bands?.high ?? 0) - (sine.bands?.high ?? 0);
+      console.log(`bands.high Init / sine: ${init.bands?.high.toFixed(1)} / ${sine.bands?.high.toFixed(1)} dB (drop ${drop.toFixed(1)})`);
+      expect(drop).toBeGreaterThanOrEqual(20);
+    });
+  });
+
+  it("Vital: undo removes the Vital the state was written to, one step at a time", async (ctx) => {
+    await withVital(ctx, async () => {
+      const { track } = await daw.createMidiClip({ bars: 1, notes: VITAL_NOTES });
+      const fxCount = async (): Promise<number> => (await daw.getProjectState()).tracks.find((t) => t.id === track.id)?.fx.length ?? -1;
+      await daw.applyFxChain(track.id, vitalChain({ modulations: [], wavetables: { osc1: "sine" } }));
+      await daw.applyFxChain(track.id, vitalChain({ modulations: [{ source: "env_2", destination: "filter_1_cutoff" }] }));
+      expect(await fxCount()).toBe(2);
+      expect((await daw.undo()).undone).toBe("Copilot: apply_fx_chain");
+      expect(await fxCount()).toBe(1);
+      expect((await daw.undo()).undone).toBe("Copilot: apply_fx_chain");
+      expect(await fxCount()).toBe(0);
+    });
+  });
+
+  it("Vital: every modulation source and destination reads back; destinations without audible effect are logged", { timeout: 300_000 }, async (ctx) => {
+    await withVital(ctx, async () => {
+      for (const source of VITAL_MOD_SOURCES) {
+        const state = { modulations: [{ source, destination: "filter_1_cutoff" }] };
+        const { applied } = await measureVariant(vitalChain(state), "unused", false);
+        expect(applied.fx[0]?.state?.modulations, `source ${source}`).toEqual(state.modulations);
+      }
+      const silent: string[] = [];
+      for (const destination of VITAL_MOD_DESTINATIONS) {
+        const state = { modulations: [{ source: "env_2", destination }] };
+        const rendered: ReturnType<typeof bandsDb>[] = [];
+        for (const amount of [0, 1]) {
+          const { applied, bands } = await measureVariant(
+            vitalChain(state, [...PLUCK_PARAMS, { name: "Modulation 1 Amount", value: amount }]),
+            `vital-dest-${destination}-${amount}`,
+          );
+          expect(applied.fx[0]?.state?.modulations, `destination ${destination}`).toEqual(state.modulations);
+          rendered.push(bands as ReturnType<typeof bandsDb>);
+        }
+        const [off, on] = rendered as [ReturnType<typeof bandsDb>, ReturnType<typeof bandsDb>];
+        const delta = Math.max(...(Object.keys(off) as (keyof typeof off)[]).map((b) => Math.abs(on[b] - off[b])));
+        console.log(`destination ${destination}: max band change, amount 1 vs 0: ${delta.toFixed(1)} dB`);
+        if (delta < 0.5) silent.push(destination);
+      }
+      console.log(`destinations with no audible effect under this setup: ${silent.join(", ") || "none"}`);
+    });
+  });
+
+  it("Vital: state and parameters in the same entry keep the parameter values; measures the write time and the displayed texts", { timeout: 120_000 }, async (ctx) => {
+    await withVital(ctx, async () => {
+      const state = { modulations: [{ source: "lfo_1", destination: "filter_1_cutoff" }], wavetables: { osc1: "basic_shapes" } };
+      const params = [
+        { name: "Filter 1 Switch", option: "On" },
+        { name: "Filter 1 Cutoff", value: -5 },
+        { name: "Envelope 2 Decay", value: 0.3 },
+        { name: "Modulation 1 Amount", value: 0.5 },
+        { name: "Oscillator 1 Wave Frame", value: 85 },
+        { name: "LFO 1 Tempo", option: "1/4" },
+      ];
+      const { applied } = await measureVariant(vitalChain(state, params), "unused", false);
+      const text = (n: string): string | undefined => applied.fx[0]?.params.find((p) => p.name === n)?.text;
+      expect(text("Filter 1 Switch")).toBe("On");
+      expect(text("Filter 1 Cutoff")).toBe("-5 semitones");
+      expect(text("Envelope 2 Decay")).toBe("0.3 secs");
+      expect(text("Modulation 1 Amount")).toBe("0.5");
+      expect(text("Oscillator 1 Wave Frame")).toBe("85");
+      expect(text("LFO 1 Tempo")).toBe("1/4");
+      expect(applied.fx[0]?.state?.wavetables).toEqual({ osc1: "basic_shapes" });
+
+      const light = params.slice(0, 3);
+      const plain = [(await measureVariant(vitalChain(undefined, light), "unused", false)).ms, (await measureVariant(vitalChain(undefined, light), "unused", false)).ms];
+      const withState = [(await measureVariant(vitalChain(state, light), "unused", false)).ms, (await measureVariant(vitalChain(state, light), "unused", false)).ms];
+      console.log(`apply_fx_chain without state: ${plain.join(", ")} ms; with state (lfo_1 + basic_shapes): ${withState.join(", ")} ms`);
+
+      const lfo: string[] = [];
+      for (const option of ["1/64", "1/16", "1/8", "1/4", "1/2", "1/1", "4/1", "32/1"]) {
+        lfo.push((await measureVariant(vitalChain(undefined, [{ name: "LFO 1 Tempo", option }]), "unused", false)).applied.fx[0]?.params.at(-1)?.text ?? "?");
+      }
+      console.log(`LFO 1 Tempo options accepted: ${lfo.join(", ")}`);
+      const frames: string[] = [];
+      for (const value of [0, 85, 170, 255]) {
+        frames.push((await measureVariant(vitalChain(undefined, [{ name: "Oscillator 1 Wave Frame", value }]), "unused", false)).applied.fx[0]?.params.at(-1)?.text ?? "?");
+      }
+      console.log(`Oscillator 1 Wave Frame at 0/85/170/255: ${frames.join(", ")}`);
+    });
   });
 });

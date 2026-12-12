@@ -246,7 +246,7 @@ Usa `ReaperDaw` y el analizador de Python directamente, sin MCP.
     - tope de 1 MiB, y `PROTOCOL = 3`;
     - prueba de paridad que lee `bridge.lua` y compara `VITAL_SOURCES`, `VITAL_DESTINATIONS` y `VITAL_WAVETABLES` con `core`.
   - Hecho cuando: la prueba de paridad falla si se borra un nombre de un solo lado; `pnpm check` en verde; `pnpm reaper:bridge` carga el puente sin error.
-- [ ] **T4. Pruebas con Reaper real del estado de Vital** (`reaper-daw.reaper.test.ts`, limpiando con `try/finally`; se saltan si Vital no carga):
+- [x] **T4. Pruebas con Reaper real del estado de Vital** (`reaper-daw.reaper.test.ts`, limpiando con `try/finally`; se saltan si Vital no carga):
   - (a) Conexión `env_2 → filter_1_cutoff`: con `Modulation 1 Amount` al máximo, `bands.highMid` sube al menos 3 dB frente a la cantidad 0. Se anota el texto mostrado de `Modulation 1 Amount`.
   - (b) Wavetable `sine` frente a la `Init`: `bands.high` baja al menos 20 dB.
   - (c) Cada nombre de `VITAL_MOD_SOURCES` y `VITAL_MOD_DESTINATIONS` se relee igual tras escribirlo. Los que no se releen se quitan de las listas, de los dos lados.
