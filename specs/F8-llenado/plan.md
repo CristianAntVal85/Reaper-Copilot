@@ -141,7 +141,7 @@ export const ArrangementSchema = z.strictObject({
 
 ## 5. Tareas
 
-- [ ] **T1. Contratos `Pattern` y `Arrangement`, carga y `list_patterns`.**
+- [x] **T1. Contratos `Pattern` y `Arrangement`, carga y `list_patterns`.**
   - `pattern.ts` con sus pruebas (rechaza nota que acaba fuera de `bars`, más de 128 notas, `part` desconocido, claves extra, nombre de pista con control).
   - `loadPatterns` y `loadArrangements` (id igual al nombre de archivo, sin duplicados, arreglo que cita patrón o preset inexistente: error al arrancar); los tres archivos de datos; `config.ts` y `main.ts`; `list_patterns`.
   - El arreglo `hardcore-kick` cita `vital_kick`, que aún no existe: en T1 se crea `reaper/presets/vital_kick.json` provisional (sine, una voz, valores sin medir y descripción que lo dice) para que la carga pase; T5 lo afina.

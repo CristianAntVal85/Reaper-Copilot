@@ -1,0 +1,40 @@
+{
+  "id": "vital_kick",
+  "description": "PROVISIONAL, not measured yet (F8 T5 sets and measures the values). Vital synthesizer, sine kick: one voice, no filter. It is an instrument: put it first on a MIDI track, before any FX preset. Play it around F1 (MIDI 29).",
+  "fx": [
+    {
+      "plugin": "Vital (Vital Audio)",
+      "state": {
+        "wavetables": {
+          "osc1": "sine"
+        }
+      },
+      "params": {
+        "Volume": {
+          "value": -6
+        },
+        "Oscillator 1 Unison Voices": {
+          "value": 1
+        },
+        "Filter 1 Switch": {
+          "option": "Off"
+        },
+        "Distortion Switch": {
+          "option": "On"
+        },
+        "Distortion Drive": {
+          "knob": "drive"
+        }
+      }
+    }
+  ],
+  "knobs": {
+    "drive": {
+      "description": "Vital distortion drive; more adds harmonics above the sine (not measured yet)",
+      "unit": "dB",
+      "min": 0,
+      "max": 20,
+      "default": 4
+    }
+  }
+}

@@ -40,6 +40,7 @@ describe("loadPresets", () => {
       "reasynth_basic",
       "vital_bass",
       "vital_hard_lead",
+      "vital_kick",
       "vital_lead",
       "vital_pad",
       "vital_pluck",
