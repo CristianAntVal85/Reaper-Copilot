@@ -146,7 +146,7 @@ export const ArrangementSchema = z.strictObject({
   - `loadPatterns` y `loadArrangements` (id igual al nombre de archivo, sin duplicados, arreglo que cita patrón o preset inexistente: error al arrancar); los tres archivos de datos; `config.ts` y `main.ts`; `list_patterns`.
   - El arreglo `hardcore-kick` cita `vital_kick`, que aún no existe: en T1 se crea `reaper/presets/vital_kick.json` provisional (sine, una voz, valores sin medir y descripción que lo dice) para que la carga pase; T5 lo afina.
   - Hecho cuando: `pnpm check` en verde y `pnpm mcp:call list_patterns '{}'` devuelve los dos patrones y el arreglo.
-- [ ] **T2. Expansión de patrones** (`expand-pattern.ts`, función pura).
+- [x] **T2. Expansión de patrones** (`expand-pattern.ts`, función pura).
   - Entrada: patrón o cuerpo, compases de la sección, raíz. Salida: notas MIDI del clip.
   - Hecho cuando: hay pruebas de repetición (16 compases de `kick-4x4` dan 64 notas), recorte en el final, F1 = 29, A1 = 33, nota fuera de 0..127 → `out_of_range`, y `pnpm check` en verde.
 - [ ] **T3. `createMidiClips` con fakes y en el puente (protocolo v5).**

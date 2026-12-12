@@ -5,6 +5,7 @@ export * from "./analyze-with-cache.ts";
 export * from "./compare-audio.ts";
 export * from "./create-midi-clip.ts";
 export * from "./create-song-structure.ts";
+export * from "./expand-pattern.ts";
 export * from "./get-job-status.ts";
 export * from "./get-project-state.ts";
 export * from "./import-audio.ts";
