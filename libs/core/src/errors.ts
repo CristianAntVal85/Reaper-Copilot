@@ -11,6 +11,7 @@ export const COPILOT_ERROR_CODES = [
   "daw_error",
   "invalid_daw_output",
   "item_not_found",
+  "item_not_audio",
   "track_not_found",
   "preset_not_found",
   "job_not_found",

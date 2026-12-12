@@ -520,4 +520,75 @@ describe("Reaper bridge (real)", () => {
       await rm(output, { force: true });
     }
   });
+
+  it("creates a 4-bar MIDI clip with ReaSynth, renders 8 s, refuses to slice it, and undoes", async () => {
+    await mkdir(WORKSPACE, { recursive: true });
+    tmp ??= await mkdtemp(path.join(WORKSPACE, "test-reaper-"));
+    const output = path.join(tmp, "midi-out.wav");
+    const before = await daw.getProjectState();
+    try {
+      await daw.setTempo(120);
+      const { track, item } = await daw.createMidiClip({
+        bars: 4,
+        notes: [
+          { beat: 0, length: 4, pitch: 48 },
+          { beat: 8, length: 4, pitch: 55 },
+        ],
+      });
+      expect(item.kind).toBe("midi");
+      // Literal copy of reaper/presets/reasynth_basic.json (an adapter may depend only on core).
+      await daw.applyFxChain(track.id, [{ plugin: "ReaSynth (Cockos)", params: [{ name: "Saw mix", value: 0.5 }] }]);
+
+      const job = await waitForJob(await daw.render(item.id, asAssetPath(output)));
+      expect(job.status).toBe("done");
+      const header = await readWavDuration(output);
+      expect(Math.abs((header ?? 0) - 8)).toBeLessThanOrEqual(0.02);
+
+      const sliced = await daw
+        .sliceByBars(item.id, { sourceBpm: 120, startBar: 1, bars: 1, offsetSec: 0 })
+        .catch((e: unknown) => e);
+      expect(sliced).toMatchObject({ code: "item_not_audio" });
+    } finally {
+      await restore(before.tracks.map((t) => t.id));
+      await daw.setTempo(before.tempo).catch(() => {});
+      await rm(output, { force: true });
+    }
+  });
+
+  it("applies the vital_bass chain with an option parameter and measures the time (skipped without Vital)", async (ctx) => {
+    await mkdir(WORKSPACE, { recursive: true });
+    tmp ??= await mkdtemp(path.join(WORKSPACE, "test-reaper-"));
+    const before = await daw.getProjectState();
+    try {
+      const { track } = await daw.createMidiClip({ bars: 1, notes: [{ beat: 0, length: 1, pitch: 48 }] });
+      const started = Date.now();
+      const applied = await daw
+        .applyFxChain(track.id, [
+          {
+            plugin: "Vital (Vital Audio)",
+            params: [
+              { name: "Filter 1 Switch", option: "On" },
+              { name: "Filter 1 Cutoff", value: 12 },
+            ],
+          },
+        ])
+        .catch((e: unknown) => e);
+      const elapsed = Date.now() - started;
+      if (applied instanceof CopilotError && applied.message.includes("could not load")) {
+        console.log("Vital is not installed: skipping");
+        ctx.skip();
+        return;
+      }
+      if (applied instanceof Error) throw applied;
+      console.log(`apply_fx_chain with option (Vital, cold load): ${elapsed} ms`);
+      const params = (applied as Awaited<ReturnType<typeof daw.applyFxChain>>).fx[0]?.params ?? [];
+      const sw = params.find((p) => p.name === "Filter 1 Switch")?.text;
+      const cutoff = params.find((p) => p.name === "Filter 1 Cutoff")?.text ?? "";
+      console.log(`Filter 1 Switch: "${sw}", Filter 1 Cutoff: "${cutoff}"`);
+      expect(sw).toBe("On");
+      expect(cutoff).toBe("12 semitones");
+    } finally {
+      await restore(before.tracks.map((t) => t.id));
+    }
+  });
 });

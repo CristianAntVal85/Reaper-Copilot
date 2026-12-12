@@ -1,0 +1,10 @@
+{
+  "id": "reasynth_basic",
+  "description": "ReaSynth, a basic built-in synthesizer (alternative without Vital). It is an instrument: put it first on a MIDI track, before any FX preset. The saw mix adds sawtooth harmonics; more makes the tone brighter and buzzier (raises bands.mid and bands.highMid).",
+  "fx": [
+    { "plugin": "ReaSynth (Cockos)", "params": { "Saw mix": { "knob": "saw" } } }
+  ],
+  "knobs": {
+    "saw": { "description": "Sawtooth level mixed into the tone; more is brighter", "unit": "", "min": 0, "max": 1, "default": 0.5 }
+  }
+}

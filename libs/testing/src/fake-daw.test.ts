@@ -42,6 +42,16 @@ describe("FakeDaw", () => {
     await expect(daw.sliceByBars("{00000000-0000-0000-0000-0000000000FF}", SLICE)).rejects.toMatchObject({ code: "item_not_found" });
   });
 
+  it("reports imported items as audio and rejects slice and stretch on MIDI items", async () => {
+    const { daw, item } = await imported();
+    expect(item.kind).toBe("audio");
+    const midi = daw.seedMidiItem();
+    expect(midi.item.kind).toBe("midi");
+    await expect(daw.sliceByBars(midi.item.id, SLICE)).rejects.toMatchObject({ code: "item_not_audio" });
+    await expect(daw.stretchToTempo(midi.item.id, { sourceBpm: 100, targetBpm: 120 })).rejects.toMatchObject({ code: "item_not_audio" });
+    expect((await daw.getProjectState()).tracks.at(-1)?.items[0]?.kind).toBe("midi");
+  });
+
   it("renders as an async job and blocks other commands meanwhile", async () => {
     const { daw, item } = await imported();
     const jobId = await daw.render(item.id, asAssetPath("/ws/renders/a.wav"));

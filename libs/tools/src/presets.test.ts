@@ -37,6 +37,9 @@ describe("loadPresets", () => {
       "eq_lowcut",
       "eq_sub_boost",
       "limiter_loud",
+      "reasynth_basic",
+      "vital_bass",
+      "vital_lead",
     ]);
   });
 

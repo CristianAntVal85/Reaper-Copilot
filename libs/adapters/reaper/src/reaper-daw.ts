@@ -14,6 +14,8 @@ import {
   type ItemId,
   type JobId,
   type JobStatus,
+  type MidiClipSpec,
+  MidiClipSpecSchema,
   type ProjectState,
   SliceSpecSchema,
   type SliceSpec,
@@ -140,6 +142,16 @@ export class ReaperDaw implements DawPort {
       });
     }
     const raw = await this.call("import_audio", { path: dawPath }, BridgeImportResultSchema);
+    return { track: raw.track, item: this.toDawItem(raw.item) };
+  }
+
+  async createMidiClip(spec: MidiClipSpec): Promise<{ track: TrackRef; item: DawItem }> {
+    const parsed = MidiClipSpecSchema.parse(spec);
+    const raw = await this.call(
+      "create_midi_clip",
+      { name: parsed.name ?? "MIDI", beats: parsed.bars * parsed.beatsPerBar, notes: parsed.notes },
+      BridgeImportResultSchema,
+    );
     return { track: raw.track, item: this.toDawItem(raw.item) };
   }
 

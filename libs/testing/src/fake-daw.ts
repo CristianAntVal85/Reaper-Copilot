@@ -8,6 +8,8 @@ import {
   type ItemId,
   type JobId,
   type JobStatus,
+  type MidiClipSpec,
+  MidiClipSpecSchema,
   type ProjectState,
   type SliceSpec,
   type StretchSpec,
@@ -19,6 +21,7 @@ export type FakeDawMethod =
   | "getProjectState"
   | "setTempo"
   | "importAudio"
+  | "createMidiClip"
   | "sliceByBars"
   | "stretchToTempo"
   | "applyFxChain"
@@ -107,15 +110,53 @@ export class FakeDaw implements DawPort {
       startOffsetSec: 0,
       playRate: 1,
       source: path,
+      kind: "audio",
     };
     this.state.tracks.push({ id: trackId, name, fx: [], items: [item] });
     this.sourceLengthByItem.set(itemId, length);
     return { track: { id: trackId, name }, item: { ...item } };
   }
 
+  async createMidiClip(spec: MidiClipSpec): Promise<{ track: TrackRef; item: DawItem }> {
+    this.enter("createMidiClip", [spec]);
+    const parsed = MidiClipSpecSchema.parse(spec);
+    this.begin("create_midi_clip");
+    const name = parsed.name ?? "MIDI";
+    const trackId = this.nextId();
+    const item: DawItem = {
+      id: this.nextId(),
+      trackId,
+      positionSec: 0,
+      lengthSec: (parsed.bars * parsed.beatsPerBar * 60) / this.state.tempo,
+      startOffsetSec: 0,
+      playRate: 1,
+      source: null,
+      kind: "midi",
+    };
+    this.state.tracks.push({ id: trackId, name, fx: [], items: [item] });
+    return { track: { id: trackId, name }, item: { ...item } };
+  }
+
+  /** Test helper: adds a track with a MIDI item, without going through any port method. */
+  seedMidiItem(lengthSec = 8): { track: TrackRef; item: DawItem } {
+    const trackId = this.nextId();
+    const item: DawItem = {
+      id: this.nextId(),
+      trackId,
+      positionSec: 0,
+      lengthSec,
+      startOffsetSec: 0,
+      playRate: 1,
+      source: null,
+      kind: "midi",
+    };
+    this.state.tracks.push({ id: trackId, name: "MIDI", fx: [], items: [item] });
+    return { track: { id: trackId, name: "MIDI" }, item: { ...item } };
+  }
+
   async sliceByBars(itemId: ItemId, spec: SliceSpec): Promise<DawItem> {
     this.enter("sliceByBars", [itemId, spec]);
-    const item = this.findItem(itemId);
+    const item = this.findAudioItem(itemId);
     const beatsPerBar = spec.beatsPerBar ?? 4;
     const offsetSec = spec.offsetSec ?? 0;
     const barSec = (beatsPerBar * 60) / spec.sourceBpm;
@@ -133,7 +174,7 @@ export class FakeDaw implements DawPort {
 
   async stretchToTempo(itemId: ItemId, spec: StretchSpec): Promise<DawItem> {
     this.enter("stretchToTempo", [itemId, spec]);
-    const item = this.findItem(itemId);
+    const item = this.findAudioItem(itemId);
     const rate = spec.targetBpm / spec.sourceBpm;
     if (rate < MIN_RATE || rate > MAX_RATE) {
       throw new CopilotError("out_of_range", "the playback rate must lie within [0.5, 2]");
@@ -155,7 +196,7 @@ export class FakeDaw implements DawPort {
       trackId,
       fx: chain.map((fx) => ({
         plugin: fx.plugin,
-        params: fx.params.map((p) => ({ name: p.name, text: p.value.toFixed(2) })),
+        params: fx.params.map((p) => ({ name: p.name, text: "option" in p ? p.option : p.value.toFixed(2) })),
         config: (fx.config ?? []).map((c) => ({ name: c.name, value: c.value })),
       })),
     };
@@ -237,6 +278,12 @@ export class FakeDaw implements DawPort {
       if (item) return item;
     }
     throw new CopilotError("item_not_found", "no item with that id");
+  }
+
+  private findAudioItem(itemId: string): DawItem {
+    const item = this.findItem(itemId);
+    if (item.kind !== "audio") throw new CopilotError("item_not_audio", "the item is not audio");
+    return item;
   }
 
   private snapshotState(): ProjectState {
