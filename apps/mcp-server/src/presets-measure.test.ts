@@ -146,4 +146,29 @@ describe("measurePreset", () => {
     ).rejects.toThrow(/undo mismatch/);
     expect(daw.calls.filter((c) => c.method === "undo")).toHaveLength(1);
   });
+
+  it("makes no further undo after an abort, even when it changed the tempo", async () => {
+    class OddUndoDaw extends RenderingDaw {
+      override async undo(): Promise<{ undone: string }> {
+        await super.undo();
+        return { undone: "Copilot: something_else" };
+      }
+    }
+    const daw = new OddUndoDaw();
+    await daw.setTempo(90);
+    const analyzer = new FakeAnalyzer({ resultFor: () => SAMPLE_AUDIO_FEATURES });
+    const logs: string[] = [];
+    await expect(
+      measurePreset({
+        ctx: { workspaceRoot: workspace, analyzer, storage: new FakeStorage(), daw, presets: [preset], log: () => {} },
+        session: createToolSession("s"),
+        presetId: "p",
+        overrides: [],
+        log: (m) => logs.push(m),
+        pollMs: 1,
+      }),
+    ).rejects.toThrow(/undo mismatch/);
+    expect(daw.calls.filter((c) => c.method === "undo")).toHaveLength(1);
+    expect(logs.some((m) => m.includes("restore aborted"))).toBe(true);
+  });
 });

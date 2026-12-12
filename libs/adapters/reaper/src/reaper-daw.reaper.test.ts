@@ -479,7 +479,10 @@ describe("Reaper bridge (real)", () => {
 
       // Every slice and stretch above is one undo step; undo until the import is gone.
       let undone = (await daw.undo()).undone;
-      while (undone !== "Copilot: import_audio") undone = (await daw.undo()).undone;
+      for (let i = 0; undone !== "Copilot: import_audio"; i++) {
+        if (i >= 4) throw new Error(`import_audio was not reached after 5 undos (last undone: "${undone}")`);
+        undone = (await daw.undo()).undone;
+      }
       const restored = await daw.getProjectState();
       expect(restored.tracks.map((t) => t.id)).toEqual(before.tracks.map((t) => t.id));
     } finally {
@@ -539,7 +542,10 @@ describe("Reaper bridge (real)", () => {
       expect(withFx.tracks.at(-1)?.fx).toHaveLength(4);
 
       let undone = (await daw.undo()).undone;
-      while (undone !== "Copilot: import_audio") undone = (await daw.undo()).undone;
+      for (let i = 0; undone !== "Copilot: import_audio"; i++) {
+        if (i >= 4) throw new Error(`import_audio was not reached after 5 undos (last undone: "${undone}")`);
+        undone = (await daw.undo()).undone;
+      }
       expect(await daw.getProjectState()).toEqual(before);
     } finally {
       await restore(before.tracks.map((t) => t.id));

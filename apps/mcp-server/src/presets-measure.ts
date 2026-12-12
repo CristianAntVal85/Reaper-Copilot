@@ -149,7 +149,8 @@ export async function measurePreset(options: MeasureOptions): Promise<VariantRes
 
   // Undoes exactly the steps taken (newest first) and then checks the project against `target`. A render adds an
   // undo step only sometimes (Reaper records it when something it tracks changed), so that one is optional; any
-  // other label out of order, or a project that still differs, aborts without undoing anything else.
+  // other label out of order, or a project that still differs, aborts without undoing anything else. `undoLast`
+  // cannot look before undoing, so a mismatch has already undone at most one step that was not ours.
   const restore = async (target: string, taken: string[]): Promise<void> => {
     const pending = [...taken];
     while (pending.length > 0) {
@@ -167,6 +168,7 @@ export async function measurePreset(options: MeasureOptions): Promise<VariantRes
 
   const results: VariantResult[] = [];
   let tempoChanged = false;
+  let aborted = false;
   try {
     if (initialState.tempo !== MEASURE_TEMPO) {
       await call(setTempo, { bpm: MEASURE_TEMPO });
@@ -182,6 +184,7 @@ export async function measurePreset(options: MeasureOptions): Promise<VariantRes
     for (const variant of variants) {
       log(`measuring ${variant.label}`);
       const taken: string[] = [];
+      let restoreError: unknown;
       try {
         const clip = await call<{ track: { id: string }; item: { id: string } }>(createMidiClip, {
           name: "measure",
@@ -197,11 +200,18 @@ export async function measurePreset(options: MeasureOptions): Promise<VariantRes
         const features = await call<AudioFeatures>(analyzeAudio, { path: renderPath });
         results.push({ variant, renderPath, features });
       } finally {
-        await restore(tempoState, taken);
+        try {
+          await restore(tempoState, taken);
+        } catch (error) {
+          aborted = true;
+          restoreError = error;
+          log(`restore aborted (${taken.length} copilot step(s) were pending for this variant): no further undo will be made, the tempo change is not reverted; check the project manually`);
+        }
       }
+      if (restoreError) throw restoreError;
     }
   } finally {
-    if (tempoChanged) await restore(initial, ["Copilot: set_tempo"]);
+    if (tempoChanged && !aborted) await restore(initial, ["Copilot: set_tempo"]);
   }
   return results;
 }
