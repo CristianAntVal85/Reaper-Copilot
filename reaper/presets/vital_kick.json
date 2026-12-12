@@ -1,17 +1,23 @@
 {
   "id": "vital_kick",
-  "description": "PROVISIONAL, not measured yet (F8 T5 sets and measures the values). Vital synthesizer, sine kick: one voice, no filter. It is an instrument: put it first on a MIDI track, before any FX preset. Play it around F1 (MIDI 29).",
+  "description": "Vital synthesizer, sine kick: one voice, no filter, a dry hit (Envelope 1 attack 0, sustain 0) whose pitch falls at the start of each note through a short envelope, then Vital's soft-clip distortion. It is an instrument: put it first on a MIDI track, before any FX preset. Play it around F1 (MIDI 29); the clip measured was A1, C2, E2 eighths at 120 BPM. With the defaults bands.bass is the strongest band (-17.5 dB; bands.sub -29.7), integratedLufs -14.5 and peakDb -3.8; a Drop 1 of kick-4x4 in F at 190 BPM measured integratedLufs -15.9 and bands.bass -17.9 (bands.sub -23.8). punch 0->1: bands.sub -12.7 dB, bands.bass -5.2 dB, bands.lowMid +14.4 dB, bands.mid +19.7 dB, bands.highMid +25.7 dB and bands.high +30.0 dB (the click grows as the sub drops), integratedLufs +4.7 dB; decay 0.05->0.6 s: bands.sub +37.0 dB, bands.bass +28.9 dB, integratedLufs +9.4 dB, crestFactorDb from 19.8 to 9.5; drive 0->20 dB: integratedLufs from -18.1 to -5.4, peakDb from -6.9 to -0.1, bands.highMid +23.6 dB, bands.high +17.2 dB, crestFactorDb from 13.3 to 7.0 (the drive also raises the level: lower the track volume at high drive). The release tail is cut at the end of the item.",
   "fx": [
     {
       "plugin": "Vital (Vital Audio)",
       "state": {
         "wavetables": {
           "osc1": "sine"
-        }
+        },
+        "modulations": [
+          {
+            "source": "env_2",
+            "destination": "osc_1_transpose"
+          }
+        ]
       },
       "params": {
         "Volume": {
-          "value": -6
+          "value": -1
         },
         "Oscillator 1 Unison Voices": {
           "value": 1
@@ -24,13 +30,51 @@
         },
         "Distortion Drive": {
           "knob": "drive"
+        },
+        "Envelope 1 Attack": {
+          "value": 0
+        },
+        "Envelope 1 Decay": {
+          "knob": "decay"
+        },
+        "Envelope 1 Sustain": {
+          "value": 0
+        },
+        "Envelope 1 Release": {
+          "value": 0.05
+        },
+        "Envelope 2 Attack": {
+          "value": 0
+        },
+        "Envelope 2 Decay": {
+          "value": 0.08
+        },
+        "Envelope 2 Sustain": {
+          "value": 0
+        },
+        "Modulation 1 Amount": {
+          "knob": "punch"
         }
       }
     }
   ],
   "knobs": {
+    "punch": {
+      "description": "Pitch fall at the start of each hit (1 is +48 semitones falling to the note); 0 is no fall, a pure sine",
+      "unit": "amount",
+      "min": 0,
+      "max": 1,
+      "default": 0.5
+    },
+    "decay": {
+      "description": "Length of the hit: Envelope 1 decay, the body that is left after the click",
+      "unit": "s",
+      "min": 0.05,
+      "max": 0.6,
+      "default": 0.25
+    },
     "drive": {
-      "description": "Vital distortion drive; more adds harmonics above the sine (not measured yet)",
+      "description": "Vital distortion drive; more is harder and louder",
       "unit": "dB",
       "min": 0,
       "max": 20,
