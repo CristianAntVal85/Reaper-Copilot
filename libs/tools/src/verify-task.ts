@@ -47,7 +47,7 @@ export const verifyTask = defineTool({
     );
 
     let source = null;
-    if (task.criteria.some((c) => c.basis === "delta")) {
+    if (task.source !== null && task.criteria.some((c) => c.basis === "delta")) {
       const sourcePath = await resolveAssetPath(ctx.workspaceRoot, task.source);
       source = (await analyzeWithCache(ctx, sourcePath)).features;
     }

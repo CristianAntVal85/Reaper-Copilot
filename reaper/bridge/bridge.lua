@@ -3,7 +3,7 @@
 -- answers outbox/<id>.json (both written as .tmp and renamed). See section 8.2 of the master document.
 -- Keep the logic here minimal: validate, execute, check. Everything else lives in TypeScript.
 
-local PROTOCOL = 1
+local PROTOCOL = 2
 local SEP = package.config:sub(1, 1)
 local HEARTBEAT_EVERY = 0.5
 local LOCK_MAX_AGE = 3
@@ -160,7 +160,7 @@ end
 -- Errors ------------------------------------------------------------------
 local CODES = {
   bad_request = true, unknown_method = true, invalid_params = true, file_not_found = true,
-  item_not_found = true, track_not_found = true, fx_not_found = true, param_not_found = true,
+  item_not_found = true, item_not_audio = true, track_not_found = true, fx_not_found = true, param_not_found = true,
   out_of_range = true, output_exists = true, media_offline = true, render_failed = true,
   nothing_to_undo = true, internal = true, fx_not_allowed = true, path_outside_workspace = true,
 }
@@ -209,6 +209,7 @@ local function item_info(item, track_id)
     startOffsetSec = take and reaper.GetMediaItemTakeInfo_Value(take, "D_STARTOFFS") or 0,
     playRate = take and reaper.GetMediaItemTakeInfo_Value(take, "D_PLAYRATE") or 1,
     source = (file ~= "") and file or NULL,
+    kind = (take and reaper.TakeIsMIDI(take)) and "midi" or "audio",
   }
 end
 
@@ -251,6 +252,8 @@ local FX_ALLOWED = {
   ["ReaLimit (Cockos)"] = true,
   ["ReaEQ (Cockos)"] = true,
   ["ReaComp (Cockos)"] = true,
+  ["Vital (Vital Audio)"] = true,
+  ["ReaSynth (Cockos)"] = true,
 }
 
 -- Closed list of FX configuration keys per plugin, and the values each accepts. Keep equal to
@@ -347,6 +350,10 @@ local function item_info_of(item)
   return item_info(item, reaper.GetTrackGUID(reaper.GetMediaItem_Track(item)))
 end
 
+local function require_audio(take)
+  if reaper.TakeIsMIDI(take) then fail("item_not_audio", "the item is a MIDI item") end
+end
+
 local function number_param(params, name, min, max, integer)
   local v = params[name]
   if type(v) ~= "number" or v ~= v or v == math.huge or v == -math.huge then
@@ -355,6 +362,56 @@ local function number_param(params, name, min, max, integer)
   if integer and v ~= math.floor(v) then fail("invalid_params", name .. " must be an integer") end
   if (min and v < min) or (max and v > max) then fail("invalid_params", name .. " is out of bounds") end
   return v
+end
+
+local MAX_MIDI_NOTES = 512
+
+-- Positions and lengths are in quarter notes; the item keeps the project's timebase, so it follows the tempo.
+function methods.create_midi_clip(params)
+  local name = params.name
+  if type(name) ~= "string" or #name < 1 or #name > 64 or name:find("%c") then
+    fail("invalid_params", "name must be 1-64 characters without control characters")
+  end
+  local beats = number_param(params, "beats", 1, 768, true)
+  local notes = params.notes
+  if type(notes) ~= "table" or #notes < 1 or #notes > MAX_MIDI_NOTES then
+    fail("invalid_params", "notes must hold 1 to " .. MAX_MIDI_NOTES .. " entries")
+  end
+  for i = 1, #notes do
+    local n = notes[i]
+    if type(n) ~= "table" then fail("invalid_params", "each note must be an object") end
+    local beat = number_param(n, "beat", 0, nil)
+    local length = number_param(n, "length", 0, nil)
+    if length <= 0 then fail("invalid_params", "length must be positive") end
+    if beat + length > beats + 1e-9 then fail("out_of_range", "a note ends after the item") end
+    number_param(n, "pitch", 0, 127, true)
+    number_param(n, "velocity", 1, 127, true)
+  end
+  return undoable("create_midi_clip", function()
+    local index = reaper.CountTracks(0)
+    reaper.InsertTrackAtIndex(index, true)
+    local track = reaper.GetTrack(0, index)
+    if not track then fail("internal", "could not create the track") end
+    local function abort(code, message)
+      reaper.DeleteTrack(track)
+      fail(code, message)
+    end
+    reaper.GetSetMediaTrackInfo_String(track, "P_NAME", name, true)
+    local item = reaper.CreateNewMIDIItemInProj(track, 0, beats, true)
+    local take = item and reaper.GetActiveTake(item)
+    if not take then abort("internal", "Reaper did not create a MIDI item") end
+    for i = 1, #notes do
+      local n = notes[i]
+      local start_ppq = reaper.MIDI_GetPPQPosFromProjQN(take, n.beat)
+      local end_ppq = reaper.MIDI_GetPPQPosFromProjQN(take, n.beat + n.length)
+      reaper.MIDI_InsertNote(take, false, false, start_ppq, end_ppq, 0, n.pitch, n.velocity, true)
+    end
+    reaper.MIDI_Sort(take)
+    local _, note_count = reaper.MIDI_CountEvts(take)
+    if note_count ~= #notes then abort("internal", "the MIDI item does not hold every note") end
+    reaper.UpdateArrange()
+    return { track = track_ref(track), item = item_info(item, reaper.GetTrackGUID(track)) }
+  end)
 end
 
 -- Cuts by moving the take's start offset (no SplitMediaItem: it adds a fade). All values are absolute,
@@ -366,6 +423,7 @@ function methods.slice(params)
   local beats_per_bar = number_param(params, "beatsPerBar", 1, 16, true)
   local offset_sec = number_param(params, "offsetSec", 0, nil)
   local item, take = find_item(params.itemId)
+  require_audio(take)
   local source = reaper.GetMediaItemTake_Source(take)
   local source_length = source and reaper.GetMediaSourceLength(source) or 0
   if source_length <= 0 then fail("media_offline", "the item's source has no length") end
@@ -390,6 +448,7 @@ function methods.stretch(params)
   local source_bpm = number_param(params, "sourceBpm", 60, 320)
   local target_bpm = number_param(params, "targetBpm", 60, 320)
   local item, take = find_item(params.itemId)
+  require_audio(take)
   local rate = target_bpm / source_bpm
   if rate < 0.5 or rate > 2 then fail("out_of_range", "the playback rate must lie within [0.5, 2]") end
   return undoable("time_stretch", function()
@@ -457,6 +516,22 @@ local function set_param_displayed(track, fx, param, target, is_js)
   reaper.TrackFX_SetParamNormalized(track, fx, param, best)
 end
 
+-- Choice parameters (e.g. Vital switches) show text instead of a number: scan the normalized range in 1024
+-- steps and keep the first position whose text equals the option exactly.
+local function set_param_option(track, fx, param, option)
+  for i = 0, 1023 do
+    local normalized = i / 1023
+    local _, text = reaper.TrackFX_FormatParamValueNormalized(track, fx, param, normalized, "")
+    if text == option then
+      reaper.TrackFX_SetParamNormalized(track, fx, param, normalized)
+      local _, shown = reaper.TrackFX_GetFormattedParamValue(track, fx, param, "")
+      if shown ~= option then fail("out_of_range", "the plugin did not keep the option") end
+      return
+    end
+  end
+  fail("out_of_range", "the plugin has no such option")
+end
+
 function methods.apply_fx_chain(params)
   local track = find_track(params.trackId)
   local chain = params.chain
@@ -467,8 +542,10 @@ function methods.apply_fx_chain(params)
     end
     if not FX_ALLOWED[entry.plugin] then fail("fx_not_allowed", "plugin is not in the allowed list") end
     for _, p in ipairs(entry.params) do
-      if type(p) ~= "table" or type(p.name) ~= "string" or type(p.value) ~= "number" then
-        fail("invalid_params", "each parameter needs a name and a numeric value")
+      local numeric = type(p) == "table" and type(p.value) == "number" and p.option == nil
+      local named = type(p) == "table" and type(p.option) == "string" and p.value == nil
+      if type(p) ~= "table" or type(p.name) ~= "string" or not (numeric or named) then
+        fail("invalid_params", "each parameter needs a name and either a numeric value or an option text")
       end
     end
     if entry.config ~= nil and type(entry.config) ~= "table" then fail("invalid_params", "config must be an array") end
@@ -494,7 +571,11 @@ function methods.apply_fx_chain(params)
         local out = array()
         for _, p in ipairs(entry.params) do
           local index = find_param(track, fx, p.name)
-          set_param_displayed(track, fx, index, p.value, is_js)
+          if p.option ~= nil then
+            set_param_option(track, fx, index, p.option)
+          else
+            set_param_displayed(track, fx, index, p.value, is_js)
+          end
           local _, text = reaper.TrackFX_GetFormattedParamValue(track, fx, index, "")
           out[#out + 1] = { name = p.name, text = text }
         end

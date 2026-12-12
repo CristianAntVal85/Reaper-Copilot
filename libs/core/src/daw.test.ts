@@ -5,6 +5,7 @@ import {
   DawItemSchema,
   FxChainSchema,
   JobStatusSchema,
+  MidiClipSpecSchema,
   PresetSchema,
   ProjectStateSchema,
   SliceSpecSchema,
@@ -34,6 +35,7 @@ const item = {
   startOffsetSec: 6.9,
   playRate: 1.13,
   source: "/ws/a.wav",
+  kind: "audio",
 };
 
 describe("Reaper GUIDs", () => {
@@ -68,6 +70,9 @@ describe("FxChain and AppliedFxChain", () => {
   it("validate their shape", () => {
     expect(FxChainSchema.safeParse([{ plugin: "ReaEQ (Cockos)", params: [{ name: "a", value: 1 }] }]).success).toBe(true);
     expect(FxChainSchema.safeParse([{ plugin: "", params: [] }]).success).toBe(false);
+    expect(FxChainSchema.safeParse([{ plugin: "Vital (Vital Audio)", params: [{ name: "a", option: "On" }] }]).success).toBe(true);
+    expect(FxChainSchema.safeParse([{ plugin: "Vital (Vital Audio)", params: [{ name: "a", option: "" }] }]).success).toBe(false);
+    expect(FxChainSchema.safeParse([{ plugin: "x", params: [{ name: "a", option: "On", value: 1 }] }]).success).toBe(false);
     expect(AppliedFxChainSchema.safeParse({ trackId: GUID, fx: [{ plugin: "p", params: [{ name: "a", text: "1.0" }], config: [] }] }).success).toBe(true);
     expect(AppliedFxChainSchema.safeParse({ trackId: GUID, fx: [{ plugin: "p", params: [] }] }).success).toBe(false);
   });
@@ -123,6 +128,41 @@ describe("PresetSchema", () => {
 
   it("rejects a parameter that is both knob and value", () => {
     const bad = { ...preset, fx: [{ plugin: "p", params: { x: { knob: "drive", value: 1 } } }] };
+    expect(PresetSchema.safeParse(bad).success).toBe(false);
+  });
+});
+
+describe("MidiClipSpecSchema", () => {
+  const note = { beat: 0, length: 1, pitch: 60 };
+  const spec = { bars: 1, notes: [note] };
+
+  it("defaults velocity to 100 and beatsPerBar to 4", () => {
+    const parsed = MidiClipSpecSchema.parse(spec);
+    expect(parsed.notes[0]?.velocity).toBe(100);
+    expect(parsed.beatsPerBar).toBe(4);
+  });
+
+  it("rejects a note that ends after the item and accepts one that ends exactly at it", () => {
+    expect(MidiClipSpecSchema.safeParse({ ...spec, notes: [{ ...note, beat: 3.5, length: 1 }] }).success).toBe(false);
+    expect(MidiClipSpecSchema.safeParse({ ...spec, notes: [{ ...note, beat: 3, length: 1 }] }).success).toBe(true);
+  });
+
+  it("rejects 513 notes, pitch 128 and a track name with a control character", () => {
+    const many = Array.from({ length: 513 }, () => ({ beat: 0, length: 1, pitch: 60 }));
+    expect(MidiClipSpecSchema.safeParse({ ...spec, notes: many }).success).toBe(false);
+    expect(MidiClipSpecSchema.safeParse({ ...spec, notes: many.slice(0, 512) }).success).toBe(true);
+    expect(MidiClipSpecSchema.safeParse({ ...spec, notes: [{ ...note, pitch: 128 }] }).success).toBe(false);
+    expect(MidiClipSpecSchema.safeParse({ ...spec, name: "bad\nname" }).success).toBe(false);
+    expect(MidiClipSpecSchema.safeParse({ ...spec, name: "Bass" }).success).toBe(true);
+  });
+});
+
+describe("preset option parameters", () => {
+  const base = { id: "s", description: "d", fx: [{ plugin: "Vital (Vital Audio)", params: {} as Record<string, unknown> }], knobs: {} };
+  it("accepts a fixed option and refuses an option mixed with a knob", () => {
+    const ok = { ...base, fx: [{ ...base.fx[0]!, params: { a: { option: "On" } } }] };
+    expect(PresetSchema.safeParse(ok).success).toBe(true);
+    const bad = { ...base, fx: [{ ...base.fx[0]!, params: { a: { option: "On", knob: "k" } } }] };
     expect(PresetSchema.safeParse(bad).success).toBe(false);
   });
 });

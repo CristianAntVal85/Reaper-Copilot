@@ -136,6 +136,19 @@ describe("exportReplayRun", () => {
     expect(index.runs[1]?.title).toBe("Make a loop at 170 BPM");
   });
 
+  it("rejects a task without source with a clear message and writes nothing", async () => {
+    await storage.createTask({ ...task(TASK_ID, "source.wav", "2026-01-01T00:00:00.000Z"), source: null });
+    await storage.recordVerification({
+      taskId: TASK_ID,
+      render: { path: "render.wav", sha256: "b".repeat(64) },
+      pass: true,
+      results: [],
+      verifiedAt: "2026-01-01T00:01:00.000Z",
+    });
+    await expect(run()).rejects.toThrow(/no source audio/);
+    await expect(readdir(out)).rejects.toThrow();
+  });
+
   it("rejects a source outside the workspace and writes nothing", async () => {
     await writeFile(path.join(path.dirname(ws), "outside.wav"), "x");
     await seed(TASK_ID, "../outside.wav", "2026-01-01T00:00:00.000Z");

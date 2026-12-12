@@ -159,6 +159,9 @@ export async function exportReplayRun(options: ExportReplayRunOptions): Promise<
   }
   const steps = (await storage.listToolCalls({ taskId })).slice().sort(compareTraces).map(toStep);
 
+  if (task.source === null) {
+    throw new Error(`task ${taskId} has no source audio: replay:export only supports tasks that started from a source`);
+  }
   const sourcePath = await resolveAssetPath(workspaceRoot, task.source);
   const renderPaths: AssetPath[] = [];
   for (const verification of verifications) {

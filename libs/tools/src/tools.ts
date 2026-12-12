@@ -1,6 +1,7 @@
 import { analyzeAudio } from "./analyze-audio.ts";
 import { applyFxChain } from "./apply-fx-chain.ts";
 import { compareAudio } from "./compare-audio.ts";
+import { createMidiClip } from "./create-midi-clip.ts";
 import { getJobStatus } from "./get-job-status.ts";
 import { getProjectState } from "./get-project-state.ts";
 import { importAudio } from "./import-audio.ts";
@@ -22,6 +23,7 @@ export const ALL_TOOLS: readonly AnyToolDefinition[] = [
   listPresets,
   getJobStatus,
   importAudio,
+  createMidiClip,
   setTempo,
   sliceLoop,
   timeStretch,

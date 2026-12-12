@@ -150,7 +150,7 @@ const requestSchema = z.string().min(1).max(2000);
 export const StartTaskInputSchema = z
   .strictObject({
     request: requestSchema,
-    source: z.string().min(1),
+    source: z.string().min(1).optional(),
     target: TaskTargetSchema.default({}),
     criteria: z
       .array(CriterionSchema)
@@ -176,6 +176,17 @@ export const StartTaskInputSchema = z
       }
       seen.add(c.id);
     });
+    if (input.source === undefined) {
+      input.criteria.forEach((c, i) => {
+        if (c.basis === "delta") {
+          ctx.addIssue({
+            code: "custom",
+            path: ["criteria", i, "basis"],
+            message: `criterion "${c.id}" is delta and needs a source: give source or use basis absolute`,
+          });
+        }
+      });
+    }
     if (input.criteria.length + deriveCriteria(input.target).length === 0) {
       ctx.addIssue({
         code: "custom",
@@ -188,16 +199,21 @@ export const StartTaskInputSchema = z
 
 export type StartTaskInput = z.infer<typeof StartTaskInputSchema>;
 
-export const TaskSchema = z.strictObject({
-  taskId: z.uuid(),
-  createdAt: z.iso.datetime(),
-  request: requestSchema,
-  source: z.string().min(1),
-  target: TaskTargetSchema.refine((t) => t.bars === undefined || t.beatsPerBar !== undefined, {
-    message: "stored target must have beatsPerBar resolved when bars is present",
-  }),
-  criteria: z.array(TaskCriterionSchema).min(1),
-});
+export const TaskSchema = z
+  .strictObject({
+    taskId: z.uuid(),
+    createdAt: z.iso.datetime(),
+    request: requestSchema,
+    source: z.string().min(1).nullable(),
+    target: TaskTargetSchema.refine((t) => t.bars === undefined || t.beatsPerBar !== undefined, {
+      message: "stored target must have beatsPerBar resolved when bars is present",
+    }),
+    criteria: z.array(TaskCriterionSchema).min(1),
+  })
+  .refine((t) => t.source !== null || t.criteria.every((c) => c.basis !== "delta"), {
+    message: "a task without source cannot have delta criteria",
+    path: ["criteria"],
+  });
 
 export type Task = z.infer<typeof TaskSchema>;
 

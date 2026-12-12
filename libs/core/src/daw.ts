@@ -26,8 +26,42 @@ export const DawItemSchema = z.strictObject({
   startOffsetSec: finite.min(0),
   playRate: finite.positive(),
   source: z.string().nullable(),
+  kind: z.enum(["audio", "midi"]),
 });
 export type DawItem = z.infer<typeof DawItemSchema>;
+
+export const MidiNoteSchema = z.strictObject({
+  /** Start, in quarter notes from the item start. */
+  beat: finite.min(0),
+  /** Duration in quarter notes. */
+  length: finite.positive(),
+  pitch: z.number().int().min(0).max(127),
+  velocity: z.number().int().min(1).max(127).default(100),
+});
+export type MidiNote = z.input<typeof MidiNoteSchema>;
+
+export const MidiClipSpecSchema = z
+  .strictObject({
+    /** Track name; data only, never interpreted. */
+    name: z.string().min(1).max(64).regex(/^[^\p{Cc}]*$/u).optional(),
+    bars: z.number().int().min(1).max(64),
+    beatsPerBar: z.number().int().min(1).max(12).default(4),
+    notes: z.array(MidiNoteSchema).min(1).max(512),
+  })
+  .superRefine((spec, ctx) => {
+    const total = spec.bars * spec.beatsPerBar;
+    spec.notes.forEach((note, index) => {
+      if (note.beat + note.length > total + 1e-9) {
+        ctx.addIssue({
+          code: "custom",
+          message: `the note ends after the item (${total} quarter notes)`,
+          path: ["notes", index],
+        });
+      }
+    });
+  });
+export type MidiClipSpec = z.input<typeof MidiClipSpecSchema>;
+export type ParsedMidiClipSpec = z.output<typeof MidiClipSpecSchema>;
 
 export const ProjectStateSchema = z.strictObject({
   tempo: finite.positive(),
@@ -59,10 +93,17 @@ export const StretchSpecSchema = z.strictObject({
 });
 export type StretchSpec = z.infer<typeof StretchSpecSchema>;
 
+const optionText = z.string().min(1).max(64);
+
 export const FxChainSchema = z.array(
   z.strictObject({
     plugin: z.string().min(1),
-    params: z.array(z.strictObject({ name: z.string().min(1), value: finite })),
+    params: z.array(
+      z.union([
+        z.strictObject({ name: z.string().min(1), value: finite }),
+        z.strictObject({ name: z.string().min(1), option: optionText }),
+      ]),
+    ),
     config: z.array(z.strictObject({ name: z.string().min(1), value: z.string() })).default([]),
   }),
 );
@@ -129,6 +170,8 @@ export const ALLOWED_FX_PLUGINS = [
   "ReaLimit (Cockos)",
   "ReaEQ (Cockos)",
   "ReaComp (Cockos)",
+  "Vital (Vital Audio)",
+  "ReaSynth (Cockos)",
 ] as const;
 
 /**
@@ -143,6 +186,7 @@ export const ALLOWED_FX_CONFIG: Readonly<Record<string, { key: RegExp; value: Re
 const PresetParamSchema = z.union([
   z.strictObject({ knob: knobName }),
   z.strictObject({ value: finite }),
+  z.strictObject({ option: optionText }),
 ]);
 
 export const PresetSchema = z

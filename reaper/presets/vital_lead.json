@@ -1,0 +1,24 @@
+{
+  "id": "vital_lead",
+  "description": "Vital synthesizer, unison supersaw lead. It is an instrument: put it first on a MIDI track, before any FX preset. More voices and detune make a wider, thicker sound; cutoff is in semitones relative to C4 (261.6 Hz), higher means brighter (raises bands.highMid and bands.high); attack and release shape how notes start and fade.",
+  "fx": [
+    {
+      "plugin": "Vital (Vital Audio)",
+      "params": {
+        "Filter 1 Switch": { "option": "On" },
+        "Oscillator 1 Unison Voices": { "knob": "voices" },
+        "Oscillator 1 Unison Detune": { "knob": "detune" },
+        "Filter 1 Cutoff": { "knob": "cutoff" },
+        "Envelope 1 Attack": { "knob": "attack" },
+        "Envelope 1 Release": { "knob": "release" }
+      }
+    }
+  ],
+  "knobs": {
+    "voices": { "description": "Number of unison saw voices; more is thicker", "unit": "voices", "min": 1, "max": 16, "default": 7 },
+    "detune": { "description": "Detune between unison voices; more is wider and fatter", "unit": "%", "min": 0, "max": 100, "default": 30 },
+    "cutoff": { "description": "Low-pass cutoff in semitones relative to C4 (261.6 Hz); higher is brighter", "unit": "semitones", "min": 0, "max": 60, "default": 36 },
+    "attack": { "description": "Time for notes to reach full level; more is softer onset", "unit": "s", "min": 0, "max": 1, "default": 0.01 },
+    "release": { "description": "Time the notes keep sounding after they end", "unit": "s", "min": 0.01, "max": 2, "default": 0.3 }
+  }
+}
