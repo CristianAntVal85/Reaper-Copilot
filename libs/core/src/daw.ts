@@ -65,8 +65,12 @@ export const MidiClipSpecSchema = z
 export type MidiClipSpec = z.input<typeof MidiClipSpecSchema>;
 export type ParsedMidiClipSpec = z.output<typeof MidiClipSpecSchema>;
 
+/** Caps on what the bridge reads back from the project; reaper/bridge/bridge.lua repeats them. */
+export const REGIONS_LIST_MAX = 64;
+export const REGION_NAME_READ_MAX = 64;
+
 /** Region as the port reports it, in seconds of the project timeline. */
-export const RegionSchema = z.strictObject({ name: z.string(), startSec: finite.min(0), endSec: finite.positive() });
+export const RegionSchema = z.strictObject({ name: z.string().max(REGION_NAME_READ_MAX), startSec: finite.min(0), endSec: finite.positive() });
 export type Region = z.infer<typeof RegionSchema>;
 
 /** Most regions one `createRegions` call may add; reaper/bridge/bridge.lua repeats it (REGIONS_MAX). */
@@ -101,7 +105,7 @@ export const ProjectStateSchema = z.strictObject({
   tempo: finite.positive(),
   lengthSec: finite.min(0),
   /** Ordered by start. */
-  regions: z.array(RegionSchema),
+  regions: z.array(RegionSchema).max(REGIONS_LIST_MAX),
   tracks: z.array(
     z.strictObject({
       id: TrackIdSchema,

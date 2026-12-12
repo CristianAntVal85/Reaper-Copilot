@@ -222,7 +222,23 @@ function methods.ping()
   return { pong = true, protocol = PROTOCOL, instance = instance, reaper = reaper.GetAppVersion() }
 end
 
--- Regions (not markers), ordered by start.
+-- Regions (not markers), ordered by start. Project data reaches the model, so the list and the names are capped.
+local REGIONS_LIST_MAX = 64
+local REGION_NAME_READ_MAX = 64
+
+local function bounded_name(name)
+  name = tostring(name or ""):gsub("%c", " ")
+  if #name <= REGION_NAME_READ_MAX then return name end
+  local cut = REGION_NAME_READ_MAX
+  -- Do not end inside a UTF-8 sequence: back up over continuation bytes (10xxxxxx) and the lead byte they belong to.
+  local b = name:byte(cut + 1)
+  while cut > 0 and b and b >= 0x80 and b < 0xC0 do
+    cut = cut - 1
+    b = name:byte(cut + 1)
+  end
+  return name:sub(1, cut)
+end
+
 local function list_regions()
   local regions = array()
   local i = 0
@@ -233,7 +249,12 @@ local function list_regions()
     i = i + 1
   end
   table.sort(regions, function(a, b) return a.startSec < b.startSec end)
-  return regions
+  local capped = array()
+  for n = 1, math.min(#regions, REGIONS_LIST_MAX) do
+    local r = regions[n]
+    capped[n] = { name = bounded_name(r.name), startSec = r.startSec, endSec = r.endSec }
+  end
+  return capped
 end
 
 function methods.get_project_state()
@@ -497,6 +518,7 @@ local ROLE_COLORS = {
   drop = { 210, 60, 60 }, breakdown = { 60, 90, 200 }, bridge = { 150, 100, 190 }, outro = { 130, 130, 130 },
 }
 local REGIONS_MAX = 32
+local REGION_QN_MAX = 3072 -- STRUCTURE_MAX_BARS (256) * 12 quarter notes
 
 -- Positions are quarter notes from the project start; the tempo map converts them to seconds.
 function methods.create_regions(params)
@@ -512,8 +534,8 @@ function methods.create_regions(params)
       fail("invalid_params", "name must be 1-40 bytes without control characters")
     end
     if type(r.role) ~= "string" or not SECTION_ROLE_SET[r.role] then fail("invalid_params", "unknown role") end
-    local start_qn = number_param(r, "startQn", 0, nil)
-    local end_qn = number_param(r, "endQn", 0, nil)
+    local start_qn = number_param(r, "startQn", 0, REGION_QN_MAX)
+    local end_qn = number_param(r, "endQn", 0, REGION_QN_MAX)
     if start_qn >= end_qn then fail("invalid_params", "startQn must be below endQn") end
     if start_qn < previous_end - 1e-9 then fail("invalid_params", "regions must be in order and must not overlap") end
     previous_end = end_qn

@@ -8,6 +8,9 @@ import {
   VITAL_MOD_SOURCES,
   VITAL_MODULATIONS_MAX,
   REGIONS_MAX,
+  REGIONS_LIST_MAX,
+  REGION_NAME_READ_MAX,
+  STRUCTURE_MAX_BARS,
   SECTION_ROLES,
   VITAL_WAVETABLES,
 } from "@reaper-copilot/core";
@@ -90,6 +93,9 @@ describe("bridge section roles parity", () => {
     const lua = readFileSync(bridgeUrl, "utf8");
     expect(bridgeList(lua, "SECTION_ROLES")).toEqual([...SECTION_ROLES]);
     expect(Number(/local REGIONS_MAX = (\d+)/.exec(lua)?.[1])).toBe(REGIONS_MAX);
+    expect(Number(/local REGIONS_LIST_MAX = (\d+)/.exec(lua)?.[1])).toBe(REGIONS_LIST_MAX);
+    expect(Number(/local REGION_NAME_READ_MAX = (\d+)/.exec(lua)?.[1])).toBe(REGION_NAME_READ_MAX);
+    expect(Number(/local REGION_QN_MAX = (\d+)/.exec(lua)?.[1])).toBe(STRUCTURE_MAX_BARS * 12);
   });
 
   it("has a colour for every role", () => {

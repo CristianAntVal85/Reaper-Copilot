@@ -197,7 +197,7 @@ Las reglas son una propuesta. Se ajustan en T5 con audio sintético y se comprue
 
 **`hardcore-1.json`** (`reaper/structures/`):
 - `suggestedBpm` 190 y `beatsPerBar` 4.
-- `description`: «Hardcore at about 190 BPM, two drops, from a reference track analysis (KCKPRN)», sin cifras de audio.
+- `description`: «Hardcore at about 190 BPM, two drops», sin cifras de audio.
 - Secciones (100 compases):
 
   | Sección | Compases | Rol |
