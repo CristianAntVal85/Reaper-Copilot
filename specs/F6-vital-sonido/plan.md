@@ -268,7 +268,7 @@ Usa `ReaperDaw` y el analizador de Python directamente, sin MCP.
 - [x] **T7. Presets `vital_wobble` y `vital_hard_lead`, y revisión de `vital_bass`, `vital_lead` y `reasynth_basic`.**
   - Qué incluye: `Volume` fijado y descripciones con cifras medidas. Si `vital_bass` y `vital_lead` ganan conexiones o efectos, se anota en el commit.
   - Hecho cuando: se cumplen los mismos criterios de carga y de `integratedLufs` que en T6. Ninguna descripción de `reaper/presets/` cita un efecto por banda sin cifra medida (revisión con `grep "bands\."`). `pnpm check` en verde.
-- [ ] **T8. Documentos.**
+- [x] **T8. Documentos.**
   - `docs/reaper-copilot.md`:
     - 5.2: el estado de Vital entra, con las wavetables básicas; siguen fuera las conexiones elegidas por el LLM y las wavetables arbitrarias;
     - 7: `state` en presets y en la salida de `apply_fx_chain`, topes y presets nuevos;
