@@ -312,7 +312,7 @@ Las reglas son una propuesta. Se ajustan en T5 con audio sintético y se comprue
     - el registro da 18 herramientas en `agent` y 9 en `mentor`;
     - `pnpm check` y `pnpm test:contract` en verde;
     - `pnpm mcp:call analyze_structure` sobre KCKPRN, en local, devuelve dos `drop`, y su salida resumida va en el commit.
-- [ ] **T7. Documentos.**
+- [x] **T7. Documentos.**
   - `docs/reaper-copilot.md`:
     - 5.3: estructuras como primera receta por género;
     - 6.4: `createRegions` y `analyzeStructure`;
