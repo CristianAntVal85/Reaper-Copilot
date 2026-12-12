@@ -1,4 +1,5 @@
 import { analyzeAudio } from "./analyze-audio.ts";
+import { analyzeStructure } from "./analyze-structure.ts";
 import { applyFxChain } from "./apply-fx-chain.ts";
 import { compareAudio } from "./compare-audio.ts";
 import { createMidiClip } from "./create-midi-clip.ts";
@@ -20,6 +21,7 @@ import { verifyTask } from "./verify-task.ts";
 /** Every tool the copilot defines; transports register this list through a registry. */
 export const ALL_TOOLS: readonly AnyToolDefinition[] = [
   analyzeAudio,
+  analyzeStructure,
   compareAudio,
   getProjectState,
   listPresets,

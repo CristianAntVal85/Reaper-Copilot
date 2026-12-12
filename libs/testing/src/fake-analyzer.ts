@@ -4,6 +4,7 @@ import type {
   AssetPath,
   AudioFeatures,
   ReplayAssets,
+  StructureAnalysis,
 } from "@reaper-copilot/core";
 
 /** A valid `AudioFeatures` value, used when a test does not care about the content. */
@@ -30,6 +31,21 @@ export const SAMPLE_REPLAY_ASSETS: ReplayAssets = {
   },
 };
 
+/** A valid `StructureAnalysis`: intro, build, drop and outro over 56 bars at 120 BPM. */
+export const SAMPLE_STRUCTURE_ANALYSIS: StructureAnalysis = {
+  schemaVersion: 1,
+  file: { sha256: "b".repeat(64), durationSec: 112 },
+  bpm: 120,
+  beatsPerBar: 4,
+  firstDownbeatSec: 0.1,
+  sections: [
+    { role: "intro", startBar: 1, bars: 8, startSec: 0.1, endSec: 16.1, energyDb: -8, subDb: -12, midDb: -6 },
+    { role: "build", startBar: 9, bars: 16, startSec: 16.1, endSec: 48.1, energyDb: -2, subDb: -4, midDb: -1 },
+    { role: "drop", startBar: 25, bars: 16, startSec: 48.1, endSec: 80.1, energyDb: 3, subDb: 5, midDb: 2 },
+    { role: "outro", startBar: 41, bars: 16, startSec: 80.1, endSec: 112, energyDb: -6, subDb: -9, midDb: -5 },
+  ],
+};
+
 export interface ReplayAssetsCall {
   readonly input: AssetPath;
   readonly output: string;
@@ -51,6 +67,9 @@ export class FakeAnalyzer implements AnalyzerPort {
   readonly replayAssetsCalls: ReplayAssetsCall[] = [];
   /** Result of `replayAssets`; when `error` is set, that is thrown instead. */
   replayAssetsResult: ReplayAssets = SAMPLE_REPLAY_ASSETS;
+  readonly structureCalls: AnalyzerCall[] = [];
+  /** Result of `analyzeStructure`; when `error` is set, that is thrown instead. */
+  structureResult: StructureAnalysis = SAMPLE_STRUCTURE_ANALYSIS;
 
   constructor(init: {
       result?: AudioFeatures;
@@ -72,5 +91,11 @@ export class FakeAnalyzer implements AnalyzerPort {
     this.replayAssetsCalls.push({ input, output });
     if (this.error) throw this.error;
     return this.replayAssetsResult;
+  }
+
+  async analyzeStructure(path: AssetPath, options?: AnalyzeOptions): Promise<StructureAnalysis> {
+    this.structureCalls.push({ path, options });
+    if (this.error) throw this.error;
+    return this.structureResult;
   }
 }

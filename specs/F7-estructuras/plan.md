@@ -304,7 +304,7 @@ Las reglas son una propuesta. Se ajustan en T5 con audio sintético y se comprue
     - con KCKPRN en local (fuera del repositorio), el tiempo de análisis se anota en el commit y debe estar por debajo de 60 s.
     
     `pnpm py:test` en verde.
-- [ ] **T6. Adaptador y herramienta `analyze_structure`.**
+- [x] **T6. Adaptador y herramienta `analyze_structure`.**
   - Qué incluye: `AnalyzerPort.analyzeStructure`, el adaptador `analysis-py` y la prueba de contrato contra Python real con audio sintético; `FakeAnalyzer`; herramienta `analyze_structure` con validación de ruta y `proposal` (nombres por rol y número: `Drop 1`, `Drop 2`…).
   - Hecho cuando:
     - `proposal` pasa `StructureSchema`;

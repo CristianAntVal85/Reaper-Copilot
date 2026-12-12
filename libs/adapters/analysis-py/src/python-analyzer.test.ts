@@ -98,6 +98,32 @@ describe("PythonAnalyzer", () => {
     expect(args).toEqual(["-m", "analysis", "analyze", "--", audio]);
   });
 
+  it("runs the structure subcommand and validates its output", async () => {
+    const argsFile = join(dir, "args-structure.txt");
+    const structure = {
+      schemaVersion: 1,
+      file: { sha256: "c".repeat(64), durationSec: 60 },
+      bpm: 170,
+      beatsPerBar: 4,
+      firstDownbeatSec: 0.2,
+      sections: [{ role: "drop", startBar: 1, bars: 8, startSec: 0.2, endSec: 11, energyDb: 3, subDb: 4, midDb: 2 }],
+    };
+    const pythonPath = await fakePython(
+      `for a in "$@"; do printf '%s\\n' "$a"; done > '${argsFile}'\necho '${JSON.stringify(structure)}'`,
+    );
+    const analyzer = new PythonAnalyzer({ pythonPath });
+    expect(await analyzer.analyzeStructure(audio, { targetBpm: 170 })).toEqual(structure);
+    const args = (await readFile(argsFile, "utf8")).split("\n").slice(0, -1);
+    expect(args).toEqual(["-m", "analysis", "structure", "--target-bpm", "170", "--", audio]);
+
+    const broken = await fakePython("echo '{\"schemaVersion\":1}'");
+    expect((await failure(new PythonAnalyzer({ pythonPath: broken }).analyzeStructure(audio))).code).toBe(
+      "invalid_analysis_output",
+    );
+    const missing = await fakePython("exit 2");
+    expect((await failure(new PythonAnalyzer({ pythonPath: missing }).analyzeStructure(audio))).code).toBe("file_not_found");
+  });
+
   it("rejects an invalid targetBpm before starting a process", async () => {
     const analyzer = new PythonAnalyzer({ pythonPath: "/nonexistent/python" });
     for (const targetBpm of [0, -5, Number.NaN, Number.POSITIVE_INFINITY]) {

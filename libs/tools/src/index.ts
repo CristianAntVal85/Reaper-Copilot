@@ -1,4 +1,5 @@
 export * from "./analyze-audio.ts";
+export * from "./analyze-structure.ts";
 export * from "./apply-fx-chain.ts";
 export * from "./analyze-with-cache.ts";
 export * from "./compare-audio.ts";

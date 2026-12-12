@@ -17,6 +17,7 @@ import type {
 } from "./daw.ts";
 import type { AudioFeatures } from "./audio-features.ts";
 import type { ReplayAssets } from "./replay.ts";
+import type { StructureAnalysis } from "./structure-analysis.ts";
 import type { Task, Verification } from "./task.ts";
 import type { AnalysisCacheKey, ToolCallTrace } from "./storage.ts";
 
@@ -28,6 +29,8 @@ export interface AnalyzerPort {
   analyze(path: AssetPath, options?: AnalyzeOptions): Promise<AudioFeatures>;
   /** Writes an MP3 of `input` to `output` (which must not exist) and returns its chart data. */
   replayAssets(input: AssetPath, output: string): Promise<ReplayAssets>;
+  /** Heuristic segmentation of a track on a 4/4 bar grid. Not cached. */
+  analyzeStructure(path: AssetPath, options?: AnalyzeOptions): Promise<StructureAnalysis>;
 }
 
 export interface StoragePort {
