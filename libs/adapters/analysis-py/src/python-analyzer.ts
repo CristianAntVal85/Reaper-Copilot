@@ -3,12 +3,14 @@ import { fileURLToPath } from "node:url";
 import {
   AudioFeaturesSchema,
   ReplayAssetsSchema,
+  StructureAnalysisSchema,
   CopilotError,
   type AnalyzeOptions,
   type AnalyzerPort,
   type AssetPath,
   type AudioFeatures,
   type ReplayAssets,
+  type StructureAnalysis,
 } from "@reaper-copilot/core";
 
 export interface PythonAnalyzerOptions {
@@ -107,7 +109,21 @@ export class PythonAnalyzer implements AnalyzerPort {
   }
 
   async analyze(path: AssetPath, options: AnalyzeOptions = {}): Promise<AudioFeatures> {
-    const args = ["-m", "analysis", "analyze"];
+    const result = await this.#run(this.#args("analyze", path, options));
+    if (result.code !== 0) throw this.#exitError(result);
+
+    return this.#parse(result.stdout, AudioFeaturesSchema);
+  }
+
+  async analyzeStructure(path: AssetPath, options: AnalyzeOptions = {}): Promise<StructureAnalysis> {
+    const result = await this.#run(this.#args("structure", path, options));
+    if (result.code !== 0) throw this.#exitError(result);
+
+    return this.#parse(result.stdout, StructureAnalysisSchema);
+  }
+
+  #args(subcommand: string, path: AssetPath, options: AnalyzeOptions): string[] {
+    const args = ["-m", "analysis", subcommand];
     if (options.targetBpm !== undefined) {
       if (!Number.isFinite(options.targetBpm) || options.targetBpm <= 0) {
         throw new CopilotError("analysis_failed", "targetBpm must be a positive finite number");
@@ -116,11 +132,7 @@ export class PythonAnalyzer implements AnalyzerPort {
     }
     // "--" keeps a path that starts with "-" from being read as an option.
     args.push("--", path);
-
-    const result = await this.#run(args);
-    if (result.code !== 0) throw this.#exitError(result);
-
-    return this.#parse(result.stdout, AudioFeaturesSchema);
+    return args;
   }
 
   #parse<T>(stdout: string, schema: Parser<T>): T {

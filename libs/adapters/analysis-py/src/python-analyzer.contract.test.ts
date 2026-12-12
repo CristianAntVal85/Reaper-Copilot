@@ -8,6 +8,7 @@ import {
   AudioFeaturesSchema,
   CopilotError,
   ReplayAssetsSchema,
+  StructureAnalysisSchema,
 } from "@reaper-copilot/core";
 import { DEFAULT_PYTHON_PATH, PythonAnalyzer } from "./python-analyzer.ts";
 
@@ -83,6 +84,23 @@ describe("PythonAnalyzer with the real analysis package", () => {
     const features = await analyzer.analyze(asAssetPath(wavPath));
     expect(features.schemaVersion).toBe(2);
     expect(features.tempo.target).toBeNull();
+  });
+
+  it("proposes a structure for a generated WAV and the result passes the contract", async () => {
+    const structure = await analyzer.analyzeStructure(asAssetPath(wavPath), { targetBpm: 150 });
+    expect(StructureAnalysisSchema.safeParse(structure).success).toBe(true);
+    expect(structure.file.durationSec).toBeCloseTo(10, 1);
+    expect(structure.sections.length).toBeGreaterThan(0);
+  });
+
+  it("reports the analyze error codes for the structure subcommand", async () => {
+    const missing = await analyzer.analyzeStructure(asAssetPath(join(dir, "missing.wav"))).catch((e) => e);
+    expect(missing).toBeInstanceOf(CopilotError);
+    expect(missing.code).toBe("file_not_found");
+    const textPath = join(dir, "notes-structure.wav");
+    await writeFile(textPath, "this is not audio");
+    const invalid = await analyzer.analyzeStructure(asAssetPath(textPath)).catch((e) => e);
+    expect(invalid.code).toBe("unsupported_format");
   });
 
   it("reports file_not_found for a missing file", async () => {

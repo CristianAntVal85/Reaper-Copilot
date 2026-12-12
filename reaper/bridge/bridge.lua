@@ -3,7 +3,7 @@
 -- answers outbox/<id>.json (both written as .tmp and renamed). See section 8.2 of the master document.
 -- Keep the logic here minimal: validate, execute, check. Everything else lives in TypeScript.
 
-local PROTOCOL = 3
+local PROTOCOL = 4
 local SEP = package.config:sub(1, 1)
 local HEARTBEAT_EVERY = 0.5
 local LOCK_MAX_AGE = 3
@@ -163,7 +163,7 @@ local CODES = {
   bad_request = true, unknown_method = true, invalid_params = true, file_not_found = true,
   item_not_found = true, item_not_audio = true, track_not_found = true, fx_not_found = true, param_not_found = true,
   out_of_range = true, output_exists = true, media_offline = true, render_failed = true,
-  nothing_to_undo = true, internal = true, fx_not_allowed = true, path_outside_workspace = true,
+  nothing_to_undo = true, regions_exist = true, internal = true, fx_not_allowed = true, path_outside_workspace = true,
 }
 
 local function fail(code, message)
@@ -222,6 +222,41 @@ function methods.ping()
   return { pong = true, protocol = PROTOCOL, instance = instance, reaper = reaper.GetAppVersion() }
 end
 
+-- Regions (not markers), ordered by start. Project data reaches the model, so the list and the names are capped.
+local REGIONS_LIST_MAX = 64
+local REGION_NAME_READ_MAX = 64
+
+local function bounded_name(name)
+  name = tostring(name or ""):gsub("%c", " ")
+  if #name <= REGION_NAME_READ_MAX then return name end
+  local cut = REGION_NAME_READ_MAX
+  -- Do not end inside a UTF-8 sequence: back up over continuation bytes (10xxxxxx) and the lead byte they belong to.
+  local b = name:byte(cut + 1)
+  while cut > 0 and b and b >= 0x80 and b < 0xC0 do
+    cut = cut - 1
+    b = name:byte(cut + 1)
+  end
+  return name:sub(1, cut)
+end
+
+local function list_regions()
+  local regions = array()
+  local i = 0
+  while true do
+    local next_index, is_region, start_sec, end_sec, name = reaper.EnumProjectMarkers3(0, i)
+    if next_index == 0 then break end
+    if is_region then regions[#regions + 1] = { name = name, startSec = start_sec, endSec = end_sec } end
+    i = i + 1
+  end
+  table.sort(regions, function(a, b) return a.startSec < b.startSec end)
+  local capped = array()
+  for n = 1, math.min(#regions, REGIONS_LIST_MAX) do
+    local r = regions[n]
+    capped[n] = { name = bounded_name(r.name), startSec = r.startSec, endSec = r.endSec }
+  end
+  return capped
+end
+
 function methods.get_project_state()
   local tracks = array()
   for t = 0, reaper.CountTracks(0) - 1 do
@@ -242,6 +277,7 @@ function methods.get_project_state()
   return {
     tempo = reaper.Master_GetTempo(),
     lengthSec = reaper.GetProjectLength(0),
+    regions = list_regions(),
     tracks = tracks,
   }
 end
@@ -469,6 +505,53 @@ function methods.create_midi_clip(params)
     if note_count ~= #notes then abort("internal", "the MIDI item does not hold every note") end
     reaper.UpdateArrange()
     return { track = track_ref(track), item = item_info(item, reaper.GetTrackGUID(track)) }
+  end)
+end
+
+-- Duplicate of SECTION_ROLES in libs/core/src/structure.ts (the source of truth): keep both in sync.
+local SECTION_ROLES = {
+  "intro", "groove", "build", "pre_drop", "drop", "breakdown", "bridge", "outro",
+}
+local SECTION_ROLE_SET = set_of(SECTION_ROLES)
+local ROLE_COLORS = {
+  intro = { 90, 140, 200 }, groove = { 80, 170, 120 }, build = { 230, 150, 50 }, pre_drop = { 220, 200, 60 },
+  drop = { 210, 60, 60 }, breakdown = { 60, 90, 200 }, bridge = { 150, 100, 190 }, outro = { 130, 130, 130 },
+}
+local REGIONS_MAX = 32
+local REGION_QN_MAX = 3072 -- STRUCTURE_MAX_BARS (256) * 12 quarter notes
+
+-- Positions are quarter notes from the project start; the tempo map converts them to seconds.
+function methods.create_regions(params)
+  local regions = params.regions
+  if type(regions) ~= "table" or #regions < 1 or #regions > REGIONS_MAX then
+    fail("invalid_params", "regions must hold 1 to " .. REGIONS_MAX .. " entries")
+  end
+  local previous_end = 0
+  for i = 1, #regions do
+    local r = regions[i]
+    if type(r) ~= "table" then fail("invalid_params", "each region must be an object") end
+    if type(r.name) ~= "string" or #r.name < 1 or #r.name > 40 or r.name:find("%c") then
+      fail("invalid_params", "name must be 1-40 bytes without control characters")
+    end
+    if type(r.role) ~= "string" or not SECTION_ROLE_SET[r.role] then fail("invalid_params", "unknown role") end
+    local start_qn = number_param(r, "startQn", 0, REGION_QN_MAX)
+    local end_qn = number_param(r, "endQn", 0, REGION_QN_MAX)
+    if start_qn >= end_qn then fail("invalid_params", "startQn must be below endQn") end
+    if start_qn < previous_end - 1e-9 then fail("invalid_params", "regions must be in order and must not overlap") end
+    previous_end = end_qn
+  end
+  if #list_regions() > 0 then fail("regions_exist", "the project already has regions") end
+  return undoable("create_regions", function()
+    for i = 1, #regions do
+      local r = regions[i]
+      local c = ROLE_COLORS[r.role]
+      local color = reaper.ColorToNative(c[1], c[2], c[3]) | 0x1000000
+      reaper.AddProjectMarker2(0, true, reaper.TimeMap2_QNToTime(0, r.startQn), reaper.TimeMap2_QNToTime(0, r.endQn), r.name, -1, color)
+    end
+    local created = list_regions()
+    if #created ~= #regions then fail("internal", "Reaper did not create every region") end
+    reaper.UpdateTimeline()
+    return { regions = created }
   end)
 end
 

@@ -11,6 +11,9 @@ import {
   type MidiClipSpec,
   MidiClipSpecSchema,
   type ProjectState,
+  type Region,
+  type RegionSpec,
+  RegionSpecsSchema,
   type SliceSpec,
   type StretchSpec,
   type TrackId,
@@ -22,6 +25,7 @@ export type FakeDawMethod =
   | "setTempo"
   | "importAudio"
   | "createMidiClip"
+  | "createRegions"
   | "sliceByBars"
   | "stretchToTempo"
   | "applyFxChain"
@@ -44,6 +48,7 @@ interface FakeTrack {
 interface FakeState {
   tempo: number;
   tracks: FakeTrack[];
+  regions: Region[];
 }
 
 interface FakeJob {
@@ -76,7 +81,7 @@ export class FakeDaw implements DawPort {
   readonly sourceLengths = new Map<string, number>();
   defaultSourceLengthSec = 60;
 
-  private state: FakeState = { tempo: 120, tracks: [] };
+  private state: FakeState = { tempo: 120, tracks: [], regions: [] };
   private readonly undoStack: { label: string; before: FakeState }[] = [];
   private readonly sourceLengthByItem = new Map<string, number>();
   private readonly jobs = new Map<string, FakeJob>();
@@ -135,6 +140,16 @@ export class FakeDaw implements DawPort {
     };
     this.state.tracks.push({ id: trackId, name, fx: [], items: [item] });
     return { track: { id: trackId, name }, item: { ...item } };
+  }
+
+  async createRegions(specs: RegionSpec[]): Promise<{ regions: Region[] }> {
+    this.enter("createRegions", [specs]);
+    const parsed = RegionSpecsSchema.parse(specs);
+    if (this.state.regions.length > 0) throw new CopilotError("regions_exist", "the project already has regions");
+    this.begin("create_regions");
+    const secPerQn = 60 / this.state.tempo;
+    this.state.regions = parsed.map((r) => ({ name: r.name, startSec: r.startQn * secPerQn, endSec: r.endQn * secPerQn }));
+    return { regions: clone(this.state.regions) };
   }
 
   /** Test helper: adds a track with a MIDI item, without going through any port method. */
@@ -293,6 +308,6 @@ export class FakeDaw implements DawPort {
       0,
       ...copy.tracks.flatMap((t) => t.items.map((i) => i.positionSec + i.lengthSec)),
     );
-    return { tempo: copy.tempo, lengthSec, tracks: copy.tracks };
+    return { tempo: copy.tempo, lengthSec, regions: copy.regions, tracks: copy.tracks };
   }
 }

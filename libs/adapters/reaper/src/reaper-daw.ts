@@ -17,6 +17,9 @@ import {
   type MidiClipSpec,
   MidiClipSpecSchema,
   type ProjectState,
+  type Region,
+  type RegionSpec,
+  RegionSpecsSchema,
   SliceSpecSchema,
   type SliceSpec,
   type StretchSpec,
@@ -31,6 +34,7 @@ import {
   BridgeImportResultSchema,
   BridgeItemResultSchema,
   BridgeProjectStateSchema,
+  BridgeRegionsResultSchema,
   BridgeRenderResultSchema,
   HeartbeatSchema,
   PingResultSchema,
@@ -119,6 +123,7 @@ export class ReaperDaw implements DawPort {
     return {
       tempo: raw.tempo,
       lengthSec: raw.lengthSec,
+      regions: raw.regions,
       tracks: raw.tracks.map((track) => ({
         ...track,
         items: track.items.map((item) => this.toDawItem(item)),
@@ -153,6 +158,11 @@ export class ReaperDaw implements DawPort {
       BridgeImportResultSchema,
     );
     return { track: raw.track, item: this.toDawItem(raw.item) };
+  }
+
+  async createRegions(regions: RegionSpec[]): Promise<{ regions: Region[] }> {
+    const parsed = RegionSpecsSchema.parse(regions);
+    return this.call("create_regions", { regions: parsed }, BridgeRegionsResultSchema);
   }
 
   async sliceByBars(itemId: ItemId, spec: SliceSpec): Promise<DawItem> {

@@ -48,6 +48,7 @@ describe("Reaper GUIDs", () => {
       ProjectStateSchema.safeParse({
         tempo: 120,
         lengthSec: 0,
+        regions: [],
         tracks: [{ id: "x", name: "t", fx: [], items: [] }],
       }).success,
     ).toBe(false);

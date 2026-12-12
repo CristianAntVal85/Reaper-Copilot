@@ -1,11 +1,14 @@
 import { analyzeAudio } from "./analyze-audio.ts";
+import { analyzeStructure } from "./analyze-structure.ts";
 import { applyFxChain } from "./apply-fx-chain.ts";
 import { compareAudio } from "./compare-audio.ts";
 import { createMidiClip } from "./create-midi-clip.ts";
+import { createSongStructure } from "./create-song-structure.ts";
 import { getJobStatus } from "./get-job-status.ts";
 import { getProjectState } from "./get-project-state.ts";
 import { importAudio } from "./import-audio.ts";
 import { listPresets } from "./list-presets.ts";
+import { listStructures } from "./list-structures.ts";
 import { renderSelection } from "./render-selection.ts";
 import { setTempo } from "./set-tempo.ts";
 import { sliceLoop } from "./slice-loop.ts";
@@ -18,12 +21,15 @@ import { verifyTask } from "./verify-task.ts";
 /** Every tool the copilot defines; transports register this list through a registry. */
 export const ALL_TOOLS: readonly AnyToolDefinition[] = [
   analyzeAudio,
+  analyzeStructure,
   compareAudio,
   getProjectState,
   listPresets,
+  listStructures,
   getJobStatus,
   importAudio,
   createMidiClip,
+  createSongStructure,
   setTempo,
   sliceLoop,
   timeStretch,
