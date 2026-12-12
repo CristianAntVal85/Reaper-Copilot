@@ -39,8 +39,8 @@ describe("create_midi_clip", () => {
     expect((await daw.undo()).undone).toBe("Copilot: create_midi_clip");
   });
 
-  it("belongs to the registry: 16 tools in agent mode, 8 in mentor", () => {
-    expect(createToolRegistry(ALL_TOOLS, "agent").list()).toHaveLength(16);
+  it("belongs to the registry: 17 tools in agent mode, 8 in mentor", () => {
+    expect(createToolRegistry(ALL_TOOLS, "agent").list()).toHaveLength(17);
     expect(createToolRegistry(ALL_TOOLS, "mentor").list()).toHaveLength(8);
   });
 });

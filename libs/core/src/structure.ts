@@ -6,12 +6,23 @@ export type SectionRole = (typeof SECTION_ROLES)[number];
 /** Total bars a structure may span. */
 export const STRUCTURE_MAX_BARS = 256;
 
+function utf8Length(text: string): number {
+  let bytes = 0;
+  for (const char of text) {
+    const code = char.codePointAt(0) ?? 0;
+    bytes += code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4;
+  }
+  return bytes;
+}
+
 /** Section name: stored as data, bounded and free of control characters (constitution 14). */
 export const SectionNameSchema = z
   .string()
   .min(1)
   .max(40)
-  .regex(/^[^\p{Cc}]*$/u);
+  .regex(/^[^\p{Cc}]*$/u)
+  // reaper/bridge/bridge.lua bounds region names in bytes (1..40), not characters.
+  .refine((name) => utf8Length(name) <= 40, "at most 40 bytes in UTF-8");
 
 export const StructureSectionSchema = z.strictObject({
   name: SectionNameSchema,

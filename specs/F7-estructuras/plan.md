@@ -283,7 +283,7 @@ Las reglas son una propuesta. Se ajustan en T5 con audio sintético y se comprue
     - adaptador, puente falso y protocolo v4;
     - en `bridge.lua`, `regions` en `get_project_state` y `create_regions` con `SECTION_ROLES` y su paridad.
   - Hecho cuando: hay pruebas en verde de que (a) `get_project_state` devuelve `regions` (vacío en un proyecto sin ellas); (b) `createRegions` en el `FakeDaw` y en el puente falso crea, ordena y se niega con `regions_exist`; (c) se rechazan regiones solapadas o con `startQn ≥ endQn`; (d) la prueba de paridad de roles falla si se borra uno de un solo lado; (e) el adaptador exige el protocolo 4. `pnpm reaper:bridge` carga el puente. `pnpm check` en verde.
-- [ ] **T3. Herramienta `create_song_structure`.**
+- [x] **T3. Herramienta `create_song_structure`.**
   - Qué incluye: cálculo de negras por sección, llamada a `createRegions` y salida con compases y segundos; `ALL_TOOLS` con 18 herramientas (9 en `mentor` cuando exista `analyze_structure`, en T6; hasta entonces, 17 y 8).
   - Hecho cuando: con el `FakeDaw`, `hardcore-1` da 10 regiones; la sección *n* empieza en la negra `4 × (compases anteriores)`; el `Drop 1` empieza en el compás 37 y la salida trae `tempo` y `suggestedBpm`; un id desconocido da error de entrada; con regiones existentes, `regions_exist`. `pnpm check` en verde.
 - [ ] **T4. Pruebas con Reaper real de las regiones** (`reaper-daw.reaper.test.ts`, proyecto vacío y limpieza propia):
