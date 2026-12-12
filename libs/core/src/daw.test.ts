@@ -66,6 +66,36 @@ describe("slice and stretch specs", () => {
   });
 });
 
+describe("FX size caps", () => {
+  const entry = { plugin: "p", params: [] };
+  const params = (n: number) => Array.from({ length: n }, (_, i) => ({ name: `a${i}`, value: 1 }));
+  const config = (n: number) => Array.from({ length: n }, (_, i) => ({ name: `c${i}`, value: "1" }));
+  const record = <T>(n: number, v: T) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`k${i}`, v]));
+  const preset = (fx: unknown[]) => ({ id: "x", description: "d", fx, knobs: {} });
+
+  it("FxChain rejects 9 entries, 65 params, 17 config and a 65-char option", () => {
+    expect(FxChainSchema.safeParse(Array.from({ length: 8 }, () => entry)).success).toBe(true);
+    expect(FxChainSchema.safeParse(Array.from({ length: 9 }, () => entry)).success).toBe(false);
+    expect(FxChainSchema.safeParse([{ plugin: "p", params: params(64) }]).success).toBe(true);
+    expect(FxChainSchema.safeParse([{ plugin: "p", params: params(65) }]).success).toBe(false);
+    expect(FxChainSchema.safeParse([{ plugin: "p", params: [], config: config(16) }]).success).toBe(true);
+    expect(FxChainSchema.safeParse([{ plugin: "p", params: [], config: config(17) }]).success).toBe(false);
+    expect(FxChainSchema.safeParse([{ plugin: "p", params: [{ name: "a", option: "x".repeat(64) }] }]).success).toBe(true);
+    expect(FxChainSchema.safeParse([{ plugin: "p", params: [{ name: "a", option: "x".repeat(65) }] }]).success).toBe(false);
+  });
+
+  it("Preset rejects 9 fx entries, 65 params and 17 config", () => {
+    const fx = (over: object) => ({ plugin: "p", params: {}, ...over });
+    expect(PresetSchema.safeParse(preset(Array.from({ length: 8 }, () => fx({})))).success).toBe(true);
+    expect(PresetSchema.safeParse(preset(Array.from({ length: 9 }, () => fx({})))).success).toBe(false);
+    expect(PresetSchema.safeParse(preset([fx({ params: record(64, { value: 1 }) })])).success).toBe(true);
+    expect(PresetSchema.safeParse(preset([fx({ params: record(65, { value: 1 }) })])).success).toBe(false);
+    expect(PresetSchema.safeParse(preset([fx({ config: record(16, "1") })])).success).toBe(true);
+    expect(PresetSchema.safeParse(preset([fx({ config: record(17, "1") })])).success).toBe(false);
+    expect(PresetSchema.safeParse(preset([fx({ params: { a: { option: "x".repeat(65) } } })])).success).toBe(false);
+  });
+});
+
 describe("FxChain and AppliedFxChain", () => {
   it("validate their shape", () => {
     expect(FxChainSchema.safeParse([{ plugin: "ReaEQ (Cockos)", params: [{ name: "a", value: 1 }] }]).success).toBe(true);

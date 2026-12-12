@@ -95,18 +95,27 @@ export type StretchSpec = z.infer<typeof StretchSpecSchema>;
 
 const optionText = z.string().min(1).max(64);
 
-export const FxChainSchema = z.array(
+/** Size caps for an FX chain; reaper/bridge/bridge.lua repeats them (FX_CHAIN_MAX, ...) and must be kept in sync. */
+export const FX_CHAIN_MAX = 8;
+export const FX_PARAMS_MAX = 64;
+export const FX_CONFIG_MAX = 16;
+
+export const FxChainSchema = z
+  .array(
   z.strictObject({
     plugin: z.string().min(1),
-    params: z.array(
+    params: z
+      .array(
       z.union([
         z.strictObject({ name: z.string().min(1), value: finite }),
         z.strictObject({ name: z.string().min(1), option: optionText }),
       ]),
-    ),
-    config: z.array(z.strictObject({ name: z.string().min(1), value: z.string() })).default([]),
-  }),
-);
+        )
+        .max(FX_PARAMS_MAX),
+      config: z.array(z.strictObject({ name: z.string().min(1), value: z.string() })).max(FX_CONFIG_MAX).default([]),
+    }),
+  )
+  .max(FX_CHAIN_MAX);
 export type FxChain = z.input<typeof FxChainSchema>;
 
 export const AppliedFxChainSchema = z.strictObject({
@@ -197,11 +206,17 @@ export const PresetSchema = z
       .array(
         z.strictObject({
           plugin: z.string().min(1),
-          params: z.record(z.string().min(1), PresetParamSchema),
-          config: z.record(z.string().min(1), z.string()).optional(),
+          params: z
+            .record(z.string().min(1), PresetParamSchema)
+            .refine((p) => Object.keys(p).length <= FX_PARAMS_MAX, { message: `at most ${FX_PARAMS_MAX} parameters per FX` }),
+          config: z
+            .record(z.string().min(1), z.string())
+            .refine((c) => Object.keys(c).length <= FX_CONFIG_MAX, { message: `at most ${FX_CONFIG_MAX} config settings per FX` })
+            .optional(),
         }),
       )
-      .min(1),
+      .min(1)
+      .max(FX_CHAIN_MAX),
     knobs: z.record(knobName, KnobSchema),
   })
   .superRefine((preset, ctx) => {

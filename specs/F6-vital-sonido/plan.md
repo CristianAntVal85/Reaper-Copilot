@@ -227,7 +227,7 @@ Usa `ReaperDaw` y el analizador de Python directamente, sin MCP.
 
 ## 5. Tareas
 
-- [ ] **T1. Topes de tamaño en `FxChain`, en los presets y en el puente.**
+- [x] **T1. Topes de tamaño en `FxChain`, en los presets y en el puente.**
   - Qué incluye: `FX_CHAIN_MAX`, `FX_PARAMS_MAX` y `FX_CONFIG_MAX` en `core`, aplicados en `FxChainSchema` y `PresetSchema`. En `bridge.lua`, la misma revalidación más `#option ≤ 64`.
   - Hecho cuando: hay pruebas en verde de que se rechazan 9 entradas, 65 parámetros, 17 `config` y un `option` de 65 caracteres (esquema), y de que el puente falso o la prueba de protocolo rechazan lo mismo. `pnpm check` en verde.
 - [ ] **T2. Contrato del estado de Vital de punta a punta con fakes.**

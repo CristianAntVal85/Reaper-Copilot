@@ -258,6 +258,11 @@ local FX_ALLOWED = {
 
 -- Closed list of FX configuration keys per plugin, and the values each accepts. Keep equal to
 -- ALLOWED_FX_CONFIG in libs/core/src/daw.ts (Lua patterns instead of regular expressions).
+local FX_CHAIN_MAX = 8
+local FX_PARAMS_MAX = 64
+local FX_CONFIG_MAX = 16
+local FX_OPTION_MAX = 64
+
 local FX_CONFIG_ALLOWED = {
   ["ReaEQ (Cockos)"] = { key = "^BANDENABLED%d$", value = "^[01]$" },
 }
@@ -536,9 +541,14 @@ function methods.apply_fx_chain(params)
   local track = find_track(params.trackId)
   local chain = params.chain
   if type(chain) ~= "table" or #chain == 0 then fail("invalid_params", "chain must be a non-empty array") end
+  if #chain > FX_CHAIN_MAX then fail("invalid_params", "chain has too many entries") end
   for _, entry in ipairs(chain) do
     if type(entry) ~= "table" or type(entry.plugin) ~= "string" or type(entry.params) ~= "table" then
       fail("invalid_params", "each chain entry needs plugin and params")
+    end
+    if #entry.params > FX_PARAMS_MAX then fail("invalid_params", "too many parameters in one chain entry") end
+    if type(entry.config) == "table" and #entry.config > FX_CONFIG_MAX then
+      fail("invalid_params", "too many config settings in one chain entry")
     end
     if not FX_ALLOWED[entry.plugin] then fail("fx_not_allowed", "plugin is not in the allowed list") end
     for _, p in ipairs(entry.params) do
@@ -546,6 +556,9 @@ function methods.apply_fx_chain(params)
       local named = type(p) == "table" and type(p.option) == "string" and p.value == nil
       if type(p) ~= "table" or type(p.name) ~= "string" or not (numeric or named) then
         fail("invalid_params", "each parameter needs a name and either a numeric value or an option text")
+      end
+      if p.option ~= nil and (#p.option < 1 or #p.option > FX_OPTION_MAX) then
+        fail("invalid_params", "option text must be 1 to 64 characters")
       end
     end
     if entry.config ~= nil and type(entry.config) ~= "table" then fail("invalid_params", "config must be an array") end
