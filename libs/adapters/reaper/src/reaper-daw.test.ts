@@ -14,6 +14,7 @@ const secret = "\\\\wsl.localhost\\Ubuntu-24.04\\home\\secret\\a.wav";
 const stateResult = {
   tempo: 150,
   lengthSec: 4,
+  regions: [{ name: "Intro", startSec: 0, endSec: 2 }],
   tracks: [
     {
       id: TRACK,
@@ -91,23 +92,24 @@ describe("ReaperDaw", () => {
     expect(state.tracks[0]?.items[0]?.source).toBe("/home/secret/a.wav");
     expect(state.tracks[0]?.items[1]?.source).toBeNull();
     expect(state.tempo).toBe(150);
+    expect(state.regions).toEqual([{ name: "Intro", startSec: 0, endSec: 2 }]);
     expect(await readdir(path.join(dir, "outbox"))).toEqual([]);
   });
 
   it("pings", async () => {
     handler = () => ({
       ok: true,
-      result: { pong: true, protocol: 3, instance: "x", reaper: "7.86/win64" },
+      result: { pong: true, protocol: 4, instance: "x", reaper: "7.86/win64" },
     });
     await bridge.start();
     expect(await daw().ping()).toEqual({ reaperVersion: "7.86/win64" });
   });
 
-  it("requires protocol 3 from the bridge", async () => {
-    handler = () => ({ ok: true, result: { pong: true, protocol: 2, instance: "x", reaper: "7.86/win64" } });
+  it("requires protocol 4 from the bridge", async () => {
+    handler = () => ({ ok: true, result: { pong: true, protocol: 3, instance: "x", reaper: "7.86/win64" } });
     await bridge.start();
     expect(await code(daw().ping())).toBe("invalid_daw_output");
-    expect(BRIDGE_PROTOCOL_VERSION).toBe(3);
+    expect(BRIDGE_PROTOCOL_VERSION).toBe(4);
   });
 
   it("rejects a response outside the schema", async () => {
@@ -398,6 +400,37 @@ describe("ReaperDaw", () => {
     handler = () => ({ ok: false, error: { code: "item_not_audio", message: "x" } });
     expect(await code(d.sliceByBars(ITEM, { sourceBpm: 150, startBar: 1, bars: 1 }))).toBe("item_not_audio");
     expect(await code(d.stretchToTempo(ITEM, { sourceBpm: 150, targetBpm: 170 }))).toBe("item_not_audio");
+  });
+
+  it("creates regions, sending quarter notes, and translates regions_exist", async () => {
+    let seen: unknown;
+    handler = (_method, params) => {
+      seen = params;
+      return { ok: true, result: { regions: [{ name: "Intro", startSec: 0, endSec: 2 }, { name: "Drop", startSec: 2, endSec: 4 }] } };
+    };
+    await bridge.start();
+    const specs = [
+      { name: "Intro", role: "intro" as const, startQn: 0, endQn: 4 },
+      { name: "Drop", role: "drop" as const, startQn: 4, endQn: 8 },
+    ];
+    const result = await daw().createRegions(specs);
+    expect(result.regions).toHaveLength(2);
+    expect(seen).toEqual({ regions: specs });
+    expect(bridge.seen).toEqual(["create_regions"]);
+    handler = () => ({ ok: false, error: { code: "regions_exist", message: "x" } });
+    expect(await code(daw().createRegions(specs))).toBe("regions_exist");
+  });
+
+  it("rejects overlapping or empty regions before calling the bridge", async () => {
+    await bridge.start();
+    const overlap = [
+      { name: "A", role: "intro" as const, startQn: 0, endQn: 4 },
+      { name: "B", role: "drop" as const, startQn: 3, endQn: 8 },
+    ];
+    await expect(daw().createRegions(overlap)).rejects.toThrow();
+    await expect(daw().createRegions([{ name: "A", role: "intro", startQn: 4, endQn: 4 }])).rejects.toThrow();
+    await expect(daw().createRegions([])).rejects.toThrow();
+    expect(bridge.seen).toEqual([]);
   });
 
   it("undoes and translates nothing_to_undo", async () => {

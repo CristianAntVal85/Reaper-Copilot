@@ -1,10 +1,10 @@
-import { CopilotError, type CopilotErrorCode, ProjectStateSchema, TrackRefSchema } from "@reaper-copilot/core";
+import { CopilotError, type CopilotErrorCode, ProjectStateSchema, RegionSchema, TrackRefSchema } from "@reaper-copilot/core";
 import { z } from "zod";
 
 /** Version of the request envelope; the bridge refuses any other. */
-export const BRIDGE_PROTOCOL_VERSION = 3;
+export const BRIDGE_PROTOCOL_VERSION = 4;
 
-export const BRIDGE_METHODS = ["ping", "get_project_state", "import_audio", "create_midi_clip", "set_tempo", "slice", "stretch", "apply_fx_chain", "render", "undo", "quit"] as const;
+export const BRIDGE_METHODS = ["ping", "get_project_state", "import_audio", "create_midi_clip", "create_regions", "set_tempo", "slice", "stretch", "apply_fx_chain", "render", "undo", "quit"] as const;
 export type BridgeMethod = (typeof BRIDGE_METHODS)[number];
 
 export const BRIDGE_ERROR_CODES = [
@@ -24,6 +24,7 @@ export const BRIDGE_ERROR_CODES = [
   "media_offline",
   "render_failed",
   "nothing_to_undo",
+  "regions_exist",
   "internal",
 ] as const;
 export type BridgeErrorCode = (typeof BRIDGE_ERROR_CODES)[number];
@@ -70,12 +71,15 @@ export const UndoResultSchema = z.object({ undone: z.string().min(1) });
 /** Render result: the bounds of the rendered item, used when the WAV header cannot be read. */
 export const BridgeRenderResultSchema = z.object({ lengthSec: z.number().finite().positive() });
 
+export const BridgeRegionsResultSchema = z.object({ regions: z.array(RegionSchema) });
+
 export const QuitResultSchema = z.object({ bye: z.literal(true) });
 
 /** Project state as Reaper reports it: item sources are still Windows paths (or null). */
 export const BridgeProjectStateSchema = z.object({
   tempo: ProjectStateSchema.shape.tempo,
   lengthSec: ProjectStateSchema.shape.lengthSec,
+  regions: z.array(RegionSchema),
   tracks: z.array(
     z.object({
       id: ProjectStateSchema.shape.tracks.element.shape.id,
@@ -109,6 +113,7 @@ const TRANSLATION: Record<BridgeErrorCode, { code: CopilotErrorCode; message: st
   media_offline: { code: "daw_error", message: "the item's media is offline" },
   render_failed: { code: "render_failed", message: "Reaper could not render the item" },
   nothing_to_undo: { code: "nothing_to_undo", message: "there is nothing of the copilot's to undo" },
+  regions_exist: { code: "regions_exist", message: "the project already has regions" },
   internal: { code: "daw_error", message: "the Reaper bridge failed unexpectedly" },
 };
 

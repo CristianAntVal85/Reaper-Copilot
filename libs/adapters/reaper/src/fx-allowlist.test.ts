@@ -7,6 +7,8 @@ import {
   VITAL_MOD_DESTINATIONS,
   VITAL_MOD_SOURCES,
   VITAL_MODULATIONS_MAX,
+  REGIONS_MAX,
+  SECTION_ROLES,
   VITAL_WAVETABLES,
 } from "@reaper-copilot/core";
 import { describe, expect, it } from "vitest";
@@ -80,6 +82,25 @@ describe("bridge Vital lists parity", () => {
   it("matches the modulation cap", () => {
     const lua = readFileSync(bridgeUrl, "utf8");
     expect(Number(/local VITAL_MODULATIONS_MAX = (\d+)/.exec(lua)?.[1])).toBe(VITAL_MODULATIONS_MAX);
+  });
+});
+
+describe("bridge section roles parity", () => {
+  it("matches SECTION_ROLES and REGIONS_MAX", () => {
+    const lua = readFileSync(bridgeUrl, "utf8");
+    expect(bridgeList(lua, "SECTION_ROLES")).toEqual([...SECTION_ROLES]);
+    expect(Number(/local REGIONS_MAX = (\d+)/.exec(lua)?.[1])).toBe(REGIONS_MAX);
+  });
+
+  it("has a colour for every role", () => {
+    const lua = readFileSync(bridgeUrl, "utf8");
+    const block = /local ROLE_COLORS = \{([\s\S]*?)\n\}/.exec(lua)?.[1] ?? "";
+    for (const role of SECTION_ROLES) expect(block).toMatch(new RegExp(`\\b${role} = \\{`));
+  });
+
+  it("detects a role removed on one side", () => {
+    const lua = readFileSync(bridgeUrl, "utf8").replace(/"intro",\s*/, "");
+    expect(bridgeList(lua, "SECTION_ROLES")).not.toEqual([...SECTION_ROLES]);
   });
 });
 

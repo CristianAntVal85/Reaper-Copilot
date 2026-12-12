@@ -102,4 +102,35 @@ describe("FakeDaw", () => {
     expect(daw.calls.map((c) => c.method)).toEqual(["importAudio", "setTempo"]);
     await expect(daw.applyFxChain("{00000000-0000-0000-0000-0000000000FF}", [])).rejects.toMatchObject({ code: "track_not_found" });
   });
+
+  it("creates regions from quarter notes at the project tempo, refuses a second set and undoes", async () => {
+    const daw = new FakeDaw();
+    expect((await daw.getProjectState()).regions).toEqual([]);
+    await daw.setTempo(120);
+    const specs = [
+      { name: "Intro", role: "intro" as const, startQn: 0, endQn: 8 },
+      { name: "Drop", role: "drop" as const, startQn: 8, endQn: 16 },
+    ];
+    const { regions } = await daw.createRegions(specs);
+    expect(regions).toEqual([
+      { name: "Intro", startSec: 0, endSec: 4 },
+      { name: "Drop", startSec: 4, endSec: 8 },
+    ]);
+    expect((await daw.getProjectState()).regions).toEqual(regions);
+    await expect(daw.createRegions(specs)).rejects.toMatchObject({ code: "regions_exist" });
+    await expect(daw.undo()).resolves.toEqual({ undone: "Copilot: create_regions" });
+    expect((await daw.getProjectState()).regions).toEqual([]);
+  });
+
+  it("rejects overlapping regions and startQn >= endQn", async () => {
+    const daw = new FakeDaw();
+    await expect(
+      daw.createRegions([
+        { name: "A", role: "intro", startQn: 0, endQn: 4 },
+        { name: "B", role: "drop", startQn: 2, endQn: 6 },
+      ]),
+    ).rejects.toThrow();
+    await expect(daw.createRegions([{ name: "A", role: "intro", startQn: 4, endQn: 4 }])).rejects.toThrow();
+    expect((await daw.getProjectState()).regions).toEqual([]);
+  });
 });

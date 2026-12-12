@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SECTION_ROLES, SectionNameSchema } from "./structure.ts";
 import { AppliedVitalStateSchema, VITAL_PLUGIN, VitalStateSchema } from "./vital.ts";
 
 const finite = z.number().finite();
@@ -64,9 +65,43 @@ export const MidiClipSpecSchema = z
 export type MidiClipSpec = z.input<typeof MidiClipSpecSchema>;
 export type ParsedMidiClipSpec = z.output<typeof MidiClipSpecSchema>;
 
+/** Region as the port reports it, in seconds of the project timeline. */
+export const RegionSchema = z.strictObject({ name: z.string(), startSec: finite.min(0), endSec: finite.positive() });
+export type Region = z.infer<typeof RegionSchema>;
+
+/** Most regions one `createRegions` call may add; reaper/bridge/bridge.lua repeats it (REGIONS_MAX). */
+export const REGIONS_MAX = 32;
+
+/** Region to create: positions in quarter notes from the project start, so Reaper's tempo map converts them. */
+export const RegionSpecSchema = z.strictObject({
+  name: SectionNameSchema,
+  role: z.enum(SECTION_ROLES),
+  startQn: finite.min(0),
+  endQn: finite.positive(),
+});
+export type RegionSpec = z.infer<typeof RegionSpecSchema>;
+
+export const RegionSpecsSchema = z
+  .array(RegionSpecSchema)
+  .min(1)
+  .max(REGIONS_MAX)
+  .superRefine((regions, ctx) => {
+    let previousEnd = 0;
+    regions.forEach((region, index) => {
+      if (region.startQn >= region.endQn) {
+        ctx.addIssue({ code: "custom", message: "startQn must be below endQn", path: [index] });
+      } else if (region.startQn < previousEnd - 1e-9) {
+        ctx.addIssue({ code: "custom", message: "regions must be in order and must not overlap", path: [index] });
+      }
+      previousEnd = Math.max(previousEnd, region.endQn);
+    });
+  });
+
 export const ProjectStateSchema = z.strictObject({
   tempo: finite.positive(),
   lengthSec: finite.min(0),
+  /** Ordered by start. */
+  regions: z.array(RegionSchema),
   tracks: z.array(
     z.strictObject({
       id: TrackIdSchema,

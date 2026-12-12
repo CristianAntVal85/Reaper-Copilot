@@ -8,6 +8,8 @@ import type {
   JobStatus,
   MidiClipSpec,
   ProjectState,
+  Region,
+  RegionSpec,
   SliceSpec,
   StretchSpec,
   TrackId,
@@ -56,5 +58,7 @@ export interface DawPort {
   applyFxChain(track: TrackId, chain: FxChain): Promise<AppliedFxChain>;
   render(item: ItemId, output: AssetPath): Promise<JobId>;
   getJob(job: JobId): Promise<JobStatus>;
+  /** Refuses with `regions_exist` if the project already has regions. */
+  createRegions(regions: RegionSpec[]): Promise<{ regions: Region[] }>;
   undo(): Promise<{ undone: string }>;
 }

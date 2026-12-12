@@ -276,7 +276,7 @@ Las reglas son una propuesta. Se ajustan en T5 con audio sintético y se comprue
     - herramienta `list_structures`;
     - `reaper/structures/hardcore-1.json`.
   - Hecho cuando: hay pruebas en verde de que (a) se rechazan una sección de 65 compases, 33 secciones, 257 compases en total, un rol desconocido y un nombre con carácter de control; (b) `beatsPerBar` vale 4 por defecto; (c) `loadStructures` carga `hardcore-1` con 100 compases y falla al arrancar con un archivo inválido. `pnpm mcp:call list_structures '{}'` lo muestra. `pnpm check` en verde.
-- [ ] **T2. Regiones de punta a punta con fakes y en el puente.**
+- [x] **T2. Regiones de punta a punta con fakes y en el puente.**
   - Qué incluye:
     - `RegionSchema`, `regions` en `ProjectStateSchema`, `RegionSpecSchema`, `DawPort.createRegions` y `regions_exist` en `core`;
     - `FakeDaw`;

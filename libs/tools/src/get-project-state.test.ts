@@ -36,6 +36,7 @@ describe("get_project_state", () => {
     );
     expect(result.tracks[0]?.items[0]?.source).toBe("demo/loop.wav");
     expect(result.tracks[1]?.items[0]?.source).toBeNull();
+    expect(result.regions).toEqual([]);
     expect(JSON.stringify(result)).not.toContain(ws);
     expect(JSON.stringify(result)).not.toContain("/elsewhere");
   });

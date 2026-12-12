@@ -19,6 +19,7 @@ export const COPILOT_ERROR_CODES = [
   "nothing_to_undo",
   "render_failed",
   "task_not_found",
+  "regions_exist",
 ] as const;
 
 export type CopilotErrorCode = (typeof COPILOT_ERROR_CODES)[number];
