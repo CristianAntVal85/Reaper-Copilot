@@ -1,6 +1,6 @@
 {
   "id": "vital_pluck",
-  "description": "Vital synthesizer, plucked saw: a filter envelope opens the cutoff at each note start and closes it. It is an instrument: put it first on a MIDI track, before any FX preset. Play it around octaves 2 to 4 (the measures were taken on A1 to E2). brightness 0->1: bands.highMid +35.3 dB and bands.high +41.3 dB relative to the 0 setting at the default (the default 0.5 is already close to the maximum; 0.25 sits 12.5 dB under the default in bands.highMid); decay 0.05->1.5 s: integratedLufs +14.6 dB (longer notes ring louder in the clip); cutoff -24->36 semitones: bands.highMid +9.4 dB and bands.high +26.3 dB. Notes fall to silence after the decay, and the release tail is cut at the end of the item.",
+  "description": "Vital synthesizer, plucked saw: a filter envelope opens the cutoff at each note start and closes it. It is an instrument: put it first on a MIDI track, before any FX preset. Play it around octaves 2 to 4 (the measures were taken on A1 to E2). Measured on A1 to E2 at the default: integratedLufs -19.4, peakDb -5.9 (a quiet level; raise the track volume if needed). brightness 0->1: bands.highMid +35.0 dB and bands.high +46.2 dB (the default 0.5 is already close to the maximum: 0.5 -> 1 adds 1.0 dB in bands.highMid; 0.25 sits 12.4 dB under the default in bands.highMid); decay 0.05->1.5 s: integratedLufs +14.5 dB (longer notes ring louder in the clip); cutoff -24->36 semitones: bands.highMid +9.5 dB and bands.high +26.3 dB. It is designed for notes that fall to silence after the decay. The release tail is cut at the end of the item.",
   "fx": [
     {
       "plugin": "Vital (Vital Audio)",
@@ -14,7 +14,7 @@
       },
       "params": {
         "Volume": {
-          "value": 2
+          "value": -3
         },
         "Oscillator 1 Level": {
           "value": 1
@@ -67,7 +67,7 @@
       "default": 0.5
     },
     "decay": {
-      "description": "Time for the note and its filter envelope to fall to silence",
+      "description": "Decay time of the note and of its filter envelope",
       "unit": "s",
       "min": 0.05,
       "max": 1.5,

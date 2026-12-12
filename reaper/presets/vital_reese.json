@@ -1,6 +1,6 @@
 {
   "id": "vital_reese",
-  "description": "Vital synthesizer, reese bass: two detuned unison saw oscillators through a low-pass filter, with an LFO that sweeps the unison detune. It is an instrument: put it first on a MIDI track, before any FX preset. Play it in octaves 1 and 2 (A1 to E2 measured). cutoff -24->36 semitones: bands.mid +41.9 dB, bands.highMid +59.6 dB and bands.high +55.5 dB; detune 0->100 % and movement 0->1 change the beating and the thickness, not the spectrum (bands move less than 1 dB; peakDb and crestFactorDb change about 1 to 2 dB). The release tail is cut at the end of the item.",
+  "description": "Vital synthesizer, reese bass: two detuned unison saw oscillators through a low-pass filter, with an LFO that sweeps the unison detune. It is an instrument: put it first on a MIDI track, before any FX preset. Play it in octaves 1 and 2 (A1 to E2 measured). cutoff -24->36 semitones: bands.mid +41.9 dB, bands.highMid +59.6 dB and bands.high +55.5 dB; detune 0->100 % and movement 0->1 move the bands less than 1 dB; peakDb and crestFactorDb change about 1 to 2 dB. The release tail is cut at the end of the item.",
   "fx": [
     {
       "plugin": "Vital (Vital Audio)",
@@ -61,7 +61,7 @@
   ],
   "knobs": {
     "detune": {
-      "description": "Unison detune of both oscillators; more is a wider, rougher beating",
+      "description": "Unison detune of both oscillators",
       "unit": "%",
       "min": 0,
       "max": 100,

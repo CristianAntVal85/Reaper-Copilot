@@ -1,6 +1,6 @@
 {
   "id": "vital_lead",
-  "description": "Vital synthesizer, unison supersaw lead. It is an instrument: put it first on a MIDI track, before any FX preset. It is meant for octaves 3 to 5; the measures were taken on a low clip (A1 to E2). cutoff 0->60 semitones: bands.mid -1.9 dB at 60 and -17.6 dB at 0, bands.highMid +1.1 dB at 60 and -41.0 dB at 0, bands.high +26.0 dB at 60 and -36.8 dB at 0 (all against the default 36); voices 1->16 and detune 0->100 % change the width, not the spectrum (bands move 2.6 dB or less; integratedLufs under 0.3 dB); attack 0->1 s: with eighth notes the notes never reach full level (integratedLufs -29.4 dB at 1 s), so use attack under 0.1 s on short notes; release 0.01->2 s: integratedLufs +2.8 dB, peakDb +3.7 dB, longer ring after the notes end. The release tail is cut at the end of the item.",
+  "description": "Vital synthesizer, unison supersaw lead. It is an instrument: put it first on a MIDI track, before any FX preset. It is meant for octaves 3 to 5; the measures were taken on a low clip (A1 to E2). cutoff 0->60 semitones: bands.mid -1.9 dB at 60 and -17.6 dB at 0, bands.highMid +1.1 dB at 60 and -41.0 dB at 0, bands.high +26.0 dB at 60 and -36.8 dB at 0 (all against the default 36); voices 1->16 and detune 0->100 % move the bands 2.6 dB or less and integratedLufs under 0.3 dB; attack 0->1 s: with eighth notes the notes never reach full level (integratedLufs -29.4 dB at 1 s), so use attack under 0.1 s on short notes; release 0.01->2 s: integratedLufs +2.8 dB, peakDb +3.7 dB, longer ring after the notes end. The release tail is cut at the end of the item.",
   "fx": [
     {
       "plugin": "Vital (Vital Audio)",
@@ -16,10 +16,10 @@
     }
   ],
   "knobs": {
-    "voices": { "description": "Number of unison saw voices; more is thicker", "unit": "voices", "min": 1, "max": 16, "default": 7 },
-    "detune": { "description": "Detune between unison voices; more is wider and fatter", "unit": "%", "min": 0, "max": 100, "default": 30 },
+    "voices": { "description": "Number of unison saw voices", "unit": "voices", "min": 1, "max": 16, "default": 7 },
+    "detune": { "description": "Detune between unison voices", "unit": "%", "min": 0, "max": 100, "default": 30 },
     "cutoff": { "description": "Low-pass cutoff in semitones relative to C4 (261.6 Hz); higher is brighter", "unit": "semitones", "min": 0, "max": 60, "default": 36 },
-    "attack": { "description": "Time for notes to reach full level; more is softer onset", "unit": "s", "min": 0, "max": 1, "default": 0.01 },
+    "attack": { "description": "Time for notes to reach full level", "unit": "s", "min": 0, "max": 1, "default": 0.01 },
     "release": { "description": "Time the notes keep sounding after they end", "unit": "s", "min": 0.01, "max": 2, "default": 0.3 }
   }
 }

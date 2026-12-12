@@ -1,6 +1,6 @@
 {
   "id": "vital_pad",
-  "description": "Vital synthesizer, slow evolving pad: basic-shapes oscillator with four unison voices, a slow LFO sweeping the wave frame and another sweeping the filter cutoff, plus Vital chorus and reverb. It is an instrument: put it first on a MIDI track, before any FX preset. Play it in octaves 3 and 4 with long notes (the measures were taken on short eighth notes at A1 to E2, so they under-state the swell). cutoff -12->48 semitones: bands.highMid +25.0 dB and bands.high +42.8 dB; movement 0->1: bands.highMid +15.8 dB and bands.high +32.9 dB (it is the amount of the cutoff sweep); reverb 0->80 %: integratedLufs -3.1 dB, bands.high -7.1 dB; attack 0.01->1 s: integratedLufs -26.9 dB on that short clip (notes shorter than the attack never reach full level). Reverb and release tails are cut at the end of the item.",
+  "description": "Vital synthesizer, slow evolving pad: basic-shapes oscillator with four unison voices, a slow LFO sweeping the wave frame and another sweeping the filter cutoff, plus Vital chorus and reverb. It is an instrument: put it first on a MIDI track, before any FX preset. It is designed for octaves 3 and 4 with long notes; the measures were taken on short eighth notes at A1 to E2. Measured at the default: integratedLufs -21.1, peakDb -8.6 (a quiet level; raise the track volume if needed). cutoff -12->48 semitones: bands.highMid +24.9 dB and bands.high +42.8 dB; movement 0->1: bands.highMid +15.8 dB and bands.high +33.0 dB (it is the amount of the cutoff sweep); reverb 0->80 %: integratedLufs -2.9 dB, bands.high -7.1 dB; attack 0.01->1 s: integratedLufs -26.8 dB on that short clip (notes shorter than the attack never reach full level). Reverb and release tails are cut at the end of the item.",
   "fx": [
     {
       "plugin": "Vital (Vital Audio)",
@@ -21,7 +21,7 @@
       },
       "params": {
         "Volume": {
-          "value": 1
+          "value": -6
         },
         "Oscillator 1 Level": {
           "value": 1
@@ -90,7 +90,7 @@
       "default": 0.4
     },
     "reverb": {
-      "description": "Reverb wet level; more is a larger, more diffuse space",
+      "description": "Reverb wet level",
       "unit": "%",
       "min": 0,
       "max": 80,

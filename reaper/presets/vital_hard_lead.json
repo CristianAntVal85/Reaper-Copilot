@@ -1,6 +1,6 @@
 {
   "id": "vital_hard_lead",
-  "description": "Vital synthesizer, hard lead: seven unison saw voices through Vital's soft-clip distortion, with a short envelope that drops the pitch at the start of each note. It is an instrument: put it first on a MIDI track, before any FX preset. It is meant for octaves 4 and 5; the measures were taken on a low clip (A1 to E2), so the pitch drop and the spectrum will differ higher up. drive 0->20 dB: integratedLufs from -18.8 to -6.4 (the drive also raises the level: lower the track volume at high drive), bands.high from -60.9 to -38.6 dB, crestFactorDb from 10.9 to 2.7 (the default 8 dB gives -12.0 LUFS and crestFactorDb 7.1); pitch_drop 0->1: bands.highMid +6.2 dB and bands.high +9.7 dB between the two ends, integratedLufs +0.6 dB; detune 0->100 % changes the width, not the bands (all under 0.3 dB except bands.sub, 1.7 dB under at 0); cutoff 0->60 semitones: bands.mid +15.5 dB, bands.highMid +40.7 dB and bands.high +56 dB (a dark sound at 0). The release tail is cut at the end of the item.",
+  "description": "Vital synthesizer, hard lead: seven unison saw voices through Vital's soft-clip distortion, with a short envelope that drops the pitch at the start of each note. It is an instrument: put it first on a MIDI track, before any FX preset. It is meant for octaves 4 and 5; the measures were taken on a low clip (A1 to E2), so the pitch drop and the spectrum will differ higher up. drive 0->20 dB: integratedLufs from -18.8 to -6.4 (the drive also raises the level: lower the track volume at high drive), bands.high from -60.9 to -38.6 dB, crestFactorDb from 10.9 to 2.7 (the default 8 dB gives -12.0 LUFS and crestFactorDb 7.1); pitch_drop 0->1: bands.highMid +6.2 dB and bands.high +9.7 dB between the two ends, integratedLufs +0.6 dB; detune 0->100 % moves the bands under 0.3 dB (except bands.sub, 1.7 dB under at 0); cutoff 0->60 semitones: bands.mid +15.5 dB, bands.highMid +40.7 dB and bands.high +56 dB. The release tail is cut at the end of the item.",
   "fx": [
     {
       "plugin": "Vital (Vital Audio)",
@@ -24,7 +24,7 @@
   "knobs": {
     "drive": { "description": "Vital distortion drive; more is harder and louder", "unit": "dB", "min": 0, "max": 20, "default": 8 },
     "pitch_drop": { "description": "Pitch fall at the start of each note (1 is +48 semitones falling to the note); 0 is no fall", "unit": "amount", "min": 0, "max": 1, "default": 0.25 },
-    "detune": { "description": "Detune between the seven unison voices; more is wider and rougher", "unit": "%", "min": 0, "max": 100, "default": 40 },
+    "detune": { "description": "Detune between the seven unison voices", "unit": "%", "min": 0, "max": 100, "default": 40 },
     "cutoff": { "description": "Low-pass cutoff in semitones relative to C4 (261.6 Hz); higher is brighter", "unit": "semitones", "min": 0, "max": 60, "default": 40 }
   }
 }
