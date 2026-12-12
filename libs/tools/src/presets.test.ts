@@ -39,11 +39,13 @@ describe("loadPresets", () => {
       "limiter_loud",
       "reasynth_basic",
       "vital_bass",
+      "vital_hard_lead",
       "vital_lead",
       "vital_pad",
       "vital_pluck",
       "vital_reese",
       "vital_sub",
+      "vital_wobble",
     ]);
   });
 

@@ -265,7 +265,7 @@ Usa `ReaperDaw` y el analizador de Python directamente, sin MCP.
     - los cuatro dan `integratedLufs` entre −16 y −10 con sus valores por defecto.
     
     Las tablas medidas van en el commit. `pnpm check` en verde.
-- [ ] **T7. Presets `vital_wobble` y `vital_hard_lead`, y revisión de `vital_bass`, `vital_lead` y `reasynth_basic`.**
+- [x] **T7. Presets `vital_wobble` y `vital_hard_lead`, y revisión de `vital_bass`, `vital_lead` y `reasynth_basic`.**
   - Qué incluye: `Volume` fijado y descripciones con cifras medidas. Si `vital_bass` y `vital_lead` ganan conexiones o efectos, se anota en el commit.
   - Hecho cuando: se cumplen los mismos criterios de carga y de `integratedLufs` que en T6. Ninguna descripción de `reaper/presets/` cita un efecto por banda sin cifra medida (revisión con `grep "bands\."`). `pnpm check` en verde.
 - [ ] **T8. Documentos.**
