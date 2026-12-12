@@ -960,4 +960,42 @@ describe("Reaper bridge (real)", () => {
       await daw.setTempo(before.tempo).catch(() => {});
     }
   });
+
+  it("creates three MIDI clips on one track at bars 17, 37 and 81 at 190 bpm, reads the notes back, and one undo removes the track", async () => {
+    const before = await daw.getProjectState();
+    try {
+      await daw.setTempo(190);
+      const bar = (n: number) => (n - 1) * 4;
+      const notes = (count: number) => Array.from({ length: count }, (_, i) => ({ beat: i, length: 1, pitch: 41 }));
+      const created = await daw.createMidiClips({
+        name: "Kick",
+        clips: [
+          { startQn: bar(17), beats: 16, notes: notes(16) },
+          { startQn: bar(37), beats: 16, notes: notes(8) },
+          { startQn: bar(81), beats: 8, notes: notes(4) },
+        ],
+      });
+      const expected = [20.211, 45.474, 101.053];
+      const counts = [16, 8, 4];
+      console.log(`create_midi_clips at 190 bpm: ${created.items.map((i) => `${i.positionSec.toFixed(3)} s (${i.lengthSec.toFixed(3)} s, ${i.notes} notes)`).join("; ")}`);
+      expect(created.items).toHaveLength(3);
+      created.items.forEach((item, n) => {
+        expect(Math.abs(item.positionSec - (expected[n] as number))).toBeLessThanOrEqual(0.001);
+        expect(item.notes).toBe(counts[n]);
+      });
+
+      const state = await daw.getProjectState();
+      const track = state.tracks.find((t) => t.id === created.track.id);
+      expect(track?.name).toBe("Kick");
+      expect(track?.items.map((i) => i.id)).toEqual(created.items.map((i) => i.id));
+      expect(track?.items.every((i) => i.kind === "midi")).toBe(true);
+
+      expect((await daw.undo()).undone).toBe("Copilot: create_midi_clips");
+      const restored = await daw.getProjectState();
+      expect(restored.tracks.map((t) => t.id)).toEqual(before.tracks.map((t) => t.id));
+    } finally {
+      await restore(before.tracks.map((t) => t.id));
+      await daw.setTempo(before.tempo).catch(() => {});
+    }
+  });
 });

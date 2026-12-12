@@ -157,7 +157,7 @@ export const ArrangementSchema = z.strictObject({
 - [ ] **T5. Preset `vital_kick` medido** (Reaper real; proyecto vacío).
   - Construye el preset con `env_2 → osc_1_transpose`, `Envelope 1` corto y distorsión; mide con `pnpm presets:measure vital_kick` y con un clip en F1 a 190 BPM (`kick-4x4`).
   - Hecho cuando: valores por defecto con `bands.sub` o `bands.bass` como banda más fuerte, `integratedLufs` entre −16 y −8, y cada knob con su delta medido en la descripción; `pnpm check` en verde.
-- [ ] **T6. Pruebas con Reaper real de `create_midi_clips`** (`reaper-daw.reaper.test.ts`, proyecto vacío y limpieza propia).
+- [x] **T6. Pruebas con Reaper real de `create_midi_clips`** (`reaper-daw.reaper.test.ts`, proyecto vacío y limpieza propia).
   - Hecho cuando: a 190 BPM, 3 clips en los compases 17, 37 y 81 empiezan a ±1 ms de 20,211 s, 45,474 s y 101,053 s; el número de notas releído coincide; un `undo` quita la pista entera; el tempo se restaura; `pnpm test:reaper` en verde dos veces seguidas.
 - [x] **T7. Documentos.**
   - Documento maestro v2.16: 5.2 (los patrones de bombo entran como datos), 5.3, 6.4 (`createMidiClips`), 7 (dos herramientas, 20/10, `reaper/patterns` y `reaper/arrangements`), 8.2 (protocolo v5) y 13 (criterio de salida de F8).
