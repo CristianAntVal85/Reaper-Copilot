@@ -254,7 +254,7 @@ Usa `ReaperDaw` y el analizador de Python directamente, sin MCP.
   - (e) `undo` devuelve Vital al estado anterior.
   - (f) Se mide el tiempo de escritura del estado.
   - Hecho cuando: `pnpm test:reaper` en verde. Los tiempos, los textos medidos y los nombres quitados se anotan en el commit.
-- [ ] **T5. Script `pnpm presets:measure`.**
+- [x] **T5. Script `pnpm presets:measure`.**
   - Qué incluye: `apps/mcp-server/scripts/presets-measure.ts` y el script raíz.
   - Hecho cuando: hay una prueba unitaria del cálculo de la tabla con un `FakeDaw` y un analizador falso. `pnpm presets:measure vital_bass` imprime la tabla con Reaper y deja el proyecto como estaba (`get_project_state` igual antes y después). `pnpm check` en verde.
 - [ ] **T6. Presets `vital_pluck`, `vital_sub`, `vital_reese` y `vital_pad`.**
