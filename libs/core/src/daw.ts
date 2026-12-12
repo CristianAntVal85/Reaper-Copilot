@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SECTION_ROLES, SectionNameSchema } from "./structure.ts";
+import { SECTION_ROLES, SectionNameSchema, STRUCTURE_MAX_BARS } from "./structure.ts";
 import { AppliedVitalStateSchema, VITAL_PLUGIN, VitalStateSchema } from "./vital.ts";
 
 const finite = z.number().finite();
@@ -70,10 +70,12 @@ export const MIDI_CLIPS_MAX = 32;
 export const MIDI_CLIP_NOTES_MAX = 512;
 export const MIDI_CLIPS_NOTES_TOTAL_MAX = 4096;
 export const MIDI_CLIP_BEATS_MAX = 256;
+/** Latest clip start in quarter notes: the longest structure at the widest bar. */
+export const MIDI_CLIP_START_QN_MAX = STRUCTURE_MAX_BARS * 12;
 
 export const MidiClipPlacementSchema = z.strictObject({
   /** Start in quarter notes from the project start, so Reaper's tempo map converts it to seconds. */
-  startQn: finite.min(0),
+  startQn: finite.min(0).max(MIDI_CLIP_START_QN_MAX),
   beats: z.number().int().min(1).max(MIDI_CLIP_BEATS_MAX),
   /** `beat` is in quarter notes from the clip start. */
   notes: z.array(MidiNoteSchema).min(1).max(MIDI_CLIP_NOTES_MAX),

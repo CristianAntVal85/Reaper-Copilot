@@ -508,11 +508,12 @@ function methods.create_midi_clip(params)
   end)
 end
 
--- Caps duplicate MIDI_CLIPS_MAX, MIDI_CLIP_NOTES_MAX, MIDI_CLIPS_NOTES_TOTAL_MAX and MIDI_CLIP_BEATS_MAX in libs/core/src/daw.ts.
+-- Caps duplicate MIDI_CLIPS_MAX, MIDI_CLIP_NOTES_MAX, MIDI_CLIPS_NOTES_TOTAL_MAX, MIDI_CLIP_BEATS_MAX and MIDI_CLIP_START_QN_MAX in libs/core/src/daw.ts.
 local MIDI_CLIPS_MAX = 32
 local MIDI_CLIP_NOTES_MAX = 512
 local MIDI_CLIPS_NOTES_TOTAL_MAX = 4096
 local MIDI_CLIP_BEATS_MAX = 256
+local MIDI_CLIP_START_QN_MAX = 3072
 
 -- One new track with several MIDI clips; positions are quarter notes from the project start. Everything is
 -- validated before the project is touched, and the track is deleted if the work fails halfway.
@@ -530,7 +531,7 @@ function methods.create_midi_clips(params)
   for i = 1, #clips do
     local c = clips[i]
     if type(c) ~= "table" then fail("invalid_params", "each clip must be an object") end
-    local start_qn = number_param(c, "startQn", 0, nil)
+    local start_qn = number_param(c, "startQn", 0, MIDI_CLIP_START_QN_MAX)
     local beats = number_param(c, "beats", 1, MIDI_CLIP_BEATS_MAX, true)
     if start_qn < previous_end - 1e-9 then fail("invalid_params", "clips must be in order and must not overlap") end
     previous_end = start_qn + beats

@@ -12,6 +12,7 @@ import {
   MIDI_CLIP_NOTES_MAX,
   MIDI_CLIPS_NOTES_TOTAL_MAX,
   MIDI_CLIP_BEATS_MAX,
+  MIDI_CLIP_START_QN_MAX,
   REGIONS_LIST_MAX,
   REGION_NAME_READ_MAX,
   STRUCTURE_MAX_BARS,
@@ -129,11 +130,13 @@ describe("bridge MIDI clip caps parity", () => {
     expect(read("MIDI_CLIP_NOTES_MAX")).toBe(MIDI_CLIP_NOTES_MAX);
     expect(read("MIDI_CLIPS_NOTES_TOTAL_MAX")).toBe(MIDI_CLIPS_NOTES_TOTAL_MAX);
     expect(read("MIDI_CLIP_BEATS_MAX")).toBe(MIDI_CLIP_BEATS_MAX);
+    expect(read("MIDI_CLIP_START_QN_MAX")).toBe(MIDI_CLIP_START_QN_MAX);
   });
 
   it("enforces the caps before touching the project", () => {
     const lua = readFileSync(bridgeUrl, "utf8");
     const body = /function methods\.create_midi_clips[\s\S]*?\nend\n/.exec(lua)?.[0] ?? "";
+    expect(body).toMatch(/number_param\(c, "startQn", 0, MIDI_CLIP_START_QN_MAX\)/);
     expect(body).toMatch(/#clips > MIDI_CLIPS_MAX/);
     expect(body).toMatch(/#notes > MIDI_CLIP_NOTES_MAX/);
     expect(body).toMatch(/total > MIDI_CLIPS_NOTES_TOTAL_MAX/);

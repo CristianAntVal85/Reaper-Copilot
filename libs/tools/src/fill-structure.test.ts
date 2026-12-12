@@ -135,6 +135,62 @@ describe("fill_structure", () => {
     expect(state.regions).toHaveLength(10);
   });
 
+  it("rejects a structure that is not 4/4", async () => {
+    const { daw, ctx } = await setup();
+    const base = ctx.structures?.find((x) => x.id === "hardcore-1");
+    if (!base) throw new Error("fixture");
+    const waltz = { ...base, id: "waltz", beatsPerBar: 3 };
+    await expect(run({ structure: "waltz", arrangement: "hardcore-kick" }, { ...ctx, structures: [waltz] })).rejects.toMatchObject({ code: "out_of_range" });
+    expect((await daw.getProjectState()).tracks).toEqual([]);
+  });
+
+  it("treats a body with no notes inside the section as silent", async () => {
+    const { daw, ctx } = await setup();
+    const tiny = {
+      id: "tiny",
+      description: "two one-bar sections",
+      beatsPerBar: 4,
+      sections: [
+        { name: "A", bars: 1, role: "drop" as const },
+        { name: "B", bars: 1, role: "intro" as const },
+      ],
+    };
+    await daw.createRegions([
+      { name: "A", role: "drop", startQn: 0, endQn: 4 },
+      { name: "B", role: "intro", startQn: 4, endQn: 8 },
+    ]);
+    const late = { bars: 2, octave: 1, notes: [{ beat: 5, length: 1, semitones: 0 }] };
+    const on = { bars: 1, octave: 1, notes: [{ beat: 0, length: 1, semitones: 0 }] };
+    const withTiny = { ...ctx, structures: [tiny] };
+    const out = await run({ structure: "tiny", arrangement: "hardcore-kick", sections: { A: late, B: on } }, withTiny);
+    expect(out.sections[0]).toMatchObject({ name: "A", source: "silent", notes: 0 });
+    expect(out.sections[0]?.itemId).toBeUndefined();
+    expect(out.sections[1]).toMatchObject({ name: "B", source: "inline" });
+    await expect(run({ structure: "tiny", arrangement: "hardcore-kick", sections: { A: late, B: late } }, withTiny)).rejects.toMatchObject({
+      code: "out_of_range",
+    });
+  });
+
+  it("rejects a section longer than a clip can be before calling the port", async () => {
+    const { daw, ctx } = await setup();
+    const base = ctx.structures?.find((x) => x.id === "hardcore-1");
+    if (!base) throw new Error("fixture");
+    const long = { ...base, id: "long", sections: [{ name: "Big", bars: 65, role: "drop" as const }] };
+    await daw.createRegions([{ name: "Big", role: "drop", startQn: 0, endQn: 260 }]);
+    await expect(run({ structure: "long", arrangement: "hardcore-kick" }, { ...ctx, structures: [long] })).rejects.toMatchObject({ code: "out_of_range" });
+    expect((await daw.getProjectState()).tracks).toEqual([]);
+  });
+
+  it("tells how many steps remain when the rollback cannot undo them", async () => {
+    const { daw, ctx } = await laidOut();
+    daw.failures.applyFxChain = new CopilotError("daw_error", "boom");
+    daw.failures.undo = new CopilotError("daw_error", "undo broke");
+    const error = await run({ structure: "hardcore-1", arrangement: "hardcore-kick" }, ctx).catch((e: unknown) => e);
+    expect(error).toMatchObject({ code: "daw_error", message: expect.stringContaining("undo_last") });
+    expect((error as Error).message).toContain("boom");
+    expect((error as Error).message).toMatch(/1 /);
+  });
+
   it("is a write tool that needs a DAW", async () => {
     expect(fillStructure.risk).toBe("write");
     const { ctx } = await setup();

@@ -7,6 +7,7 @@ import {
   PatternBodySchema,
   SECTION_ROLES,
   type Structure,
+  MIDI_CLIP_BEATS_MAX,
   MIDI_CLIP_NOTES_MAX,
   MIDI_CLIPS_NOTES_TOTAL_MAX,
 } from "@reaper-copilot/core";
@@ -67,6 +68,9 @@ export const fillStructure = defineTool({
     if (!daw) throw new CopilotError("daw_unavailable", "no Reaper connection is configured");
     const structure = (ctx.structures ?? []).find((s) => s.id === structureId);
     if (!structure) throw new CopilotError("out_of_range", `unknown structure "${structureId}"; see list_structures`);
+    if (structure.beatsPerBar !== 4) {
+      throw new CopilotError("out_of_range", `${structure.id} is in ${structure.beatsPerBar} beats per bar; fill_structure only supports 4/4 in this phase`);
+    }
     const arrangement = (ctx.arrangements ?? []).find((a) => a.id === arrangementId);
     if (!arrangement) throw new CopilotError("out_of_range", `unknown arrangement "${arrangementId}"; see list_patterns`);
     const presets = arrangement.presets.map((id) => {
@@ -108,16 +112,20 @@ export const fillStructure = defineTool({
           source = "pattern";
         }
       }
-      if (!body) {
-        planned.push({ section, source, notes: 0, clip: -1 });
+      const beats = section.bars * structure.beatsPerBar;
+      if (body && beats > MIDI_CLIP_BEATS_MAX) {
+        throw new CopilotError("out_of_range", `"${section.name}" has ${beats} beats; at most ${MIDI_CLIP_BEATS_MAX} per section`);
+      }
+      const notes = body ? expandPattern(body, section.bars, root as NoteName) : [];
+      if (!body || notes.length === 0) {
+        planned.push({ section, source: "silent" as Source, notes: 0, clip: -1 });
         continue;
       }
-      const notes = expandPattern(body, section.bars, root as NoteName);
       if (notes.length > MIDI_CLIP_NOTES_MAX) {
         throw new CopilotError("out_of_range", `"${section.name}" would have ${notes.length} notes; at most ${MIDI_CLIP_NOTES_MAX} per section`);
       }
       totalNotes += notes.length;
-      clips.push({ startQn, beats: section.bars * structure.beatsPerBar, notes });
+      clips.push({ startQn, beats, notes });
       planned.push({ section, source, ...(source === "pattern" && patternId ? { pattern: patternId } : {}), notes: notes.length, clip: clips.length - 1 });
     }
     if (clips.length === 0) throw new CopilotError("out_of_range", "no section would have any note; nothing to fill");
@@ -133,12 +141,16 @@ export const fillStructure = defineTool({
         steps += 1;
       }
     } catch (error) {
-      for (let i = 0; i < steps; i += 1) {
+      let remaining = steps;
+      for (; remaining > 0; remaining -= 1) {
         try {
           await daw.undo();
         } catch {
           break;
         }
+      }
+      if (remaining > 0 && error instanceof CopilotError) {
+        throw new CopilotError(error.code, `${error.message}; ${remaining} step(s) of fill_structure remain to undo: call undo_last ${remaining} time(s)`);
       }
       throw error;
     }
