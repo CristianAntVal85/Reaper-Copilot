@@ -149,7 +149,7 @@ export const ArrangementSchema = z.strictObject({
 - [x] **T2. Expansión de patrones** (`expand-pattern.ts`, función pura).
   - Entrada: patrón o cuerpo, compases de la sección, raíz. Salida: notas MIDI del clip.
   - Hecho cuando: hay pruebas de repetición (16 compases de `kick-4x4` dan 64 notas), recorte en el final, F1 = 29, A1 = 33, nota fuera de 0..127 → `out_of_range`, y `pnpm check` en verde.
-- [ ] **T3. `createMidiClips` con fakes y en el puente (protocolo v5).**
+- [x] **T3. `createMidiClips` con fakes y en el puente (protocolo v5).**
   - Contrato, `DawPort`, `FakeDaw` (convierte negras a segundos con su tempo), `ReaperDaw` y `bridge.lua` (`create_midi_clips`: valida todo antes de tocar el proyecto, un bloque de deshacer, borra la pista si falla a medias, relee las notas).
   - Hecho cuando: pruebas de contrato (solapes, orden, 4097 notas, 33 clips), `FakeDaw`, traducción en el adaptador, paridad de topes Lua/TS, el adaptador exige el protocolo 5 y `pnpm check` en verde.
 - [ ] **T4. Herramienta `fill_structure`.**

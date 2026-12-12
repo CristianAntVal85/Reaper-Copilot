@@ -7,6 +7,8 @@ import type {
   JobId,
   JobStatus,
   MidiClipSpec,
+  MidiClipsResult,
+  MidiClipsSpec,
   ProjectState,
   Region,
   RegionSpec,
@@ -56,6 +58,8 @@ export interface DawPort {
   setTempo(bpm: number): Promise<{ tempo: number }>;
   importAudio(path: AssetPath): Promise<{ track: TrackRef; item: DawItem }>;
   createMidiClip(spec: MidiClipSpec): Promise<{ track: TrackRef; item: DawItem }>;
+  /** One new track with a MIDI clip per placement, in a single undo step. */
+  createMidiClips(spec: MidiClipsSpec): Promise<MidiClipsResult>;
   sliceByBars(item: ItemId, spec: SliceSpec): Promise<DawItem>;
   stretchToTempo(item: ItemId, spec: StretchSpec): Promise<DawItem>;
   applyFxChain(track: TrackId, chain: FxChain): Promise<AppliedFxChain>;

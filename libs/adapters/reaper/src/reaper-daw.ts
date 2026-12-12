@@ -15,6 +15,9 @@ import {
   type JobId,
   type JobStatus,
   type MidiClipSpec,
+  type MidiClipsResult,
+  type MidiClipsSpec,
+  MidiClipsSpecSchema,
   MidiClipSpecSchema,
   type ProjectState,
   type Region,
@@ -32,6 +35,7 @@ import { readWavDuration } from "./wav.ts";
 import {
   BRIDGE_PROTOCOL_VERSION,
   BridgeImportResultSchema,
+  BridgeMidiClipsResultSchema,
   BridgeItemResultSchema,
   BridgeProjectStateSchema,
   BridgeRegionsResultSchema,
@@ -158,6 +162,11 @@ export class ReaperDaw implements DawPort {
       BridgeImportResultSchema,
     );
     return { track: raw.track, item: this.toDawItem(raw.item) };
+  }
+
+  async createMidiClips(spec: MidiClipsSpec): Promise<MidiClipsResult> {
+    const parsed = MidiClipsSpecSchema.parse(spec);
+    return this.call("create_midi_clips", parsed, BridgeMidiClipsResultSchema);
   }
 
   async createRegions(regions: RegionSpec[]): Promise<{ regions: Region[] }> {

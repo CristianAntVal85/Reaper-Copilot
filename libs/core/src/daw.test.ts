@@ -6,6 +6,7 @@ import {
   FxChainSchema,
   JobStatusSchema,
   MidiClipSpecSchema,
+  MidiClipsSpecSchema,
   PresetSchema,
   ProjectStateSchema,
   SliceSpecSchema,
@@ -242,5 +243,34 @@ describe("Vital state", () => {
     expect(applied(null)).toBe(true);
     expect(applied({ modulations: [mod], wavetables: { osc1: "saw" } })).toBe(true);
     expect(applied({ modulations: [{ ...mod, destination: "nope" }], wavetables: {} })).toBe(false);
+  });
+});
+
+describe("MidiClipsSpecSchema", () => {
+  const note = { beat: 0, length: 0.5, pitch: 29, velocity: 127 };
+  const clip = (startQn: number, beats = 16, notes = [note]) => ({ startQn, beats, notes });
+  const ok = (clips: unknown[], name = "Kick") => MidiClipsSpecSchema.safeParse({ name, clips }).success;
+
+  it("accepts ordered clips and rejects overlap or disorder", () => {
+    expect(ok([clip(64), clip(80), clip(200)])).toBe(true);
+    expect(ok([clip(64), clip(79)])).toBe(false);
+    expect(ok([clip(80), clip(0)])).toBe(false);
+  });
+
+  it("bounds clips, notes and the name", () => {
+    expect(ok(Array.from({ length: 32 }, (_, i) => clip(i * 16, 16)))).toBe(true);
+    expect(ok(Array.from({ length: 33 }, (_, i) => clip(i * 16, 16)))).toBe(false);
+    expect(ok([])).toBe(false);
+    expect(ok([clip(0, 257)])).toBe(false);
+    expect(ok([clip(-1)])).toBe(false);
+    expect(ok([clip(0, 16, [])])).toBe(false);
+    expect(ok([clip(0, 16, [{ ...note, beat: 15.8, length: 0.5 }])])).toBe(false);
+    expect(ok([clip(0)], "bad\nname")).toBe(false);
+  });
+
+  it("caps the total at 4096 notes", () => {
+    const full = (start: number) => clip(start, 256, Array.from({ length: 512 }, () => note));
+    expect(ok(Array.from({ length: 8 }, (_, i) => full(i * 256)))).toBe(true);
+    expect(ok([...Array.from({ length: 8 }, (_, i) => full(i * 256)), clip(2048, 4)])).toBe(false);
   });
 });

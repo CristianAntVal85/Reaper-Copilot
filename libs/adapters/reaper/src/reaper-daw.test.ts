@@ -99,17 +99,17 @@ describe("ReaperDaw", () => {
   it("pings", async () => {
     handler = () => ({
       ok: true,
-      result: { pong: true, protocol: 4, instance: "x", reaper: "7.86/win64" },
+      result: { pong: true, protocol: 5, instance: "x", reaper: "7.86/win64" },
     });
     await bridge.start();
     expect(await daw().ping()).toEqual({ reaperVersion: "7.86/win64" });
   });
 
-  it("requires protocol 4 from the bridge", async () => {
-    handler = () => ({ ok: true, result: { pong: true, protocol: 3, instance: "x", reaper: "7.86/win64" } });
+  it("requires protocol 5 from the bridge", async () => {
+    handler = () => ({ ok: true, result: { pong: true, protocol: 4, instance: "x", reaper: "7.86/win64" } });
     await bridge.start();
     expect(await code(daw().ping())).toBe("invalid_daw_output");
-    expect(BRIDGE_PROTOCOL_VERSION).toBe(4);
+    expect(BRIDGE_PROTOCOL_VERSION).toBe(5);
   });
 
   it("rejects a response outside the schema", async () => {
@@ -333,6 +333,25 @@ describe("ReaperDaw", () => {
     expect(bridge.seen).toEqual(["create_midi_clip"]);
     expect(out.item).toMatchObject({ kind: "midi", source: null });
     expect(out.track.name).toBe("Bass");
+  });
+
+  it("creates MIDI clips sending the validated spec and checks the answer", async () => {
+    let seen: unknown;
+    handler = (_method, params) => {
+      seen = params;
+      return { ok: true, result: { track: { id: TRACK, name: "Kick" }, items: [{ id: ITEM, positionSec: 20.2, lengthSec: 5, notes: 4 }] } };
+    };
+    await bridge.start();
+    const spec = { name: "Kick", clips: [{ startQn: 64, beats: 16, notes: [{ beat: 0, length: 0.5, pitch: 29 }] }] };
+    const out = await daw().createMidiClips(spec);
+    expect(seen).toEqual({ name: "Kick", clips: [{ startQn: 64, beats: 16, notes: [{ beat: 0, length: 0.5, pitch: 29, velocity: 100 }] }] });
+    expect(bridge.seen).toEqual(["create_midi_clips"]);
+    expect(out.items[0]?.notes).toBe(4);
+    handler = () => ({ ok: true, result: { track: { id: TRACK, name: "Kick" }, items: [{ id: "x" }] } });
+    expect(await code(daw().createMidiClips(spec))).toBe("invalid_daw_output");
+    const before = bridge.seen.length;
+    await expect(daw().createMidiClips({ ...spec, clips: [] })).rejects.toThrow();
+    expect(bridge.seen.length).toBe(before);
   });
 
   it("applies an FX chain and validates the answer", async () => {

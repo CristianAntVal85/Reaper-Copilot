@@ -65,6 +65,54 @@ export const MidiClipSpecSchema = z
 export type MidiClipSpec = z.input<typeof MidiClipSpecSchema>;
 export type ParsedMidiClipSpec = z.output<typeof MidiClipSpecSchema>;
 
+/** Caps of `createMidiClips`; reaper/bridge/bridge.lua repeats them. */
+export const MIDI_CLIPS_MAX = 32;
+export const MIDI_CLIP_NOTES_MAX = 512;
+export const MIDI_CLIPS_NOTES_TOTAL_MAX = 4096;
+export const MIDI_CLIP_BEATS_MAX = 256;
+
+export const MidiClipPlacementSchema = z.strictObject({
+  /** Start in quarter notes from the project start, so Reaper's tempo map converts it to seconds. */
+  startQn: finite.min(0),
+  beats: z.number().int().min(1).max(MIDI_CLIP_BEATS_MAX),
+  /** `beat` is in quarter notes from the clip start. */
+  notes: z.array(MidiNoteSchema).min(1).max(MIDI_CLIP_NOTES_MAX),
+});
+
+export const MidiClipsSpecSchema = z
+  .strictObject({
+    name: z.string().min(1).max(64).regex(/^[^\p{Cc}]*$/u),
+    clips: z.array(MidiClipPlacementSchema).min(1).max(MIDI_CLIPS_MAX),
+  })
+  .superRefine((spec, ctx) => {
+    let previousEnd = 0;
+    let total = 0;
+    spec.clips.forEach((clip, index) => {
+      if (clip.startQn < previousEnd - 1e-9) {
+        ctx.addIssue({ code: "custom", message: "clips must be in order and must not overlap", path: ["clips", index] });
+      }
+      previousEnd = clip.startQn + clip.beats;
+      total += clip.notes.length;
+      clip.notes.forEach((note, n) => {
+        if (note.beat + note.length > clip.beats + 1e-9) {
+          ctx.addIssue({ code: "custom", message: "the note ends after the clip", path: ["clips", index, "notes", n] });
+        }
+      });
+    });
+    if (total > MIDI_CLIPS_NOTES_TOTAL_MAX) {
+      ctx.addIssue({ code: "custom", message: `at most ${MIDI_CLIPS_NOTES_TOTAL_MAX} notes in total`, path: ["clips"] });
+    }
+  });
+export type MidiClipsSpec = z.input<typeof MidiClipsSpecSchema>;
+
+export const MidiClipsResultSchema = z.strictObject({
+  track: TrackRefSchema,
+  items: z.array(
+    z.strictObject({ id: ItemIdSchema, positionSec: finite.min(0), lengthSec: finite.positive(), notes: z.number().int().min(0) }),
+  ),
+});
+export type MidiClipsResult = z.infer<typeof MidiClipsResultSchema>;
+
 /** Caps on what the bridge reads back from the project; reaper/bridge/bridge.lua repeats them. */
 export const REGIONS_LIST_MAX = 64;
 export const REGION_NAME_READ_MAX = 64;

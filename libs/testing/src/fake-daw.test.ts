@@ -133,4 +133,26 @@ describe("FakeDaw", () => {
     await expect(daw.createRegions([{ name: "A", role: "intro", startQn: 4, endQn: 4 }])).rejects.toThrow();
     expect((await daw.getProjectState()).regions).toEqual([]);
   });
+
+  it("creates MIDI clips from quarter notes at the project tempo, in one undo step", async () => {
+    const daw = new FakeDaw();
+    await daw.setTempo(190);
+    const note = { beat: 0, length: 0.5, pitch: 29 };
+    const { track, items } = await daw.createMidiClips({
+      name: "Kick",
+      clips: [
+        { startQn: 64, beats: 64, notes: [note] },
+        { startQn: 144, beats: 16, notes: [note, { ...note, beat: 1 }] },
+      ],
+    });
+    expect(track.name).toBe("Kick");
+    expect(items[0]?.positionSec).toBeCloseTo(20.2105, 3);
+    expect(items[0]?.lengthSec).toBeCloseTo(20.2105, 3);
+    expect(items[1]?.notes).toBe(2);
+    const state = await daw.getProjectState();
+    expect(state.tracks.find((t) => t.name === "Kick")?.items).toHaveLength(2);
+    await expect(daw.undo()).resolves.toEqual({ undone: "Copilot: create_midi_clips" });
+    expect((await daw.getProjectState()).tracks).toHaveLength(0);
+    await expect(daw.createMidiClips({ name: "Kick", clips: [] })).rejects.toThrow();
+  });
 });
