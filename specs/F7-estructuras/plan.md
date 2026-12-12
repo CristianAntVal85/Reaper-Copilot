@@ -294,7 +294,7 @@ Las reglas son una propuesta. Se ajustan en T5 con audio sintético y se comprue
   
   La prueba restaura el tempo que había.
   - Hecho cuando: `pnpm test:reaper` en verde dos veces seguidas.
-- [ ] **T5. Subcomando de Python `structure`.**
+- [x] **T5. Subcomando de Python `structure`.**
   - Qué incluye: `structure.py`, el subcomando en `cli.py`, `StructureAnalysisSchema` en `core` y su prueba de esquema.
   - `tests/test_structure.py` genera audio sintético a 170 BPM: 8 compases de seno suave, 16 con bombo de ruido grave y medios, 4 sin graves con golpes rápidos, 16 a máxima energía con sub, 8 sin bombo y 4 de cola.
   - Hecho cuando:
