@@ -40,6 +40,10 @@ describe("loadPresets", () => {
       "reasynth_basic",
       "vital_bass",
       "vital_lead",
+      "vital_pad",
+      "vital_pluck",
+      "vital_reese",
+      "vital_sub",
     ]);
   });
 

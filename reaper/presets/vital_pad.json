@@ -1,0 +1,107 @@
+{
+  "id": "vital_pad",
+  "description": "Vital synthesizer, slow evolving pad: basic-shapes oscillator with four unison voices, a slow LFO sweeping the wave frame and another sweeping the filter cutoff, plus Vital chorus and reverb. It is an instrument: put it first on a MIDI track, before any FX preset. Play it in octaves 3 and 4 with long notes (the measures were taken on short eighth notes at A1 to E2, so they under-state the swell). cutoff -12->48 semitones: bands.highMid +25.0 dB and bands.high +42.8 dB; movement 0->1: bands.highMid +15.8 dB and bands.high +32.9 dB (it is the amount of the cutoff sweep); reverb 0->80 %: integratedLufs -3.1 dB, bands.high -7.1 dB; attack 0.01->1 s: integratedLufs -26.9 dB on that short clip (notes shorter than the attack never reach full level). Reverb and release tails are cut at the end of the item.",
+  "fx": [
+    {
+      "plugin": "Vital (Vital Audio)",
+      "state": {
+        "modulations": [
+          {
+            "source": "lfo_1",
+            "destination": "osc_1_wave_frame"
+          },
+          {
+            "source": "lfo_2",
+            "destination": "filter_1_cutoff"
+          }
+        ],
+        "wavetables": {
+          "osc1": "basic_shapes"
+        }
+      },
+      "params": {
+        "Volume": {
+          "value": 1
+        },
+        "Oscillator 1 Level": {
+          "value": 1
+        },
+        "Oscillator 1 Wave Frame": {
+          "value": 170
+        },
+        "Oscillator 1 Unison Voices": {
+          "value": 4
+        },
+        "Oscillator 1 Unison Detune": {
+          "value": 25
+        },
+        "Filter 1 Switch": {
+          "option": "On"
+        },
+        "Filter 1 Cutoff": {
+          "knob": "cutoff"
+        },
+        "Filter 1 Resonance": {
+          "value": 20
+        },
+        "Envelope 1 Attack": {
+          "knob": "attack"
+        },
+        "Envelope 1 Release": {
+          "value": 1.5
+        },
+        "LFO 1 Tempo": {
+          "option": "4/1"
+        },
+        "LFO 2 Tempo": {
+          "option": "1/1"
+        },
+        "Modulation 1 Amount": {
+          "value": 0.5
+        },
+        "Modulation 2 Amount": {
+          "knob": "movement"
+        },
+        "Chorus Switch": {
+          "option": "On"
+        },
+        "Reverb Switch": {
+          "option": "On"
+        },
+        "Reverb Mix": {
+          "knob": "reverb"
+        }
+      }
+    }
+  ],
+  "knobs": {
+    "attack": {
+      "description": "Time for notes to reach full level; more is a slower swell",
+      "unit": "s",
+      "min": 0.01,
+      "max": 2,
+      "default": 0.15
+    },
+    "movement": {
+      "description": "Amount the second LFO sweeps the filter cutoff; the wave-frame sweep stays fixed",
+      "unit": "amount",
+      "min": 0,
+      "max": 1,
+      "default": 0.4
+    },
+    "reverb": {
+      "description": "Reverb wet level; more is a larger, more diffuse space",
+      "unit": "%",
+      "min": 0,
+      "max": 80,
+      "default": 30
+    },
+    "cutoff": {
+      "description": "Low-pass cutoff in semitones relative to C4 (261.6 Hz) before the LFO moves it; higher is brighter",
+      "unit": "semitones",
+      "min": -12,
+      "max": 48,
+      "default": 24
+    }
+  }
+}

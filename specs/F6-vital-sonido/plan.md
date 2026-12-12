@@ -257,7 +257,7 @@ Usa `ReaperDaw` y el analizador de Python directamente, sin MCP.
 - [x] **T5. Script `pnpm presets:measure`.**
   - Qué incluye: `apps/mcp-server/scripts/presets-measure.ts` y el script raíz.
   - Hecho cuando: hay una prueba unitaria del cálculo de la tabla con un `FakeDaw` y un analizador falso. `pnpm presets:measure vital_bass` imprime la tabla con Reaper y deja el proyecto como estaba (`get_project_state` igual antes y después). `pnpm check` en verde.
-- [ ] **T6. Presets `vital_pluck`, `vital_sub`, `vital_reese` y `vital_pad`.**
+- [x] **T6. Presets `vital_pluck`, `vital_sub`, `vital_reese` y `vital_pad`.**
   - Qué incluye: los cuatro JSON, con valores y rangos ajustados midiendo, y las descripciones con cifras de `presets:measure`.
   - Hecho cuando: `loadPresets` los carga y `list_presets` los devuelve, y además se cumple esto con `presets:measure`:
     - `vital_pluck` con `brightness` máximo da `bands.highMid` al menos 3 dB por encima del mínimo;
