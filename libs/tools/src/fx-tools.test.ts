@@ -87,6 +87,27 @@ describe("apply_fx_chain", () => {
     expect(out.fx[0]?.params[0]).toEqual({ name: "Filter 1 On", text: "On" });
   });
 
+  it("passes a Vital preset's state to the chain and returns the state read back; other FX give null", async () => {
+    const daw = new FakeDaw();
+    const trackId = await trackOf(daw);
+    const state = { modulations: [{ source: "env_2" as const, destination: "filter_1_cutoff" as const }], wavetables: { osc1: "sine" as const } };
+    const preset: Preset = {
+      id: "synth",
+      description: "d",
+      fx: [
+        { plugin: "Vital (Vital Audio)", params: {}, state },
+        { plugin: "ReaLimit (Cockos)", params: { Ceiling: { value: -1 } } },
+      ],
+      knobs: {},
+    };
+    const out = applyFxChain.outputSchema.parse(
+      await applyFxChain.handler({ trackId, preset: "synth" }, { ...context(daw), presets: [preset] }),
+    );
+    expect(daw.calls.at(-1)?.args[1]).toMatchObject([{ plugin: "Vital (Vital Audio)", state }, { plugin: "ReaLimit (Cockos)" }]);
+    expect((daw.calls.at(-1)?.args[1] as { state?: unknown }[])[1]).not.toHaveProperty("state");
+    expect(out.fx.map((f) => f.state)).toEqual([state, null]);
+  });
+
   it("resolves knobs and defaults into a concrete chain", async () => {
     const daw = new FakeDaw();
     const trackId = await trackOf(daw);

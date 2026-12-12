@@ -1,0 +1,85 @@
+{
+  "id": "vital_reese",
+  "description": "Vital synthesizer, reese bass: two detuned unison saw oscillators through a low-pass filter, with an LFO that sweeps the unison detune. It is an instrument: put it first on a MIDI track, before any FX preset. Play it in octaves 1 and 2 (A1 to E2 measured). cutoff -24->36 semitones: bands.mid +41.9 dB, bands.highMid +59.6 dB and bands.high +55.5 dB; detune 0->100 % and movement 0->1 move the bands less than 1 dB; peakDb and crestFactorDb change about 1 to 2 dB. The release tail is cut at the end of the item.",
+  "fx": [
+    {
+      "plugin": "Vital (Vital Audio)",
+      "state": {
+        "modulations": [
+          {
+            "source": "lfo_1",
+            "destination": "osc_1_unison_detune"
+          }
+        ],
+        "wavetables": {
+          "osc1": "saw",
+          "osc2": "saw"
+        }
+      },
+      "params": {
+        "Volume": {
+          "value": -3
+        },
+        "Oscillator 1 Unison Voices": {
+          "value": 3
+        },
+        "Oscillator 1 Unison Detune": {
+          "knob": "detune"
+        },
+        "Oscillator 2 Switch": {
+          "option": "On"
+        },
+        "Oscillator 2 Destination": {
+          "option": "FILTER 1"
+        },
+        "Oscillator 2 Unison Voices": {
+          "value": 3
+        },
+        "Oscillator 2 Unison Detune": {
+          "knob": "detune"
+        },
+        "Oscillator 2 Tune": {
+          "value": 0.1
+        },
+        "Filter 1 Switch": {
+          "option": "On"
+        },
+        "Filter 1 Cutoff": {
+          "knob": "cutoff"
+        },
+        "Filter 1 Resonance": {
+          "value": 25
+        },
+        "LFO 1 Tempo": {
+          "option": "1/2"
+        },
+        "Modulation 1 Amount": {
+          "knob": "movement"
+        }
+      }
+    }
+  ],
+  "knobs": {
+    "detune": {
+      "description": "Unison detune of both oscillators",
+      "unit": "%",
+      "min": 0,
+      "max": 100,
+      "default": 30
+    },
+    "movement": {
+      "description": "Amount the LFO sweeps the detune of oscillator 1",
+      "unit": "amount",
+      "min": 0,
+      "max": 1,
+      "default": 0.5
+    },
+    "cutoff": {
+      "description": "Low-pass cutoff in semitones relative to C4 (261.6 Hz); higher is brighter",
+      "unit": "semitones",
+      "min": -24,
+      "max": 36,
+      "default": 12
+    }
+  }
+}
