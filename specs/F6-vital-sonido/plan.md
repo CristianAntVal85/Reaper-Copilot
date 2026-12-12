@@ -239,7 +239,7 @@ Usa `ReaperDaw` y el analizador de Python directamente, sin MCP.
     - `FakeDaw`;
     - adaptador, puente falso y `BRIDGE_PROTOCOL_VERSION` 3.
   - Hecho cuando: hay pruebas en verde de que (a) un preset con `state` en ReaEQ se rechaza; (b) un destino fuera de la lista se rechaza; (c) 17 conexiones se rechazan; (d) un preset de Vital con `state` llega al `FxChain` y la salida de `apply_fx_chain` trae el `state` releído; (e) un FX sin `state` devuelve `state: null`; (f) el adaptador exige el protocolo 3. `pnpm check` en verde.
-- [ ] **T3. El puente escribe el estado de Vital.**
+- [x] **T3. El puente escribe el estado de Vital.**
   - Qué incluye:
     - base64, generación de las cinco wavetables y `encode` con `%.17g` en `bridge.lua`;
     - escritura y relectura del estado en `apply_fx_chain`, en el orden AddByName → estado → parámetros → `config`;
