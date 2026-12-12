@@ -11,7 +11,7 @@ import {
   type FxChain,
   type JobStatus,
 } from "@reaper-copilot/core";
-import { afterAll, describe, expect, it, type TestContext } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, type TestContext } from "vitest";
 import { type PathOptions, toDawPath } from "./paths.ts";
 import { ReaperDaw } from "./reaper-daw.ts";
 import { readWavDuration } from "./wav.ts";
@@ -217,9 +217,22 @@ const VITAL_NOTES = [0, 1, 2, 3].map((beat) => ({ beat, length: 1, pitch: 48 }))
 
 type Applied = Awaited<ReturnType<typeof daw.applyFxChain>>;
 
-/** Undoes `steps` Copilot steps (a variant is a MIDI clip plus the FX applied to it). */
-async function undoSteps(steps: number): Promise<void> {
-  for (let i = 0; i < steps; i++) await daw.undo();
+/**
+ * Undoes this test's own steps on `trackId` until the track is gone. The track's creation is the oldest of them,
+ * so nothing older is touched; counting steps would be wrong because a render adds an undo step only sometimes
+ * (when it changes something Reaper tracks), and a step left behind keeps a clip on the project.
+ */
+async function undoUntilGone(trackId: string): Promise<void> {
+  for (let i = 0; i < 6; i++) {
+    const state = await daw.getProjectState().catch(() => null); // null: still rendering
+    if (state === null) {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      continue;
+    }
+    if (!state.tracks.some((t) => t.id === trackId)) return;
+    await daw.undo();
+  }
+  throw new Error(`could not undo the track ${trackId}`);
 }
 
 /**
@@ -228,12 +241,10 @@ async function undoSteps(steps: number): Promise<void> {
  */
 async function measureVariant(chain: FxChain, name: string, render = true): Promise<{ applied: Applied; bands?: ReturnType<typeof bandsDb>; ms: number }> {
   const { track, item } = await daw.createMidiClip({ bars: 1, notes: VITAL_NOTES });
-  let steps = 1;
   try {
     const started = Date.now();
     const applied = await daw.applyFxChain(track.id, chain);
     const ms = Date.now() - started;
-    steps++;
     if (!render) return { applied, ms };
     const output = path.join(tmp as string, `${name}.wav`);
     try {
@@ -244,7 +255,7 @@ async function measureVariant(chain: FxChain, name: string, render = true): Prom
       await rm(output, { force: true });
     }
   } finally {
-    await undoSteps(steps);
+    await undoUntilGone(track.id);
   }
 }
 
@@ -263,7 +274,7 @@ async function withVital(ctx: TestContext, body: () => Promise<void>): Promise<v
       return;
     }
     if (probeLoad instanceof Error) throw probeLoad;
-    await undoSteps(2);
+    await undoUntilGone(track.id);
     await body();
   } finally {
     await restore(before.tracks.map((t) => t.id));
@@ -383,6 +394,12 @@ afterAll(async () => {
 });
 
 describe("Reaper bridge (real)", () => {
+  // Every test leaves the project as it found it; a non-empty project would mix other tracks into the renders.
+  beforeAll(async () => {
+    const { tracks } = await daw.getProjectState();
+    if (tracks.length > 0) throw new Error(`needs an empty Reaper project (it has ${tracks.length} track(s)); open an empty project tab`);
+  });
+
   it("answers ping", async () => {
     const { reaperVersion } = await daw.ping();
     expect(reaperVersion).toMatch(/\d/);
@@ -394,34 +411,36 @@ describe("Reaper bridge (real)", () => {
     expect(state.tempo).toBeGreaterThan(0);
   });
 
-  it("imports, changes the tempo without stretching, and undoes everything", async () => {
+  it("imports, changes the tempo without stretching, and undoes its own two steps", async () => {
     await mkdir(WORKSPACE, { recursive: true });
-    tmp = await mkdtemp(path.join(WORKSPACE, "test-reaper-"));
+    tmp ??= await mkdtemp(path.join(WORKSPACE, "test-reaper-"));
     const file = path.join(tmp, "tone.wav");
     await writeFile(file, wav(4));
 
     const before = await daw.getProjectState();
-    const { track, item } = await daw.importAudio(asAssetPath(file));
-    expect(item.lengthSec).toBeCloseTo(4, 2);
-    expect(item.source).toBe(file);
-    expect(item.trackId).toBe(track.id);
+    try {
+      const { track, item } = await daw.importAudio(asAssetPath(file));
+      expect(item.lengthSec).toBeCloseTo(4, 2);
+      expect(item.source).toBe(file);
+      expect(item.trackId).toBe(track.id);
 
-    const tempo = await daw.setTempo(170);
-    expect(tempo.tempo).toBeCloseTo(170, 6);
-    const after = await daw.getProjectState();
-    const imported = after.tracks.flatMap((t) => t.items).find((i) => i.id === item.id);
-    expect(imported?.lengthSec).toBeCloseTo(4, 3);
-    expect(imported?.playRate).toBe(1);
+      const tempo = await daw.setTempo(170);
+      expect(tempo.tempo).toBeCloseTo(170, 6);
+      const after = await daw.getProjectState();
+      const imported = after.tracks.flatMap((t) => t.items).find((i) => i.id === item.id);
+      expect(imported?.lengthSec).toBeCloseTo(4, 3);
+      expect(imported?.playRate).toBe(1);
 
-    expect((await daw.undo()).undone).toBe("Copilot: set_tempo");
-    expect((await daw.undo()).undone).toBe("Copilot: import_audio");
-    const restored = await daw.getProjectState();
-    expect(restored.tempo).toBeCloseTo(before.tempo, 6);
-    expect(restored.tracks.map((t) => t.id)).toEqual(before.tracks.map((t) => t.id));
-
-    const third = await daw.undo().catch((e: unknown) => e);
-    expect(third).toBeInstanceOf(CopilotError);
-    expect(third).toMatchObject({ code: "nothing_to_undo" });
+      // Exactly the two steps taken above; no assumption about earlier history.
+      expect((await daw.undo()).undone).toBe("Copilot: set_tempo");
+      expect((await daw.undo()).undone).toBe("Copilot: import_audio");
+      const restored = await daw.getProjectState();
+      expect(restored.tempo).toBeCloseTo(before.tempo, 6);
+      expect(restored.tracks.map((t) => t.id)).toEqual(before.tracks.map((t) => t.id));
+    } finally {
+      await restore(before.tracks.map((t) => t.id));
+      await daw.setTempo(before.tempo).catch(() => {});
+    }
   });
 
   it("slices bars 5-8 and stretches to 170 (absolute, idempotent), then undoes", async () => {
@@ -431,37 +450,41 @@ describe("Reaper bridge (real)", () => {
     await writeFile(file, clickTrack(150, 16, 0.5));
 
     const before = await daw.getProjectState();
-    const { item } = await daw.importAudio(asAssetPath(file));
-    const spec = { sourceBpm: 150, startBar: 5, bars: 4, offsetSec: 0.5 };
+    try {
+      const { item } = await daw.importAudio(asAssetPath(file));
+      const spec = { sourceBpm: 150, startBar: 5, bars: 4, offsetSec: 0.5 };
 
-    const sliced = await daw.sliceByBars(item.id, spec);
-    expect(sliced.startOffsetSec).toBeCloseTo(0.5 + 4 * 1.6, 6);
-    expect(sliced.lengthSec).toBeCloseTo(6.4, 6);
-    expect(sliced.positionSec).toBe(0);
-    expect(await daw.sliceByBars(item.id, spec)).toEqual(sliced);
+      const sliced = await daw.sliceByBars(item.id, spec);
+      expect(sliced.startOffsetSec).toBeCloseTo(0.5 + 4 * 1.6, 6);
+      expect(sliced.lengthSec).toBeCloseTo(6.4, 6);
+      expect(sliced.positionSec).toBe(0);
+      expect(await daw.sliceByBars(item.id, spec)).toEqual(sliced);
 
-    const stretch = { sourceBpm: 150, targetBpm: 170 };
-    const stretched = await daw.stretchToTempo(item.id, stretch);
-    expect(Math.abs(stretched.lengthSec - 5.647059)).toBeLessThan(0.001);
-    expect(stretched.playRate).toBeCloseTo(170 / 150, 9);
-    expect(await daw.stretchToTempo(item.id, stretch)).toEqual(stretched);
-    expect(await daw.sliceByBars(item.id, spec)).toMatchObject({ lengthSec: expect.closeTo(6.4 / (170 / 150), 6) });
-    expect(await daw.stretchToTempo(item.id, stretch)).toEqual(stretched);
+      const stretch = { sourceBpm: 150, targetBpm: 170 };
+      const stretched = await daw.stretchToTempo(item.id, stretch);
+      expect(Math.abs(stretched.lengthSec - 5.647059)).toBeLessThan(0.001);
+      expect(stretched.playRate).toBeCloseTo(170 / 150, 9);
+      expect(await daw.stretchToTempo(item.id, stretch)).toEqual(stretched);
+      expect(await daw.sliceByBars(item.id, spec)).toMatchObject({ lengthSec: expect.closeTo(6.4 / (170 / 150), 6) });
+      expect(await daw.stretchToTempo(item.id, stretch)).toEqual(stretched);
 
-    const outOfSource = await daw.sliceByBars(item.id, { ...spec, startBar: 15 }).catch((e: unknown) => e);
-    expect(outOfSource).toMatchObject({ code: "out_of_range" });
-    const badRate = await daw.stretchToTempo(item.id, { sourceBpm: 100, targetBpm: 320 }).catch((e: unknown) => e);
-    expect(badRate).toMatchObject({ code: "out_of_range" });
-    const unknown = await daw
-      .sliceByBars("{00000000-0000-0000-0000-000000000000}", spec)
-      .catch((e: unknown) => e);
-    expect(unknown).toMatchObject({ code: "item_not_found" });
+      const outOfSource = await daw.sliceByBars(item.id, { ...spec, startBar: 15 }).catch((e: unknown) => e);
+      expect(outOfSource).toMatchObject({ code: "out_of_range" });
+      const badRate = await daw.stretchToTempo(item.id, { sourceBpm: 100, targetBpm: 320 }).catch((e: unknown) => e);
+      expect(badRate).toMatchObject({ code: "out_of_range" });
+      const unknown = await daw
+        .sliceByBars("{00000000-0000-0000-0000-000000000000}", spec)
+        .catch((e: unknown) => e);
+      expect(unknown).toMatchObject({ code: "item_not_found" });
 
-    // Every slice and stretch above is one undo step; undo until the import is gone.
-    let undone = (await daw.undo()).undone;
-    while (undone !== "Copilot: import_audio") undone = (await daw.undo()).undone;
-    const restored = await daw.getProjectState();
-    expect(restored.tracks.map((t) => t.id)).toEqual(before.tracks.map((t) => t.id));
+      // Every slice and stretch above is one undo step; undo until the import is gone.
+      let undone = (await daw.undo()).undone;
+      while (undone !== "Copilot: import_audio") undone = (await daw.undo()).undone;
+      const restored = await daw.getProjectState();
+      expect(restored.tracks.map((t) => t.id)).toEqual(before.tracks.map((t) => t.id));
+    } finally {
+      await restore(before.tracks.map((t) => t.id));
+    }
   });
 
   it("applies the three presets with displayed values, then undoes", async () => {
@@ -471,52 +494,56 @@ describe("Reaper bridge (real)", () => {
     await writeFile(file, wav(1));
 
     const before = await daw.getProjectState();
-    const { track } = await daw.importAudio(asAssetPath(file));
+    try {
+      const { track } = await daw.importAudio(asAssetPath(file));
 
-    const distortion = await daw.applyFxChain(track.id, [
-      { plugin: "JS: Waveshaping Distortion", params: [{ name: "Distortion (%)", value: 80 }] },
-      {
-        plugin: "ReaLimit (Cockos)",
-        params: [
-          { name: "Threshold", value: -6 },
-          { name: "Ceiling", value: -0.3 },
-        ],
-      },
-    ]);
-    const text = (fx: number, name: string): number =>
-      Number.parseFloat(distortion.fx[fx]?.params.find((p) => p.name === name)?.text ?? "NaN");
-    expect(Math.abs(text(0, "Distortion (%)") - 80)).toBeLessThan(0.01);
-    expect(Math.abs(text(1, "Threshold") + 6)).toBeLessThan(0.01);
-    expect(Math.abs(text(1, "Ceiling") + 0.3)).toBeLessThan(0.01);
+      const distortion = await daw.applyFxChain(track.id, [
+        { plugin: "JS: Waveshaping Distortion", params: [{ name: "Distortion (%)", value: 80 }] },
+        {
+          plugin: "ReaLimit (Cockos)",
+          params: [
+            { name: "Threshold", value: -6 },
+            { name: "Ceiling", value: -0.3 },
+          ],
+        },
+      ]);
+      const text = (fx: number, name: string): number =>
+        Number.parseFloat(distortion.fx[fx]?.params.find((p) => p.name === name)?.text ?? "NaN");
+      expect(Math.abs(text(0, "Distortion (%)") - 80)).toBeLessThan(0.01);
+      expect(Math.abs(text(1, "Threshold") + 6)).toBeLessThan(0.01);
+      expect(Math.abs(text(1, "Ceiling") + 0.3)).toBeLessThan(0.01);
 
-    await daw.applyFxChain(track.id, [{ plugin: "ReaLimit (Cockos)", params: [{ name: "Threshold", value: -9 }, { name: "Ceiling", value: -1 }] }]);
-    await daw.applyFxChain(track.id, [
-      { plugin: "ReaEQ (Cockos)", params: [{ name: "Freq-High Pass 5", value: 80 }], config: [{ name: "BANDENABLED4", value: "1" }] },
-    ]);
+      await daw.applyFxChain(track.id, [{ plugin: "ReaLimit (Cockos)", params: [{ name: "Threshold", value: -9 }, { name: "Ceiling", value: -1 }] }]);
+      await daw.applyFxChain(track.id, [
+        { plugin: "ReaEQ (Cockos)", params: [{ name: "Freq-High Pass 5", value: 80 }], config: [{ name: "BANDENABLED4", value: "1" }] },
+      ]);
 
-    const tooHigh = await daw
-      .applyFxChain(track.id, [{ plugin: "ReaLimit (Cockos)", params: [{ name: "Threshold", value: 50 }] }])
-      .catch((e: unknown) => e);
-    expect(tooHigh).toMatchObject({ code: "out_of_range" });
-    const noPlugin = await daw
-      .applyFxChain(track.id, [{ plugin: "No Such Plugin (Nobody)", params: [] }])
-      .catch((e: unknown) => e);
-    expect(noPlugin).toMatchObject({ code: "daw_error" });
-    const noParam = await daw
-      .applyFxChain(track.id, [{ plugin: "ReaLimit (Cockos)", params: [{ name: "Nope", value: 1 }] }])
-      .catch((e: unknown) => e);
-    expect(noParam).toMatchObject({ code: "daw_error" });
-    const noTrack = await daw
-      .applyFxChain("{00000000-0000-0000-0000-000000000000}", [{ plugin: "ReaLimit (Cockos)", params: [] }])
-      .catch((e: unknown) => e);
-    expect(noTrack).toMatchObject({ code: "track_not_found" });
+      const tooHigh = await daw
+        .applyFxChain(track.id, [{ plugin: "ReaLimit (Cockos)", params: [{ name: "Threshold", value: 50 }] }])
+        .catch((e: unknown) => e);
+      expect(tooHigh).toMatchObject({ code: "out_of_range" });
+      const noPlugin = await daw
+        .applyFxChain(track.id, [{ plugin: "No Such Plugin (Nobody)", params: [] }])
+        .catch((e: unknown) => e);
+      expect(noPlugin).toMatchObject({ code: "daw_error" });
+      const noParam = await daw
+        .applyFxChain(track.id, [{ plugin: "ReaLimit (Cockos)", params: [{ name: "Nope", value: 1 }] }])
+        .catch((e: unknown) => e);
+      expect(noParam).toMatchObject({ code: "daw_error" });
+      const noTrack = await daw
+        .applyFxChain("{00000000-0000-0000-0000-000000000000}", [{ plugin: "ReaLimit (Cockos)", params: [] }])
+        .catch((e: unknown) => e);
+      expect(noTrack).toMatchObject({ code: "track_not_found" });
 
-    const withFx = await daw.getProjectState();
-    expect(withFx.tracks.at(-1)?.fx).toHaveLength(4);
+      const withFx = await daw.getProjectState();
+      expect(withFx.tracks.at(-1)?.fx).toHaveLength(4);
 
-    let undone = (await daw.undo()).undone;
-    while (undone !== "Copilot: import_audio") undone = (await daw.undo()).undone;
-    expect(await daw.getProjectState()).toEqual(before);
+      let undone = (await daw.undo()).undone;
+      while (undone !== "Copilot: import_audio") undone = (await daw.undo()).undone;
+      expect(await daw.getProjectState()).toEqual(before);
+    } finally {
+      await restore(before.tracks.map((t) => t.id));
+    }
   });
 
   it("renders the sliced and stretched loop with distortion_hard and refuses an existing output", async () => {
