@@ -69,6 +69,15 @@ describe("loadPresets", () => {
     );
   });
 
+  it("accepts Vital state and rejects it elsewhere or outside the lists", async () => {
+    const fx = (plugin: string, state: unknown) => ({ ...valid, fx: [{ plugin, params: {}, state }], knobs: {} });
+    const ok = { modulations: [{ source: "env_2", destination: "filter_1_cutoff" }], wavetables: { osc1: "sine" } };
+    expect((await loadPresets(await dirWith({ "demo.json": fx("Vital (Vital Audio)", ok) })))[0]?.fx[0]?.state).toEqual(ok);
+    await expect(loadPresets(await dirWith({ "demo.json": fx("ReaEQ (Cockos)", ok) }))).rejects.toThrow(/demo\.json/);
+    const far = { modulations: [{ source: "env_2", destination: "nope" }] };
+    await expect(loadPresets(await dirWith({ "demo.json": fx("Vital (Vital Audio)", far) }))).rejects.toThrow(/demo\.json/);
+  });
+
   it("fails when the id differs from the file name", async () => {
     await expect(loadPresets(await dirWith({ "other.json": valid }))).rejects.toThrow(/other\.json/);
   });

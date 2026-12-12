@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { AppliedVitalStateSchema, VITAL_PLUGIN, VitalStateSchema } from "./vital.ts";
 
 const finite = z.number().finite();
 
@@ -113,7 +114,13 @@ export const FxChainSchema = z
         )
         .max(FX_PARAMS_MAX),
       config: z.array(z.strictObject({ name: z.string().min(1), value: z.string() })).max(FX_CONFIG_MAX).default([]),
-    }),
+      state: VitalStateSchema.optional(),
+    })
+      .superRefine((fx, ctx) => {
+        if (fx.state !== undefined && fx.plugin !== VITAL_PLUGIN) {
+          ctx.addIssue({ code: "custom", message: "state is only allowed for Vital", path: ["state"] });
+        }
+      }),
   )
   .max(FX_CHAIN_MAX);
 export type FxChain = z.input<typeof FxChainSchema>;
@@ -125,6 +132,8 @@ export const AppliedFxChainSchema = z.strictObject({
       plugin: z.string(),
       params: z.array(z.strictObject({ name: z.string(), text: z.string() })),
       config: z.array(z.strictObject({ name: z.string(), value: z.string() })),
+      /** Vital state read back from the plugin; null for FX without state. */
+      state: AppliedVitalStateSchema.nullable(),
     }),
   ),
 });
@@ -213,6 +222,7 @@ export const PresetSchema = z
             .record(z.string().min(1), z.string())
             .refine((c) => Object.keys(c).length <= FX_CONFIG_MAX, { message: `at most ${FX_CONFIG_MAX} config settings per FX` })
             .optional(),
+          state: VitalStateSchema.optional(),
         }),
       )
       .min(1)
@@ -221,6 +231,11 @@ export const PresetSchema = z
   })
   .superRefine((preset, ctx) => {
     const used = new Set<string>();
+    preset.fx.forEach((fx, index) => {
+      if (fx.state !== undefined && fx.plugin !== VITAL_PLUGIN) {
+        ctx.addIssue({ code: "custom", message: "state is only allowed for Vital", path: ["fx", index, "state"] });
+      }
+    });
     for (const fx of preset.fx) {
       for (const param of Object.values(fx.params)) {
         if ("knob" in param) used.add(param.knob);

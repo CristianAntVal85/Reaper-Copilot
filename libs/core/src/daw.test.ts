@@ -103,8 +103,8 @@ describe("FxChain and AppliedFxChain", () => {
     expect(FxChainSchema.safeParse([{ plugin: "Vital (Vital Audio)", params: [{ name: "a", option: "On" }] }]).success).toBe(true);
     expect(FxChainSchema.safeParse([{ plugin: "Vital (Vital Audio)", params: [{ name: "a", option: "" }] }]).success).toBe(false);
     expect(FxChainSchema.safeParse([{ plugin: "x", params: [{ name: "a", option: "On", value: 1 }] }]).success).toBe(false);
-    expect(AppliedFxChainSchema.safeParse({ trackId: GUID, fx: [{ plugin: "p", params: [{ name: "a", text: "1.0" }], config: [] }] }).success).toBe(true);
-    expect(AppliedFxChainSchema.safeParse({ trackId: GUID, fx: [{ plugin: "p", params: [] }] }).success).toBe(false);
+    expect(AppliedFxChainSchema.safeParse({ trackId: GUID, fx: [{ plugin: "p", params: [{ name: "a", text: "1.0" }], config: [], state: null }] }).success).toBe(true);
+    expect(AppliedFxChainSchema.safeParse({ trackId: GUID, fx: [{ plugin: "p", params: [], config: [] }] }).success).toBe(false);
   });
 
   it("defaults config to an empty list and accepts name/value settings", () => {
@@ -194,5 +194,52 @@ describe("preset option parameters", () => {
     expect(PresetSchema.safeParse(ok).success).toBe(true);
     const bad = { ...base, fx: [{ ...base.fx[0]!, params: { a: { option: "On", knob: "k" } } }] };
     expect(PresetSchema.safeParse(bad).success).toBe(false);
+  });
+});
+
+describe("Vital state", () => {
+  const VITAL = "Vital (Vital Audio)";
+  const mod = { source: "env_2", destination: "filter_1_cutoff" };
+  const state = { modulations: [mod], wavetables: { osc1: "sine" } };
+  const preset = (plugin: string, st: unknown) => ({
+    id: "x",
+    description: "d",
+    fx: [{ plugin, params: {}, state: st }],
+    knobs: {},
+  });
+
+  it("accepts state in Vital, in a preset and in a chain, and defaults its parts", () => {
+    expect(PresetSchema.safeParse(preset(VITAL, state)).success).toBe(true);
+    expect(FxChainSchema.safeParse([{ plugin: VITAL, params: [], state }]).success).toBe(true);
+    expect(FxChainSchema.parse([{ plugin: VITAL, params: [], state: {} }])[0]?.state).toEqual({ modulations: [], wavetables: {} });
+  });
+
+  it("rejects state in another plugin, in a preset and in a chain", () => {
+    expect(PresetSchema.safeParse(preset("ReaEQ (Cockos)", state)).success).toBe(false);
+    expect(FxChainSchema.safeParse([{ plugin: "ReaEQ (Cockos)", params: [], state }]).success).toBe(false);
+  });
+
+  it("rejects a destination, source or wavetable outside the lists, and unknown keys", () => {
+    const bad = (s: unknown) => PresetSchema.safeParse(preset(VITAL, s)).success;
+    expect(bad({ modulations: [{ ...mod, destination: "master_volume" }] })).toBe(false);
+    expect(bad({ modulations: [{ ...mod, source: "lfo_9" }] })).toBe(false);
+    expect(bad({ wavetables: { osc1: "pwm" } })).toBe(false);
+    expect(bad({ wavetables: { osc4: "sine" } })).toBe(false);
+    expect(bad({ extra: 1 })).toBe(false);
+  });
+
+  it("rejects 17 connections and accepts 16", () => {
+    const n = (k: number) => ({ modulations: Array.from({ length: k }, () => mod) });
+    expect(PresetSchema.safeParse(preset(VITAL, n(16))).success).toBe(true);
+    expect(PresetSchema.safeParse(preset(VITAL, n(17))).success).toBe(false);
+    expect(FxChainSchema.safeParse([{ plugin: VITAL, params: [], state: n(17) }]).success).toBe(false);
+  });
+
+  it("applied state is nullable and strict", () => {
+    const applied = (st: unknown) =>
+      AppliedFxChainSchema.safeParse({ trackId: GUID, fx: [{ plugin: VITAL, params: [], config: [], state: st }] }).success;
+    expect(applied(null)).toBe(true);
+    expect(applied({ modulations: [mod], wavetables: { osc1: "saw" } })).toBe(true);
+    expect(applied({ modulations: [{ ...mod, destination: "nope" }], wavetables: {} })).toBe(false);
   });
 });
