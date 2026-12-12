@@ -1,0 +1,144 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { CopilotError } from "@reaper-copilot/core";
+import { FakeAnalyzer, FakeDaw, FakeStorage } from "@reaper-copilot/testing";
+import { describe, expect, it } from "vitest";
+import { createSongStructure } from "./create-song-structure.ts";
+import { fillStructure } from "./fill-structure.ts";
+import { loadArrangements, loadPatterns } from "./patterns.ts";
+import { loadPresets } from "./presets.ts";
+import { loadStructures } from "./structures.ts";
+import type { ToolContext } from "./tool-definition.ts";
+import { undoLast } from "./undo-last.ts";
+
+const REAPER = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../reaper");
+
+async function setup(): Promise<{ daw: FakeDaw; ctx: ToolContext }> {
+  const daw = new FakeDaw();
+  await daw.setTempo(190);
+  const presets = await loadPresets(path.join(REAPER, "presets"));
+  const patterns = await loadPatterns(path.join(REAPER, "patterns"));
+  const ctx: ToolContext = {
+    workspaceRoot: "/tmp",
+    analyzer: new FakeAnalyzer(),
+    storage: new FakeStorage(),
+    log: () => {},
+    daw,
+    presets,
+    patterns,
+    structures: await loadStructures(path.join(REAPER, "structures")),
+    arrangements: await loadArrangements(path.join(REAPER, "arrangements"), patterns, presets),
+  };
+  return { daw, ctx };
+}
+
+const run = (input: Record<string, unknown>, ctx: ToolContext) =>
+  fillStructure.handler(fillStructure.inputSchema.parse(input), ctx).then((out) => fillStructure.outputSchema.parse(out));
+
+async function laidOut() {
+  const s = await setup();
+  await createSongStructure.handler({ structure: "hardcore-1" }, s.ctx);
+  return s;
+}
+
+describe("fill_structure", () => {
+  it("fills hardcore-1 with the kick: 5 clips aligned with the regions, first note 29 in F", async () => {
+    const { daw, ctx } = await laidOut();
+    const out = await run({ structure: "hardcore-1", arrangement: "hardcore-kick", root: "F" }, ctx);
+    expect(out.undoSteps).toBe(2);
+    expect(out.presets).toEqual(["vital_kick"]);
+    const state = await daw.getProjectState();
+    const track = state.tracks.find((t) => t.id === out.track.id);
+    expect(track?.name).toBe("Kick");
+    expect(track?.items).toHaveLength(5);
+    const sounding = out.sections.filter((s) => s.source !== "silent");
+    expect(sounding).toHaveLength(5);
+    for (const section of sounding) {
+      const region = state.regions.find((r) => r.name === section.name);
+      expect(section.startSec).toBeCloseTo(region?.startSec ?? -1, 6);
+      expect(section.endSec).toBeCloseTo(region?.endSec ?? -1, 6);
+    }
+    const first = daw.calls.find((c) => c.method === "createMidiClips")?.args[0] as { clips: { notes: { pitch: number }[] }[] };
+    expect(first.clips[0]?.notes[0]?.pitch).toBe(29);
+    expect(first.clips).toHaveLength(5);
+    expect(out.sections.find((s) => s.name === "Drop 1")?.pattern).toBe("kick-4x4");
+    expect(out.sections.find((s) => s.role === "build")?.pattern).toBe("kick-8ths");
+  });
+
+  it("undoing undoSteps times leaves only the regions", async () => {
+    const { daw, ctx } = await laidOut();
+    const out = await run({ structure: "hardcore-1", arrangement: "hardcore-kick" }, ctx);
+    expect(out.root).toBe("A");
+    for (let i = 0; i < out.undoSteps; i += 1) await undoLast.handler({}, ctx);
+    const state = await daw.getProjectState();
+    expect(state.tracks).toEqual([]);
+    expect(state.regions).toHaveLength(10);
+  });
+
+  it("overrides a section with another pattern, silence or its own notes", async () => {
+    const { ctx } = await laidOut();
+    const out = await run(
+      {
+        structure: "hardcore-1",
+        arrangement: "hardcore-kick",
+        sections: {
+          "Drop 2": { pattern: "kick-8ths" },
+          "Drop 1": { pattern: null },
+          Outro: { bars: 1, octave: 1, notes: [{ beat: 0, length: 1, semitones: 0 }] },
+        },
+      },
+      ctx,
+    );
+    const by = (name: string) => out.sections.find((s) => s.name === name);
+    expect(by("Drop 2")).toMatchObject({ source: "pattern", pattern: "kick-8ths" });
+    expect(by("Drop 1")).toMatchObject({ source: "silent", notes: 0 });
+    expect(by("Drop 1")?.itemId).toBeUndefined();
+    expect(by("Outro")).toMatchObject({ source: "inline", notes: expect.any(Number) });
+    expect(by("Outro")?.pattern).toBeUndefined();
+  });
+
+  it("rejects a section that is not in the structure, unknown ids and an empty result", async () => {
+    const { daw, ctx } = await laidOut();
+    const base = { structure: "hardcore-1", arrangement: "hardcore-kick" };
+    await expect(run({ ...base, sections: { Nope: { pattern: null } } }, ctx)).rejects.toMatchObject({ code: "out_of_range" });
+    await expect(run({ ...base, sections: { "Drop 1": { pattern: "nope" } } }, ctx)).rejects.toMatchObject({ code: "out_of_range" });
+    await expect(run({ ...base, arrangement: "nope" }, ctx)).rejects.toMatchObject({ code: "out_of_range" });
+    await expect(run({ ...base, structure: "nope" }, ctx)).rejects.toMatchObject({ code: "out_of_range" });
+    const names = (await daw.getProjectState()).regions.map((r) => r.name);
+    await expect(run({ ...base, sections: Object.fromEntries(names.map((n) => [n, { pattern: null }])) }, ctx)).rejects.toMatchObject({
+      code: "out_of_range",
+    });
+    expect((await daw.getProjectState()).tracks).toEqual([]);
+  });
+
+  it("fails with structure_mismatch and no changes without regions or with a moved tempo", async () => {
+    const empty = await setup();
+    await expect(run({ structure: "hardcore-1", arrangement: "hardcore-kick" }, empty.ctx)).rejects.toMatchObject({
+      code: "structure_mismatch",
+    });
+    expect((await empty.daw.getProjectState()).tracks).toEqual([]);
+
+    const moved = await laidOut();
+    await moved.daw.setTempo(150);
+    await expect(run({ structure: "hardcore-1", arrangement: "hardcore-kick" }, moved.ctx)).rejects.toMatchObject({
+      code: "structure_mismatch",
+    });
+    expect((await moved.daw.getProjectState()).tracks).toEqual([]);
+  });
+
+  it("undoes its own steps when a preset fails", async () => {
+    const { daw, ctx } = await laidOut();
+    daw.failures.applyFxChain = new CopilotError("daw_error", "boom");
+    await expect(run({ structure: "hardcore-1", arrangement: "hardcore-kick" }, ctx)).rejects.toMatchObject({ code: "daw_error" });
+    const state = await daw.getProjectState();
+    expect(state.tracks).toEqual([]);
+    expect(state.regions).toHaveLength(10);
+  });
+
+  it("is a write tool that needs a DAW", async () => {
+    expect(fillStructure.risk).toBe("write");
+    const { ctx } = await setup();
+    const noDaw: ToolContext = { ...ctx, daw: undefined as never };
+    await expect(run({ structure: "hardcore-1", arrangement: "hardcore-kick" }, noDaw)).rejects.toMatchObject({ code: "daw_unavailable" });
+  });
+});

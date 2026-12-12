@@ -152,7 +152,7 @@ export const ArrangementSchema = z.strictObject({
 - [x] **T3. `createMidiClips` con fakes y en el puente (protocolo v5).**
   - Contrato, `DawPort`, `FakeDaw` (convierte negras a segundos con su tempo), `ReaperDaw` y `bridge.lua` (`create_midi_clips`: valida todo antes de tocar el proyecto, un bloque de deshacer, borra la pista si falla a medias, relee las notas).
   - Hecho cuando: pruebas de contrato (solapes, orden, 4097 notas, 33 clips), `FakeDaw`, traducción en el adaptador, paridad de topes Lua/TS, el adaptador exige el protocolo 5 y `pnpm check` en verde.
-- [ ] **T4. Herramienta `fill_structure`.**
+- [x] **T4. Herramienta `fill_structure`.**
   - Hecho cuando, con `FakeDaw` y pruebas: `hardcore-1` + `hardcore-kick` + `F` da 5 clips alineados con las regiones y la primera nota en 29; sobrescritura con patrón, con silencio y con notas propias; sección inexistente en `sections` → `out_of_range`; sin regiones o con una región movida → `structure_mismatch` sin cambios; `undoSteps` correcto y deshacer deja solo las regiones; un preset que falla deshace los pasos propios. Recuentos 20/10 y `pnpm check` en verde.
 - [ ] **T5. Preset `vital_kick` medido** (Reaper real; proyecto vacío).
   - Construye el preset con `env_2 → osc_1_transpose`, `Envelope 1` corto y distorsión; mide con `pnpm presets:measure vital_kick` y con un clip en F1 a 190 BPM (`kick-4x4`).

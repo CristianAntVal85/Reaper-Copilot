@@ -1,6 +1,22 @@
-import { AppliedVitalStateSchema, CopilotError, type FxChain, TrackIdSchema } from "@reaper-copilot/core";
+import { AppliedVitalStateSchema, CopilotError, type FxChain, type Preset, TrackIdSchema } from "@reaper-copilot/core";
 import { z } from "zod";
 import { defineTool } from "./tool-definition.ts";
+
+/** Builds the FX chain of a preset; omitted knobs use their default. */
+export function presetChain(preset: Preset, knobs: Readonly<Record<string, number>>): FxChain {
+  return preset.fx.map((fx) => ({
+    plugin: fx.plugin,
+    params: Object.entries(fx.params).map(([name, param]) => {
+      if ("value" in param) return { name, value: param.value };
+      if ("option" in param) return { name, option: param.option };
+      const knob = preset.knobs[param.knob];
+      if (!knob) throw new CopilotError("preset_not_found", "the preset is inconsistent");
+      return { name, value: Object.hasOwn(knobs, param.knob) ? (knobs[param.knob] as number) : knob.default };
+    }),
+    config: Object.entries(fx.config ?? {}).map(([name, value]) => ({ name, value })),
+    ...(fx.state ? { state: fx.state } : {}),
+  }));
+}
 
 export const applyFxChain = defineTool({
   name: "apply_fx_chain",
@@ -41,18 +57,7 @@ export const applyFxChain = defineTool({
       }
     }
 
-    const chain: FxChain = preset.fx.map((fx) => ({
-      plugin: fx.plugin,
-      params: Object.entries(fx.params).map(([name, param]) => {
-        if ("value" in param) return { name, value: param.value };
-        if ("option" in param) return { name, option: param.option };
-        const knob = preset.knobs[param.knob];
-        if (!knob) throw new CopilotError("preset_not_found", "the preset is inconsistent");
-        return { name, value: Object.hasOwn(knobs, param.knob) ? (knobs[param.knob] as number) : knob.default };
-      }),
-      config: Object.entries(fx.config ?? {}).map(([name, value]) => ({ name, value })),
-      ...(fx.state ? { state: fx.state } : {}),
-    }));
+    const chain = presetChain(preset, knobs);
 
     const applied = await ctx.daw.applyFxChain(trackId, chain);
     return { trackId: applied.trackId, preset: preset.id, fx: applied.fx };
