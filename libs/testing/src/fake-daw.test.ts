@@ -85,6 +85,16 @@ describe("FakeDaw", () => {
     expect(applied.fx.map((f) => f.config)).toEqual([[{ name: "BANDENABLED4", value: "1" }], []]);
   });
 
+  it("returns the Vital state it received, or null", async () => {
+    const { daw, track } = await imported();
+    const state = { modulations: [{ source: "env_2" as const, destination: "filter_1_cutoff" as const }], wavetables: { osc1: "sine" as const } };
+    const applied = await daw.applyFxChain(track.id, [
+      { plugin: "Vital (Vital Audio)", params: [], state },
+      { plugin: "ReaLimit (Cockos)", params: [] },
+    ]);
+    expect(applied.fx.map((f) => f.state)).toEqual([state, null]);
+  });
+
   it("logs calls and fails on demand", async () => {
     const { daw } = await imported();
     daw.failures.setTempo = new Error("boom");

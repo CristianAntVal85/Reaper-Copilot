@@ -3,7 +3,7 @@
 -- answers outbox/<id>.json (both written as .tmp and renamed). See section 8.2 of the master document.
 -- Keep the logic here minimal: validate, execute, check. Everything else lives in TypeScript.
 
-local PROTOCOL = 2
+local PROTOCOL = 3
 local SEP = package.config:sub(1, 1)
 local HEARTBEAT_EVERY = 0.5
 local LOCK_MAX_AGE = 3
@@ -37,7 +37,7 @@ local function encode(v)
   if t == "number" then
     if v ~= v or v == math.huge or v == -math.huge then return "null" end
     if math.type(v) == "integer" then return tostring(v) end
-    return string.format("%.14g", v)
+    return string.format("%.17g", v)
   end
   if t == "string" then
     return '"' .. v:gsub('[%c"\\]', function(c)
@@ -66,8 +66,12 @@ local function decode(s)
     while true do
       local c = s:sub(i, i)
       if c == "" then error("unterminated string") end
-      if c == '"' then i = i + 1; break end
-      if c == "\\" then
+      if c ~= '"' and c ~= "\\" then
+        local stop = s:find('["\\]', i) or (#s + 1)
+        out[#out + 1] = s:sub(i, stop - 1)
+        i = stop
+      elseif c == '"' then i = i + 1; break
+      elseif c == "\\" then
         local n = s:sub(i + 1, i + 1)
         if n == "u" then
           local code = tonumber(s:sub(i + 2, i + 5), 16)
@@ -87,9 +91,6 @@ local function decode(s)
           out[#out + 1] = map[n] or n
           i = i + 2
         end
-      else
-        out[#out + 1] = c
-        i = i + 1
       end
     end
     return table.concat(out)
@@ -258,9 +259,66 @@ local FX_ALLOWED = {
 
 -- Closed list of FX configuration keys per plugin, and the values each accepts. Keep equal to
 -- ALLOWED_FX_CONFIG in libs/core/src/daw.ts (Lua patterns instead of regular expressions).
+local FX_CHAIN_MAX = 8
+local FX_PARAMS_MAX = 64
+local FX_CONFIG_MAX = 16
+local FX_OPTION_MAX = 64
+
 local FX_CONFIG_ALLOWED = {
   ["ReaEQ (Cockos)"] = { key = "^BANDENABLED%d$", value = "^[01]$" },
 }
+
+-- Closed lists for the Vital state. Duplicate of VITAL_MOD_SOURCES, VITAL_MOD_DESTINATIONS and VITAL_WAVETABLES in
+-- libs/core/src/vital.ts (the source of truth): keep them in sync (a test compares them).
+local VITAL_SOURCES = {
+  "env_2",
+  "env_3",
+  "lfo_1",
+  "lfo_2",
+  "lfo_3",
+  "lfo_4",
+  "velocity",
+  "note",
+  "random_1",
+  "macro_control_1",
+  "macro_control_2",
+  "macro_control_3",
+  "macro_control_4",
+}
+local VITAL_DESTINATIONS = {
+  "filter_1_cutoff",
+  "filter_1_resonance",
+  "filter_1_drive",
+  "filter_2_cutoff",
+  "osc_1_wave_frame",
+  "osc_2_wave_frame",
+  "osc_1_level",
+  "osc_2_level",
+  "osc_1_transpose",
+  "osc_1_unison_detune",
+  "osc_2_unison_detune",
+  "osc_1_distortion_amount",
+  "osc_1_pan",
+}
+local VITAL_WAVETABLES = {
+  "sine",
+  "triangle",
+  "square",
+  "saw",
+  "basic_shapes",
+}
+local VITAL_MODULATIONS_MAX = 16
+local VITAL_STATE_MAX_BYTES = 1024 * 1024
+local VITAL_WAVE_SAMPLES = 2048
+
+local function set_of(list)
+  local set = {}
+  for _, name in ipairs(list) do set[name] = true end
+  return set
+end
+local VITAL_SOURCE_SET = set_of(VITAL_SOURCES)
+local VITAL_DESTINATION_SET = set_of(VITAL_DESTINATIONS)
+local VITAL_WAVETABLE_SET = set_of(VITAL_WAVETABLES)
 
 -- Lower case, one separator kind, no repeated separators: Windows and UNC paths compare equal.
 local function normalize_path(p)
@@ -532,13 +590,201 @@ local function set_param_option(track, fx, param, option)
   fail("out_of_range", "the plugin has no such option")
 end
 
+-- base64 ------------------------------------------------------------------
+local B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+local B64_INDEX = {}
+for i = 1, #B64 do B64_INDEX[B64:byte(i)] = i - 1 end
+local B64_CHARS = {}
+for i = 0, 63 do B64_CHARS[i] = B64:sub(i + 1, i + 1) end
+
+local function base64_encode(data)
+  local out, n = {}, 0
+  for i = 1, #data, 3 do
+    local a, b, c = data:byte(i, i + 2)
+    local v = (a << 16) | ((b or 0) << 8) | (c or 0)
+    n = n + 1
+    out[n] = B64_CHARS[(v >> 18) & 63] .. B64_CHARS[(v >> 12) & 63]
+      .. (b and B64_CHARS[(v >> 6) & 63] or "=") .. (c and B64_CHARS[v & 63] or "=")
+  end
+  return table.concat(out)
+end
+
+-- Returns nil when the text is not valid base64 (length not a multiple of 4, or foreign characters).
+local function base64_decode(text)
+  if #text % 4 ~= 0 then return nil end
+  local out, n = {}, 0
+  for i = 1, #text, 4 do
+    local a, b, c, d = text:byte(i, i + 3)
+    local pad = (d == 61 and 1 or 0) + (c == 61 and 1 or 0)
+    if pad > 0 and i + 3 ~= #text then return nil end
+    local va, vb = B64_INDEX[a], B64_INDEX[b]
+    local vc = c == 61 and 0 or B64_INDEX[c]
+    local vd = d == 61 and 0 or B64_INDEX[d]
+    if not (va and vb and vc and vd) then return nil end
+    local v = (va << 18) | (vb << 12) | (vc << 6) | vd
+    n = n + 1
+    out[n] = string.char((v >> 16) & 255, (v >> 8) & 255, v & 255):sub(1, 3 - pad)
+  end
+  return table.concat(out)
+end
+
+-- Vital state --------------------------------------------------------------
+local WAVE_SHAPES = {
+  sine = function(t) return math.sin(2 * math.pi * t) end,
+  triangle = function(t)
+    if t < 0.25 then return 4 * t end
+    if t < 0.75 then return 2 - 4 * t end
+    return 4 * t - 4
+  end,
+  square = function(t) return t < 0.5 and 1 or -1 end,
+  saw = function(t) return 2 * t - 1 end,
+}
+
+-- One frame: 2048 little-endian float32 in [-1, 1], base64 encoded.
+local function wave_data(shape)
+  local f, samples = WAVE_SHAPES[shape], {}
+  for i = 0, VITAL_WAVE_SAMPLES - 1 do
+    samples[i + 1] = string.pack("<f", f(i / VITAL_WAVE_SAMPLES))
+  end
+  return base64_encode(table.concat(samples))
+end
+
+-- Same structure as the wavetable Vital loads by default ("Init"), with generated frames.
+local FRAME_SHAPES = {
+  sine = { { 0, "sine" } },
+  triangle = { { 0, "triangle" } },
+  square = { { 0, "square" } },
+  saw = { { 0, "saw" } },
+  basic_shapes = { { 0, "sine" }, { 85, "triangle" }, { 170, "saw" }, { 255, "square" } },
+}
+
+local function build_wavetable(template, shape)
+  local keyframes = array()
+  for _, frame in ipairs(FRAME_SHAPES[shape]) do
+    keyframes[#keyframes + 1] = { position = frame[1], wave_data = wave_data(frame[2]) }
+  end
+  local components = array()
+  components[1] = { type = "Wave Source", interpolation = 1, interpolation_style = 1, keyframes = keyframes }
+  local groups = array()
+  groups[1] = { components = components }
+  local function keep(key, default) if template[key] ~= nil then return template[key] end return default end
+  return {
+    author = keep("author", ""),
+    full_normalize = keep("full_normalize", true),
+    remove_all_dc = keep("remove_all_dc", true),
+    version = keep("version", ""),
+    name = "Copilot " .. shape,
+    groups = groups,
+  }
+end
+
+local function read_vital_json(track, fx)
+  local ok, chunk = reaper.TrackFX_GetNamedConfigParm(track, fx, "vst_chunk")
+  if not ok or type(chunk) ~= "string" or chunk == "" then fail("internal", "cannot read the Vital state") end
+  if #chunk > VITAL_STATE_MAX_BYTES then fail("internal", "the Vital state is too large") end
+  local raw = base64_decode(chunk)
+  if not raw then fail("internal", "the Vital state is not valid base64") end
+  raw = raw:gsub("\0+$", "")
+  local parsed, doc = pcall(decode, raw)
+  if not parsed or type(doc) ~= "table" then fail("internal", "cannot parse the Vital state") end
+  local settings = doc.settings
+  if type(settings) ~= "table" or type(settings.modulations) ~= "table" or #settings.modulations ~= 64
+    or type(settings.wavetables) ~= "table" or #settings.wavetables ~= 3 then
+    fail("internal", "the Vital state has an unexpected shape")
+  end
+  return doc
+end
+
+-- What the plugin holds now: connections in use (in order) and the shapes the copilot generated.
+local function summarize_vital(doc)
+  local modulations = array()
+  for _, slot in ipairs(doc.settings.modulations) do
+    if type(slot) == "table" and slot.source ~= "" and slot.destination ~= "" then
+      modulations[#modulations + 1] = { source = slot.source, destination = slot.destination }
+    end
+  end
+  local wavetables = {}
+  for i = 1, 3 do
+    local name = doc.settings.wavetables[i] and doc.settings.wavetables[i].name
+    local shape = type(name) == "string" and name:match("^Copilot (.+)$")
+    if shape and VITAL_WAVETABLE_SET[shape] then wavetables["osc" .. i] = shape end
+  end
+  return { modulations = modulations, wavetables = wavetables }
+end
+
+local function write_vital_state(track, fx, state)
+  local doc = read_vital_json(track, fx)
+  local mods = state.modulations or {}
+  for i = 1, 64 do
+    local m = mods[i]
+    doc.settings.modulations[i] = { destination = m and m.destination or "", source = m and m.source or "" }
+  end
+  for i = 1, 3 do
+    local shape = state.wavetables and state.wavetables["osc" .. i]
+    if shape then doc.settings.wavetables[i] = build_wavetable(doc.settings.wavetables[i], shape) end
+  end
+  local encoded = base64_encode(encode(doc) .. "\0")
+  if #encoded > VITAL_STATE_MAX_BYTES then fail("internal", "the new Vital state is too large") end
+  reaper.TrackFX_SetNamedConfigParm(track, fx, "vst_chunk", encoded)
+  local summary = summarize_vital(read_vital_json(track, fx))
+  local ok = #summary.modulations == #mods
+  for i = 1, #mods do
+    local got = summary.modulations[i]
+    if not got or got.source ~= mods[i].source or got.destination ~= mods[i].destination then ok = false end
+  end
+  for i = 1, 3 do
+    local shape = state.wavetables and state.wavetables["osc" .. i]
+    if shape and summary.wavetables["osc" .. i] ~= shape then ok = false end
+  end
+  if not ok then fail("param_not_found", "Vital did not keep the requested state") end
+  return summary
+end
+
+-- Checks the shape of `state` and that every name belongs to the closed lists.
+local function validate_vital_state(entry)
+  local state = entry.state
+  if state == nil then return end
+  if entry.plugin ~= "Vital (Vital Audio)" then fail("invalid_params", "state is only valid for Vital") end
+  if type(state) ~= "table" or state == NULL then fail("invalid_params", "state must be an object") end
+  for key in pairs(state) do
+    if key ~= "modulations" and key ~= "wavetables" then fail("invalid_params", "unknown key in state") end
+  end
+  local mods = state.modulations
+  if mods ~= nil then
+    if type(mods) ~= "table" or mods == NULL then fail("invalid_params", "modulations must be an array") end
+    if #mods > VITAL_MODULATIONS_MAX then fail("invalid_params", "too many modulation connections") end
+    for _, m in ipairs(mods) do
+      if type(m) ~= "table" or type(m.source) ~= "string" or type(m.destination) ~= "string" then
+        fail("invalid_params", "each connection needs a source and a destination")
+      end
+      if not VITAL_SOURCE_SET[m.source] or not VITAL_DESTINATION_SET[m.destination] then
+        fail("fx_not_allowed", "modulation source or destination is not in the allowed list")
+      end
+    end
+  end
+  local tables = state.wavetables
+  if tables ~= nil then
+    if type(tables) ~= "table" or tables == NULL then fail("invalid_params", "wavetables must be an object") end
+    for key, shape in pairs(tables) do
+      if key ~= "osc1" and key ~= "osc2" and key ~= "osc3" then fail("invalid_params", "unknown oscillator in wavetables") end
+      if type(shape) ~= "string" then fail("invalid_params", "a wavetable must be a name") end
+      if not VITAL_WAVETABLE_SET[shape] then fail("fx_not_allowed", "wavetable is not in the allowed list") end
+    end
+  end
+end
+
 function methods.apply_fx_chain(params)
   local track = find_track(params.trackId)
   local chain = params.chain
   if type(chain) ~= "table" or #chain == 0 then fail("invalid_params", "chain must be a non-empty array") end
+  if #chain > FX_CHAIN_MAX then fail("invalid_params", "chain has too many entries") end
   for _, entry in ipairs(chain) do
     if type(entry) ~= "table" or type(entry.plugin) ~= "string" or type(entry.params) ~= "table" then
       fail("invalid_params", "each chain entry needs plugin and params")
+    end
+    if #entry.params > FX_PARAMS_MAX then fail("invalid_params", "too many parameters in one chain entry") end
+    if type(entry.config) == "table" and #entry.config > FX_CONFIG_MAX then
+      fail("invalid_params", "too many config settings in one chain entry")
     end
     if not FX_ALLOWED[entry.plugin] then fail("fx_not_allowed", "plugin is not in the allowed list") end
     for _, p in ipairs(entry.params) do
@@ -547,7 +793,11 @@ function methods.apply_fx_chain(params)
       if type(p) ~= "table" or type(p.name) ~= "string" or not (numeric or named) then
         fail("invalid_params", "each parameter needs a name and either a numeric value or an option text")
       end
+      if p.option ~= nil and (#p.option < 1 or #p.option > FX_OPTION_MAX) then
+        fail("invalid_params", "option text must be 1 to 64 characters")
+      end
     end
+    validate_vital_state(entry)
     if entry.config ~= nil and type(entry.config) ~= "table" then fail("invalid_params", "config must be an array") end
     for _, c in ipairs(entry.config or {}) do
       if type(c) ~= "table" or type(c.name) ~= "string" or type(c.value) ~= "string" then
@@ -568,6 +818,9 @@ function methods.apply_fx_chain(params)
         if fx < 0 then fail("fx_not_found", "Reaper cannot load " .. entry.plugin) end
         added[#added + 1] = fx
         local is_js = entry.plugin:sub(1, 3) == "JS:"
+        -- The state goes first: writing vst_chunk resets the plugin parameters to the written state.
+        local state_out = NULL
+        if entry.state ~= nil then state_out = write_vital_state(track, fx, entry.state) end
         local out = array()
         for _, p in ipairs(entry.params) do
           local index = find_param(track, fx, p.name)
@@ -590,7 +843,7 @@ function methods.apply_fx_chain(params)
           end
           config_out[#config_out + 1] = { name = c.name, value = value }
         end
-        applied[#applied + 1] = { plugin = entry.plugin, params = out, config = config_out }
+        applied[#applied + 1] = { plugin = entry.plugin, params = out, config = config_out, state = state_out }
       end
       return { trackId = params.trackId, fx = applied }
     end)

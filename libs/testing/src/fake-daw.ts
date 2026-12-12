@@ -198,6 +198,7 @@ export class FakeDaw implements DawPort {
         plugin: fx.plugin,
         params: fx.params.map((p) => ({ name: p.name, text: "option" in p ? p.option : p.value.toFixed(2) })),
         config: (fx.config ?? []).map((c) => ({ name: c.name, value: c.value })),
+        state: fx.state ? { modulations: fx.state.modulations ?? [], wavetables: fx.state.wavetables ?? {} } : null,
       })),
     };
   }

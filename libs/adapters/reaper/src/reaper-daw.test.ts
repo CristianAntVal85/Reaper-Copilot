@@ -4,6 +4,7 @@ import path from "node:path";
 import { asAssetPath, CopilotError, type JobStatus } from "@reaper-copilot/core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { FakeBridge, type FakeBridgeHandler } from "./fake-bridge.ts";
+import { BRIDGE_PROTOCOL_VERSION } from "./protocol.ts";
 import { ReaperDaw } from "./reaper-daw.ts";
 
 const TRACK = "{11111111-2222-3333-4444-555555555555}";
@@ -96,10 +97,17 @@ describe("ReaperDaw", () => {
   it("pings", async () => {
     handler = () => ({
       ok: true,
-      result: { pong: true, protocol: 2, instance: "x", reaper: "7.86/win64" },
+      result: { pong: true, protocol: 3, instance: "x", reaper: "7.86/win64" },
     });
     await bridge.start();
     expect(await daw().ping()).toEqual({ reaperVersion: "7.86/win64" });
+  });
+
+  it("requires protocol 3 from the bridge", async () => {
+    handler = () => ({ ok: true, result: { pong: true, protocol: 2, instance: "x", reaper: "7.86/win64" } });
+    await bridge.start();
+    expect(await code(daw().ping())).toBe("invalid_daw_output");
+    expect(BRIDGE_PROTOCOL_VERSION).toBe(3);
   });
 
   it("rejects a response outside the schema", async () => {
@@ -332,12 +340,13 @@ describe("ReaperDaw", () => {
       seen.push({ method, params });
       return {
         ok: true,
-        result: { trackId: TRACK, fx: [{ plugin: "ReaLimit (Cockos)", params: [{ name: "Threshold", text: "-6.00" }], config: [] }] },
+        result: { trackId: TRACK, fx: [{ plugin: "ReaLimit (Cockos)", params: [{ name: "Threshold", text: "-6.00" }], config: [], state: null }] },
       };
     };
     await bridge.start();
     const applied = await daw().applyFxChain(TRACK, chain);
     expect(applied.fx[0]?.params[0]?.text).toBe("-6.00");
+    expect(applied.fx[0]?.state).toBeNull();
     expect(seen).toEqual([{ method: "apply_fx_chain", params: { trackId: TRACK, chain } }]);
     handler = () => ({ ok: true, result: { trackId: TRACK } });
     expect(await code(daw().applyFxChain(TRACK, chain))).toBe("invalid_daw_output");
@@ -345,6 +354,20 @@ describe("ReaperDaw", () => {
     expect(await code(daw().applyFxChain(TRACK, chain))).toBe("out_of_range");
     handler = () => ({ ok: false, error: { code: "fx_not_found", message: "x" } });
     expect(await code(daw().applyFxChain(TRACK, chain))).toBe("daw_error");
+  });
+
+  it("sends Vital state and returns the state read back", async () => {
+    const state = { modulations: [{ source: "env_2" as const, destination: "filter_1_cutoff" as const }], wavetables: { osc1: "sine" as const } };
+    const chain = [{ plugin: "Vital (Vital Audio)", params: [], config: [], state }];
+    let seen: unknown;
+    handler = (_m, params) => {
+      seen = params;
+      return { ok: true, result: { trackId: TRACK, fx: [{ plugin: "Vital (Vital Audio)", params: [], config: [], state }] } };
+    };
+    await bridge.start();
+    expect((await daw().applyFxChain(TRACK, chain)).fx[0]?.state).toEqual(state);
+    expect(seen).toEqual({ trackId: TRACK, chain });
+    await expect(daw().applyFxChain(TRACK, [{ plugin: "ReaEQ (Cockos)", params: [], state }])).rejects.toThrow();
   });
 
   it("sets the tempo", async () => {

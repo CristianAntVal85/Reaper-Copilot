@@ -1,0 +1,84 @@
+{
+  "id": "vital_pluck",
+  "description": "Vital synthesizer, plucked saw: a filter envelope opens the cutoff at each note start and closes it. It is an instrument: put it first on a MIDI track, before any FX preset. Play it around octaves 2 to 4 (the measures were taken on A1 to E2). Measured on A1 to E2 at the default: integratedLufs -19.4, peakDb -5.9 (a quiet level; raise the track volume if needed). brightness 0->1: bands.highMid +35.0 dB and bands.high +46.2 dB (the default 0.5 is already close to the maximum: 0.5 -> 1 adds 1.0 dB in bands.highMid; 0.25 sits 12.4 dB under the default in bands.highMid); decay 0.05->1.5 s: integratedLufs +14.5 dB (longer notes ring louder in the clip); cutoff -24->36 semitones: bands.highMid +9.5 dB and bands.high +26.3 dB. It is designed for notes that fall to silence after the decay. The release tail is cut at the end of the item.",
+  "fx": [
+    {
+      "plugin": "Vital (Vital Audio)",
+      "state": {
+        "modulations": [
+          {
+            "source": "env_2",
+            "destination": "filter_1_cutoff"
+          }
+        ]
+      },
+      "params": {
+        "Volume": {
+          "value": -3
+        },
+        "Oscillator 1 Level": {
+          "value": 1
+        },
+        "Oscillator 1 Unison Voices": {
+          "value": 1
+        },
+        "Filter 1 Switch": {
+          "option": "On"
+        },
+        "Filter 1 Cutoff": {
+          "knob": "cutoff"
+        },
+        "Filter 1 Resonance": {
+          "value": 30
+        },
+        "Modulation 1 Amount": {
+          "knob": "brightness"
+        },
+        "Envelope 1 Attack": {
+          "value": 0.001
+        },
+        "Envelope 1 Decay": {
+          "knob": "decay"
+        },
+        "Envelope 1 Sustain": {
+          "value": 0
+        },
+        "Envelope 1 Release": {
+          "value": 0.15
+        },
+        "Envelope 2 Attack": {
+          "value": 0
+        },
+        "Envelope 2 Decay": {
+          "knob": "decay"
+        },
+        "Envelope 2 Sustain": {
+          "value": 0
+        }
+      }
+    }
+  ],
+  "knobs": {
+    "brightness": {
+      "description": "How far the filter envelope opens the cutoff at each note start; more is a brighter pluck attack",
+      "unit": "amount",
+      "min": 0,
+      "max": 1,
+      "default": 0.5
+    },
+    "decay": {
+      "description": "Decay time of the note and of its filter envelope",
+      "unit": "s",
+      "min": 0.05,
+      "max": 1.5,
+      "default": 0.4
+    },
+    "cutoff": {
+      "description": "Low-pass cutoff in semitones relative to C4 (261.6 Hz) before the envelope opens it",
+      "unit": "semitones",
+      "min": -24,
+      "max": 36,
+      "default": 0
+    }
+  }
+}

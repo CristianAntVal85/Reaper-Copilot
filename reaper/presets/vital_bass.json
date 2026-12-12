@@ -1,10 +1,11 @@
 {
   "id": "vital_bass",
-  "description": "Vital synthesizer, filtered saw bass. It is an instrument: put it first on a MIDI track, before any FX preset. Cutoff is in semitones relative to C4 (261.6 Hz); higher means brighter (raises bands.highMid and bands.high), lower is darker and keeps energy in bands.sub and bands.bass. Resonance emphasizes the region around the cutoff; release sets how long notes ring after they end.",
+  "description": "Vital synthesizer, filtered saw bass, one voice. It is an instrument: put it first on a MIDI track, before any FX preset. Play it in octaves 1 and 2 (A1 to E2 measured). cutoff -24->36 semitones (resonance and the rest at their defaults): bands.mid +41.4 dB, bands.highMid +57.8 dB and bands.high +54.0 dB, and integratedLufs +4.4 dB (higher is brighter, lower is darker with the energy in bands.sub and bands.bass); resonance 0->80 %: bands.sub -7.6 dB, bands.bass -3.9 dB, bands.lowMid +9.1 dB; release 0.01->1 s: integratedLufs +1.4 dB, peakDb +4.0 dB, longer ring after the notes end. The release tail is cut at the end of the item.",
   "fx": [
     {
       "plugin": "Vital (Vital Audio)",
       "params": {
+        "Volume": { "value": 0 },
         "Filter 1 Switch": { "option": "On" },
         "Oscillator 1 Unison Voices": { "value": 1 },
         "Filter 1 Cutoff": { "knob": "cutoff" },

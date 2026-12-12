@@ -1,0 +1,50 @@
+{
+  "id": "vital_sub",
+  "description": "Vital synthesizer, sine sub bass, one voice, no filter. It is an instrument: put it first on a MIDI track, before any FX preset. Play it in octaves 1 and 2 (A1 to E2 measured); with the default drive bands.high is 67.3 dB below bands.bass, so it is almost a pure sine. drive 0->20 dB (Vital soft-clip distortion): bands.highMid +18.8 dB and bands.high +19.4 dB and integratedLufs +9.1 dB in total (it also raises the level, so lower the track volume when you use it); release 0.01->1 s: integratedLufs +1.0 dB, longer ring after the notes end. A release tail is cut at the end of the item.",
+  "fx": [
+    {
+      "plugin": "Vital (Vital Audio)",
+      "state": {
+        "wavetables": {
+          "osc1": "sine"
+        }
+      },
+      "params": {
+        "Volume": {
+          "value": -5
+        },
+        "Oscillator 1 Unison Voices": {
+          "value": 1
+        },
+        "Filter 1 Switch": {
+          "option": "Off"
+        },
+        "Distortion Switch": {
+          "option": "On"
+        },
+        "Distortion Drive": {
+          "knob": "drive"
+        },
+        "Envelope 1 Release": {
+          "knob": "release"
+        }
+      }
+    }
+  ],
+  "knobs": {
+    "drive": {
+      "description": "Vital distortion drive; more adds harmonics above the sine",
+      "unit": "dB",
+      "min": 0,
+      "max": 20,
+      "default": 0
+    },
+    "release": {
+      "description": "Time the notes keep sounding after they end",
+      "unit": "s",
+      "min": 0.01,
+      "max": 1,
+      "default": 0.1
+    }
+  }
+}

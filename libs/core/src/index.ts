@@ -11,3 +11,4 @@ export * from "./ports.ts";
 export * from "./replay.ts";
 export * from "./storage.ts";
 export * from "./task.ts";
+export * from "./vital.ts";

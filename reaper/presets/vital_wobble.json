@@ -1,0 +1,26 @@
+{
+  "id": "vital_wobble",
+  "description": "Vital synthesizer, wobble bass: a saw with four unison voices through a resonant low-pass filter that a tempo-synced LFO sweeps; the rate is fixed at 1/8 (one cycle per eighth note) and is not a knob. It is an instrument: put it first on a MIDI track, before any FX preset. Play it in octaves 1 and 2 (A1 to E2 measured). depth 0->1: bands.highMid +27.2 dB and bands.high +43.9 dB (depth 0 is a static filter that almost removes everything above bands.mid; at the default 0.5 the filter opens on each LFO peak). cutoff -12->48 semitones: bands.highMid +4.9 dB and bands.high +18.1 dB at the default depth, so the wobble sits lower or higher in the spectrum. resonance 0->80 %: integratedLufs -6.1 dB, bands.sub -9.1 dB, bands.bass -7.9 dB, bands.high +4.6 dB, crestFactorDb +4.5 dB; resonance 0 is loud (peakDb -0.8), so lower the track volume if you use it. The release tail is cut at the end of the item.",
+  "fx": [
+    {
+      "plugin": "Vital (Vital Audio)",
+      "state": { "modulations": [{ "source": "lfo_1", "destination": "filter_1_cutoff" }] },
+      "params": {
+        "Volume": { "value": 0 },
+        "Oscillator 1 Unison Voices": { "value": 4 },
+        "Oscillator 1 Unison Detune": { "value": 20 },
+        "Filter 1 Switch": { "option": "On" },
+        "Filter 1 Cutoff": { "knob": "cutoff" },
+        "Filter 1 Resonance": { "knob": "resonance" },
+        "LFO 1 Sync": { "option": "Tempo" },
+        "LFO 1 Tempo": { "option": "1/8" },
+        "Modulation 1 Amount": { "knob": "depth" }
+      }
+    }
+  ],
+  "knobs": {
+    "depth": { "description": "Amount the LFO sweeps the filter cutoff; 0 is a static filter", "unit": "amount", "min": 0, "max": 1, "default": 0.5 },
+    "cutoff": { "description": "Center of the low-pass sweep in semitones relative to C4 (261.6 Hz)", "unit": "semitones", "min": -12, "max": 48, "default": 12 },
+    "resonance": { "description": "Filter resonance; more gives a sharper peak that the LFO sweeps", "unit": "%", "min": 0, "max": 80, "default": 40 }
+  }
+}

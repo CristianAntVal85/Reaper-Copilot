@@ -1,4 +1,4 @@
-import { CopilotError, type FxChain, TrackIdSchema } from "@reaper-copilot/core";
+import { AppliedVitalStateSchema, CopilotError, type FxChain, TrackIdSchema } from "@reaper-copilot/core";
 import { z } from "zod";
 import { defineTool } from "./tool-definition.ts";
 
@@ -8,7 +8,7 @@ export const applyFxChain = defineTool({
     "Add a preset's FX chain at the end of a track's FX list (existing FX are kept). trackId comes from get_project_state; " +
     "preset is an id from list_presets; knobs (optional) maps knob names to numbers within each knob's min and max; " +
     "omitted knobs use their default. An unknown knob or a value out of range fails with out_of_range and changes nothing. " +
-    "Returns {trackId, preset, fx: [{plugin, params: [{name, text}], config: [{name, value}]}]} where text is the value the plugin displays and config lists the plugin settings read back after setting them. " +
+    "Returns {trackId, preset, fx: [{plugin, params: [{name, text}], config: [{name, value}], state}]} where text is the value the plugin displays, config lists the plugin settings read back after setting them, and state is the Vital modulation connections and wavetables read back from the plugin (null for other plugins). " +
     "To readjust, call undo_last and apply again.",
   risk: "write",
   inputSchema: z.strictObject({
@@ -24,6 +24,7 @@ export const applyFxChain = defineTool({
         plugin: z.string(),
         params: z.array(z.strictObject({ name: z.string(), text: z.string() })),
         config: z.array(z.strictObject({ name: z.string(), value: z.string() })),
+        state: AppliedVitalStateSchema.nullable(),
       }),
     ),
   }),
@@ -50,6 +51,7 @@ export const applyFxChain = defineTool({
         return { name, value: Object.hasOwn(knobs, param.knob) ? (knobs[param.knob] as number) : knob.default };
       }),
       config: Object.entries(fx.config ?? {}).map(([name, value]) => ({ name, value })),
+      ...(fx.state ? { state: fx.state } : {}),
     }));
 
     const applied = await ctx.daw.applyFxChain(trackId, chain);

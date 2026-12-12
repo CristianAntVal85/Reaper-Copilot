@@ -32,6 +32,7 @@ En caso de duda entre dos vías, elige la más ligera y sube si el cambio crece.
 - `pnpm reaper:bridge`: carga `reaper/bridge/bridge.lua` en el Reaper de Windows abierto (`-nonewinst`); si el puente ya corre, hace `quit` y lo recarga. Hay que ejecutarlo antes de usar las herramientas de Reaper.
 - `pnpm test:reaper`: integración con Reaper real. Solo en local, con Reaper abierto y el puente cargado.
 - `pnpm replay:export <taskId> [--title "..."]`: exporta una ejecución a `apps/web/public/runs/<taskId>/` (`run.json` y MP3) y regenera `index.json`. Revisa rutas y tamaños antes de hacer commit.
+- `pnpm presets:measure <presetId> [knob=valor ...]`: con Reaper abierto, renderiza un clip fijo con el preset (por defecto y con cada knob al mínimo y al máximo, o con los valores dados) y imprime la tabla de medidas y deltas; los renders quedan en `workspace/renders/` y el proyecto se deja como estaba.
 - `pnpm --filter @reaper-copilot/web start`: abre la web del Replay en local. `pnpm --filter @reaper-copilot/web build:pages`: la compila para GitHub Pages (`apps/web/dist/browser`).
 
 ## Servidor MCP

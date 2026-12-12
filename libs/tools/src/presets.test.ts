@@ -39,7 +39,13 @@ describe("loadPresets", () => {
       "limiter_loud",
       "reasynth_basic",
       "vital_bass",
+      "vital_hard_lead",
       "vital_lead",
+      "vital_pad",
+      "vital_pluck",
+      "vital_reese",
+      "vital_sub",
+      "vital_wobble",
     ]);
   });
 
@@ -67,6 +73,15 @@ describe("loadPresets", () => {
     await expect(loadPresets(await dirWith({ "demo.json": eq({ BANDENABLED4: "1" }, "ReaLimit (Cockos)") }))).rejects.toThrow(
       /demo\.json/,
     );
+  });
+
+  it("accepts Vital state and rejects it elsewhere or outside the lists", async () => {
+    const fx = (plugin: string, state: unknown) => ({ ...valid, fx: [{ plugin, params: {}, state }], knobs: {} });
+    const ok = { modulations: [{ source: "env_2", destination: "filter_1_cutoff" }], wavetables: { osc1: "sine" } };
+    expect((await loadPresets(await dirWith({ "demo.json": fx("Vital (Vital Audio)", ok) })))[0]?.fx[0]?.state).toEqual(ok);
+    await expect(loadPresets(await dirWith({ "demo.json": fx("ReaEQ (Cockos)", ok) }))).rejects.toThrow(/demo\.json/);
+    const far = { modulations: [{ source: "env_2", destination: "nope" }] };
+    await expect(loadPresets(await dirWith({ "demo.json": fx("Vital (Vital Audio)", far) }))).rejects.toThrow(/demo\.json/);
   });
 
   it("fails when the id differs from the file name", async () => {

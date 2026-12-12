@@ -2,7 +2,7 @@ import { CopilotError, type CopilotErrorCode, ProjectStateSchema, TrackRefSchema
 import { z } from "zod";
 
 /** Version of the request envelope; the bridge refuses any other. */
-export const BRIDGE_PROTOCOL_VERSION = 2;
+export const BRIDGE_PROTOCOL_VERSION = 3;
 
 export const BRIDGE_METHODS = ["ping", "get_project_state", "import_audio", "create_midi_clip", "set_tempo", "slice", "stretch", "apply_fx_chain", "render", "undo", "quit"] as const;
 export type BridgeMethod = (typeof BRIDGE_METHODS)[number];
