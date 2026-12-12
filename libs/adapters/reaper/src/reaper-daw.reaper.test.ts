@@ -389,6 +389,15 @@ async function restore(originalTrackIds: string[]): Promise<void> {
     await daw.undo().catch(() => {});
   }
 }
+/** Undoes this test's own steps until the project has no regions (the regions are the newest step; bounded). */
+async function undoRegionsGone(): Promise<void> {
+  for (let i = 0; i < 5; i++) {
+    if ((await daw.getProjectState()).regions.length === 0) return;
+    await daw.undo();
+  }
+  throw new Error("could not undo the regions");
+}
+
 afterAll(async () => {
   if (tmp) await rm(tmp, { recursive: true, force: true });
 });
@@ -900,5 +909,55 @@ describe("Reaper bridge (real)", () => {
       }
       console.log(`Oscillator 1 Wave Frame at 0/85/170/255: ${frames.join(", ")}`);
     });
+  });
+  it("creates the hardcore-1 regions at 190 bpm, refuses a second call, lists them, and undoes", async () => {
+    // Literal copy of reaper/structures/hardcore-1.json (an adapter may depend only on core).
+    const sections = [
+      ["Intro", 8, "intro"],
+      ["Melodic intro", 8, "intro"],
+      ["Kick section", 16, "groove"],
+      ["Pre-drop 1", 4, "pre_drop"],
+      ["Drop 1", 16, "drop"],
+      ["Breakdown", 8, "breakdown"],
+      ["Build-up", 16, "build"],
+      ["Pre-drop 2", 4, "pre_drop"],
+      ["Drop 2", 16, "drop"],
+      ["Outro", 4, "outro"],
+    ] as const;
+    let bar = 0;
+    const specs = sections.map(([name, bars, role]) => {
+      const spec = { name, role, startQn: bar * 4, endQn: (bar + bars) * 4 };
+      bar += bars;
+      return spec;
+    });
+    const before = await daw.getProjectState();
+    try {
+      await daw.setTempo(190);
+      const created = await daw.createRegions(specs);
+      expect(created.regions).toHaveLength(10);
+      const secPerBar = (4 * 60) / 190;
+      let startBar = 0;
+      created.regions.forEach((region, i) => {
+        const [name, bars] = sections[i] as (typeof sections)[number];
+        expect(region.name).toBe(name);
+        expect(Math.abs(region.startSec - startBar * secPerBar)).toBeLessThan(0.001);
+        startBar += bars;
+        expect(Math.abs(region.endSec - startBar * secPerBar)).toBeLessThan(0.001);
+      });
+      expect(Math.abs((created.regions[4]?.startSec ?? 0) - 45.474)).toBeLessThan(0.001);
+      expect(Math.abs((created.regions[9]?.endSec ?? 0) - 126.316)).toBeLessThan(0.001);
+      console.log(`hardcore-1 at 190 bpm: ${created.regions.map((r) => `${r.name} ${r.startSec.toFixed(3)}-${r.endSec.toFixed(3)}`).join("; ")}`);
+
+      expect(await daw.createRegions(specs).catch((e: unknown) => e)).toMatchObject({ code: "regions_exist" });
+      const listed = (await daw.getProjectState()).regions;
+      expect(listed.map((r) => r.name)).toEqual(sections.map(([name]) => name));
+      expect(listed).toHaveLength(10);
+
+      await undoRegionsGone();
+      expect((await daw.getProjectState()).regions).toEqual([]);
+    } finally {
+      await undoRegionsGone().catch(() => {});
+      await daw.setTempo(before.tempo).catch(() => {});
+    }
   });
 });

@@ -286,7 +286,7 @@ Las reglas son una propuesta. Se ajustan en T5 con audio sintético y se comprue
 - [x] **T3. Herramienta `create_song_structure`.**
   - Qué incluye: cálculo de negras por sección, llamada a `createRegions` y salida con compases y segundos; `ALL_TOOLS` con 18 herramientas (9 en `mentor` cuando exista `analyze_structure`, en T6; hasta entonces, 17 y 8).
   - Hecho cuando: con el `FakeDaw`, `hardcore-1` da 10 regiones; la sección *n* empieza en la negra `4 × (compases anteriores)`; el `Drop 1` empieza en el compás 37 y la salida trae `tempo` y `suggestedBpm`; un id desconocido da error de entrada; con regiones existentes, `regions_exist`. `pnpm check` en verde.
-- [ ] **T4. Pruebas con Reaper real de las regiones** (`reaper-daw.reaper.test.ts`, proyecto vacío y limpieza propia):
+- [x] **T4. Pruebas con Reaper real de las regiones** (`reaper-daw.reaper.test.ts`, proyecto vacío y limpieza propia):
   - (a) a 190 BPM, `createRegions` de `hardcore-1`: cada inicio es `(compás − 1) × 4 × 60 / 190` s ±1 ms, y el final del Outro es 126,316 s ±1 ms;
   - (b) una segunda llamada da `regions_exist` y no cambia nada;
   - (c) `undo` quita todas las regiones (`regions: []`);
