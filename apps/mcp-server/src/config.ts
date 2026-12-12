@@ -15,6 +15,8 @@ export interface ServerConfig {
   readonly reaperPathStyle: "unc" | "identity";
   /** Directory with the FX preset files. */
   readonly presetsDir: string;
+  /** Directory with the song structure files. */
+  readonly structuresDir: string;
 }
 
 /** `<repository>/workspace`, used when COPILOT_WORKSPACE is not set. */
@@ -28,6 +30,9 @@ export const DEFAULT_REAPER_IPC_DIR = path.join(DEFAULT_DATA_DIR, "reaper-ipc");
 
 /** `<repository>/reaper/presets`, used when COPILOT_PRESETS is not set. */
 export const DEFAULT_PRESETS_DIR = fileURLToPath(new URL("../../../reaper/presets", import.meta.url));
+
+/** `<repository>/reaper/structures`, used when COPILOT_STRUCTURES is not set. */
+export const DEFAULT_STRUCTURES_DIR = fileURLToPath(new URL("../../../reaper/structures", import.meta.url));
 
 const PATH_STYLES = ["unc", "identity"] as const;
 
@@ -54,5 +59,6 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
     reaperIpcDir: env["COPILOT_REAPER_IPC"]?.trim() || DEFAULT_REAPER_IPC_DIR,
     reaperPathStyle,
     presetsDir: env["COPILOT_PRESETS"]?.trim() || DEFAULT_PRESETS_DIR,
+    structuresDir: env["COPILOT_STRUCTURES"]?.trim() || DEFAULT_STRUCTURES_DIR,
   };
 }

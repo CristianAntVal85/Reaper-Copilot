@@ -6,6 +6,7 @@ import { getJobStatus } from "./get-job-status.ts";
 import { getProjectState } from "./get-project-state.ts";
 import { importAudio } from "./import-audio.ts";
 import { listPresets } from "./list-presets.ts";
+import { listStructures } from "./list-structures.ts";
 import { renderSelection } from "./render-selection.ts";
 import { setTempo } from "./set-tempo.ts";
 import { sliceLoop } from "./slice-loop.ts";
@@ -21,6 +22,7 @@ export const ALL_TOOLS: readonly AnyToolDefinition[] = [
   compareAudio,
   getProjectState,
   listPresets,
+  listStructures,
   getJobStatus,
   importAudio,
   createMidiClip,

@@ -267,7 +267,7 @@ Las reglas son una propuesta. Se ajustan en T5 con audio sintético y se comprue
 
 ## 5. Tareas
 
-- [ ] **T1. Contrato `Structure`, carga y `list_structures`.**
+- [x] **T1. Contrato `Structure`, carga y `list_structures`.**
   - Qué incluye:
     - `structure.ts` en `core`;
     - `loadStructures(dir)` en `tools`, que valida y rechaza ids duplicados o un id distinto del nombre del archivo;

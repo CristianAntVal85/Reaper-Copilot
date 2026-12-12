@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_DATA_DIR,
   DEFAULT_PRESETS_DIR,
+  DEFAULT_STRUCTURES_DIR,
   DEFAULT_REAPER_IPC_DIR, DEFAULT_WORKSPACE, databasePath, readConfig } from "./config.ts";
 
 describe("readConfig", () => {
@@ -14,6 +15,7 @@ describe("readConfig", () => {
       reaperIpcDir: DEFAULT_REAPER_IPC_DIR,
       reaperPathStyle: "identity",
       presetsDir: DEFAULT_PRESETS_DIR,
+      structuresDir: DEFAULT_STRUCTURES_DIR,
     });
     expect(DEFAULT_WORKSPACE.endsWith("/workspace")).toBe(true);
     expect(DEFAULT_DATA_DIR.endsWith("/.copilot")).toBe(true);
@@ -36,6 +38,7 @@ describe("readConfig", () => {
       reaperIpcDir: DEFAULT_REAPER_IPC_DIR,
       reaperPathStyle: "identity",
       presetsDir: DEFAULT_PRESETS_DIR,
+      structuresDir: DEFAULT_STRUCTURES_DIR,
     });
   });
 
@@ -48,6 +51,7 @@ describe("readConfig", () => {
       reaperIpcDir: DEFAULT_REAPER_IPC_DIR,
       reaperPathStyle: "identity",
       presetsDir: DEFAULT_PRESETS_DIR,
+      structuresDir: DEFAULT_STRUCTURES_DIR,
     });
   });
 
@@ -56,10 +60,12 @@ describe("readConfig", () => {
       COPILOT_REAPER_IPC: "/data/ipc",
       COPILOT_REAPER_PATH_STYLE: "unc",
       COPILOT_PRESETS: "/data/presets",
+      COPILOT_STRUCTURES: "/data/structures",
     });
     expect(config.reaperIpcDir).toBe("/data/ipc");
     expect(config.reaperPathStyle).toBe("unc");
     expect(config.presetsDir).toBe("/data/presets");
+    expect(config.structuresDir).toBe("/data/structures");
     expect(DEFAULT_REAPER_IPC_DIR.endsWith("/.copilot/reaper-ipc")).toBe(true);
     expect(DEFAULT_PRESETS_DIR.endsWith("/reaper/presets")).toBe(true);
   });
