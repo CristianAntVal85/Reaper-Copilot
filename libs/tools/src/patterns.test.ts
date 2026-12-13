@@ -72,7 +72,7 @@ describe("loadArrangements", () => {
     const patterns = await loadPatterns(path.join(ROOT, "patterns"));
     const presets = await loadPresets(path.join(ROOT, "presets"));
     const arrangements = await loadArrangements(path.join(ROOT, "arrangements"), patterns, presets);
-    expect(arrangements.map((a) => a.id)).toEqual(["hardcore-bass", "hardcore-kick-click", "hardcore-kick-tail", "hardcore-kick"]);
+    expect(arrangements.map((a) => a.id)).toEqual(["hardcore-bass", "hardcore-kick-click", "hardcore-kick-punch", "hardcore-kick-tail", "hardcore-kick"]);
     const kick = arrangements.find((a) => a.id === "hardcore-kick");
     expect(kick).toMatchObject({ trackName: "Kick", presets: ["vital_kick"] });
     expect(kick?.roles.build).toBe("kick-8ths");
@@ -127,6 +127,7 @@ describe("list_patterns", () => {
     expect(out.arrangements).toEqual([
       expect.objectContaining({ id: "hardcore-bass", presets: ["vital_hardcore_bass"] }),
       expect.objectContaining({ id: "hardcore-kick-click", trackName: "Kick Click", presets: ["vital_kick_click", "eq_lowcut"] }),
+      expect.objectContaining({ id: "hardcore-kick-punch", trackName: "Kick Punch", presets: ["vital_kick_punch", "eq_lowcut"] }),
       expect.objectContaining({ id: "hardcore-kick-tail", trackName: "Kick Tail", presets: ["vital_kick_tail", "eq_sub_boost", "distortion_hard"] }),
       expect.objectContaining({ id: "hardcore-kick", presets: ["vital_kick"] }),
     ]);

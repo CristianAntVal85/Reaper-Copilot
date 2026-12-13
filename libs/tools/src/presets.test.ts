@@ -43,6 +43,7 @@ describe("loadPresets", () => {
       "vital_hardcore_bass",
       "vital_kick",
       "vital_kick_click",
+      "vital_kick_punch",
       "vital_kick_tail",
       "vital_lead",
       "vital_pad",
