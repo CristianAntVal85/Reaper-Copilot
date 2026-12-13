@@ -228,7 +228,7 @@ export const PATTERN_PARTS = ["kick", "bass"] as const;
     - Cada knob tiene su delta medido en la descripción.
     - `pnpm check` en verde.
     - El proyecto queda como estaba.
-- [ ] **T4. Documentos.**
+- [x] **T4. Documentos.**
   - Documento maestro v2.17:
     - 5.2: el bajo entra como datos.
     - 5.3.

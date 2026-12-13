@@ -2,6 +2,12 @@
 
 Entradas nuevas arriba. Una línea por cambio relevante: fecha, fase o vía, qué se hizo y, si cambió una decisión del documento maestro, cuál.
 
+## 2026-12-13
+- Documento maestro v2.17: el bajo entra como datos (5.2 y 5.3); `part` con `bass`, patrones y arreglo de bajo, `vital_hardcore_bass` medido y `track_exists` en `fill_structure` (7); criterio de salida de F9 en la fila de la fase 5 (13).
+- Fase F9-bajo implementada, pendiente de validación: `PATTERN_PARTS` con `bass`; error `track_exists` (23 códigos) en `fill_structure`, tras `structure_mismatch` y antes de crear nada; patrones `bass-offbeat`, `bass-rolling` y `bass-long` (línea i–i–VI–VII en la octava 2) y arreglo `hardcore-bass`; preset `vital_hardcore_bass` medido (−15,6 LUFS, `bands.bass` la más fuerte; línea rodante en F2 a 190 BPM: `bands.sub` 13 dB bajo `bands.bass`, −11,8 LUFS). Sin cambios en el puente (protocolo v5); 20 herramientas en `agent` y 10 en `mentor`.
+- Decisiones del usuario para F9: tres patrones de bajo, uno por rol; línea en menor en los datos; preset nuevo; el bajo suena en las mismas secciones que el bombo.
+- Fase F8-llenado fusionada (pull request #15).
+
 ## 2026-12-12
 - Documento maestro v2.16: patrones de bombo como datos (5.2 y 5.3); `createMidiClips` (6.4); `list_patterns` y `fill_structure`, recuento 20/10, `reaper/patterns` y `reaper/arrangements` (7); protocolo v5 y `create_midi_clips` (8.2); criterio de salida de F8-llenado (13).
 - Fase F8-llenado validada (`reviewer` APROBADO tras una vuelta de correcciones, `reviewer-security` APROBADO; demostración: `verify_task` del Drop 1 con `duration` 20,2105 s y `tempo` 190,05 en `pass`, `bands.bass` −17,9 dB como banda más fuerte, `structure_mismatch` sin regiones y sobrescritura del Drop 2 con `kick-8ths`). Correcciones: `fill_structure` exige 4/4, trata un patrón vacío tras el recorte como silencio, da `out_of_range` con clips de más de 256 negras y, si el deshacer de un fallo no se completa, dice cuántos pasos quedan; `startQn` acotado a 3072 en zod y en el puente.

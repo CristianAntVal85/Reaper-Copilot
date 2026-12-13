@@ -2,7 +2,7 @@
 
 Memoria entre sesiones. **Máximo 30 líneas, una idea por línea.** Lo que ya no sirva para decidir el siguiente paso se mueve a `docs/CHANGELOG.md`. Sin recuentos de pruebas: se obtienen ejecutando `pnpm check:full`.
 
-Última actualización: 2026-12-12
+Última actualización: 2026-12-13
 
 ## Dónde estamos
 - Bajos de F3: en móvil la columna de estado de la tabla de criterios queda fuera de la vista hasta desplazar; poco contraste entre la parte reproducida y la pendiente de la forma de onda; si falla el borrado de `.old` tras regenerar el índice, se restaura la carpeta anterior pero el índice describe la nueva; sin favicon (404 en consola).
@@ -13,10 +13,10 @@ Memoria entre sesiones. **Máximo 30 líneas, una idea por línea.** Lo que ya n
 - Caché y almacenamiento: no guardar si el sha256 de Python difiere de la clave; validar la clave en `SqliteStorage` (objetivo 0 chocaría con «sin objetivo»); `hashFile` da `file_not_found` también con EACCES o EISDIR; `mcp:traces` abre la base en escritura; suite de almacenamiento duplicada. De F2b: el tope de 50 verificaciones se comprueba fuera del `INSERT` (dos llamadas concurrentes lo pasan por una) y no cuenta filas corruptas; `reserveTask` gasta hueco aunque `createTask` falle; tipo `NewVerification` sin usar.
 
 ## Siguiente paso
-- F8-llenado validada el 2026-12-12 (rama `fase/F8-llenado`, pull request #15 sobre `main`; F5, F6 y F7 ya fusionadas). Siguiente: fusionar #15; después, más partes en el llenado (bajo, lead, pad) o afinar `vital_kick` de oído. Sigue abierto el timebase no informado en `get_project_state`. Publicación aplazada por el usuario: Pages sin activar y workflow `pages` desactivado (`gh workflow enable pages` lo reactiva). Después: fase 4 (Live), empezando por el spike de Reaper sin pantalla (Xvfb) en el portátil servidor; antes, el usuario necesita acceso SSH al portátil y un dominio. Propuesta pendiente de decidir: portfolio y Replay en hosting estático; Live y otras apps en el portátil con Docker Compose tras Cloudflare Tunnel; Reaper nativo con `systemd` (cambia 11.3).
+- F9-bajo implementada en `fase/F9-bajo` (sobre `main`, con F8 ya fusionada); falta validar: `/sdd-validate F9-bajo` y después pull request. Siguiente: más partes en el llenado (lead, pad) o afinar `vital_kick` y `vital_hardcore_bass` de oído. Sigue abierto el timebase no informado en `get_project_state`. Publicación aplazada por el usuario: Pages sin activar y workflow `pages` desactivado (`gh workflow enable pages` lo reactiva). Después: fase 4 (Live), empezando por el spike de Reaper sin pantalla (Xvfb) en el portátil servidor; antes, el usuario necesita acceso SSH al portátil y un dominio. Propuesta pendiente de decidir: portfolio y Replay en hosting estático; Live y otras apps en el portátil con Docker Compose tras Cloudflare Tunnel; Reaper nativo con `systemd` (cambia 11.3).
 
 ## Hecho
-- Fases 0, F0b, F1a, F1b, F2a, F2b, F3 (pull request #7) y F5-midi-vital, F6-vital-sonido y F7-estructuras y F8-llenado (validadas el 2026-12-12) cerradas; después, rango de tempo de una octava con alternativas ternarias (pull request #9) y presets `eq_sub_boost`/`eq_high_boost` (pull request #10); diseño en `docs/reaper-copilot.md` v2.16. Detalle en `docs/CHANGELOG.md`.
+- Fases 0, F0b, F1a, F1b, F2a, F2b, F3 (pull request #7) y F5-midi-vital, F6-vital-sonido y F7-estructuras y F8-llenado (pull request #15, fusionada) cerradas; después, rango de tempo de una octava con alternativas ternarias (pull request #9) y presets `eq_sub_boost`/`eq_high_boost` (pull request #10); diseño en `docs/reaper-copilot.md` v2.17 (F9-bajo implementada, sin validar). Detalle en `docs/CHANGELOG.md`.
 
 ## Pendiente de decidir (usuario)
 - Muestras de audio para Live y túnel definitivo (el idioma, las muestras del Replay y el hosting están decididos).
