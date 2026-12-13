@@ -130,6 +130,19 @@ describe("fill_structure", () => {
     expect(clips).toEqual([3, 1]);
   });
 
+  it("fills hardcore-2 and hardcore-1 with the riser: one clip in the build-up with a 64-beat note", async () => {
+    for (const structure of ["hardcore-2", "hardcore-1"]) {
+      const { daw, ctx } = await setup();
+      await createSongStructure.handler({ structure }, ctx);
+      const out = await run({ structure, arrangement: "hardcore-riser", root: "G#" }, ctx);
+      expect(out.sections.filter((s) => s.source !== "silent").map((s) => s.name)).toEqual(["Build-up"]);
+      const call = daw.calls.find((c) => c.method === "createMidiClips")?.args[0] as { clips: { notes: { pitch: number; length: number }[] }[] };
+      expect(call.clips).toHaveLength(1);
+      expect(call.clips[0]?.notes).toHaveLength(1);
+      expect(call.clips[0]?.notes[0]).toMatchObject({ pitch: 56, length: 64 });
+    }
+  });
+
   it("undoing undoSteps times leaves only the regions", async () => {
     const { daw, ctx } = await laidOut();
     const out = await run({ structure: "hardcore-1", arrangement: "hardcore-kick" }, ctx);

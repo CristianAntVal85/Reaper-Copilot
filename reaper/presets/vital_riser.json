@@ -1,0 +1,106 @@
+{
+  "id": "vital_riser",
+  "description": "PROVISIONAL, not measured yet (values estimated; the measured version replaces this text). Vital synthesizer, riser for the build-up: a saw oscillator plus the white noise of the sample oscillator, both sent to filter 1 (Oscillator 1 Destination and Sample Destination FILTER 1) as a low-pass (Filter 1 Blend -1) that opens while the note sounds (Envelope 2 into Filter 1 Cutoff, Modulation 1) and a pitch that rises (Envelope 2 into oscillator 1 transpose, Modulation 2, amount as the pitch knob). Envelope 1 and Envelope 2 attacks are the length knob and their sustains are 1, so the volume and the rise grow for the whole note. It is an instrument: put it first on its own MIDI track, before any FX preset. Meant for one long note (riser-16, G#3, MIDI 56, 16 bars). length is in seconds: bars x 4 x 60 / BPM (16 bars at 190 BPM = 20.2 s; the clip must be at least that long).",
+  "fx": [
+    {
+      "plugin": "Vital (Vital Audio)",
+      "state": {
+        "wavetables": {
+          "osc1": "saw"
+        },
+        "modulations": [
+          {
+            "source": "env_2",
+            "destination": "filter_1_cutoff"
+          },
+          {
+            "source": "env_2",
+            "destination": "osc_1_transpose"
+          }
+        ]
+      },
+      "params": {
+        "Volume": {
+          "value": 0
+        },
+        "Oscillator 1 Unison Voices": {
+          "value": 4
+        },
+        "Oscillator 1 Destination": {
+          "option": "FILTER 1"
+        },
+        "Sample Switch": {
+          "option": "On"
+        },
+        "Sample Keytrack": {
+          "option": "Off"
+        },
+        "Sample Destination": {
+          "option": "FILTER 1"
+        },
+        "Sample Level": {
+          "knob": "noise"
+        },
+        "Filter 1 Switch": {
+          "option": "On"
+        },
+        "Filter 1 Blend": {
+          "value": -1
+        },
+        "Filter 1 Cutoff": {
+          "value": 30
+        },
+        "Envelope 1 Attack": {
+          "knob": "length"
+        },
+        "Envelope 1 Sustain": {
+          "value": 1
+        },
+        "Envelope 1 Release": {
+          "value": 0.05
+        },
+        "Envelope 2 Attack": {
+          "knob": "length"
+        },
+        "Envelope 2 Sustain": {
+          "value": 1
+        },
+        "Modulation 1 Amount": {
+          "value": 0.6
+        },
+        "Modulation 2 Amount": {
+          "knob": "pitch"
+        },
+        "Distortion Switch": {
+          "option": "On"
+        },
+        "Distortion Drive": {
+          "value": 3
+        }
+      }
+    }
+  ],
+  "knobs": {
+    "length": {
+      "description": "Rise time: Envelope 1 and Envelope 2 attack; bars x 4 x 60 / BPM",
+      "unit": "s",
+      "min": 2,
+      "max": 32,
+      "default": 20.2
+    },
+    "pitch": {
+      "description": "How much the pitch rises: Modulation 2 amount (Envelope 2 into oscillator 1 transpose)",
+      "unit": "",
+      "min": 0,
+      "max": 1,
+      "default": 0.5
+    },
+    "noise": {
+      "description": "Level of the noise from the sample oscillator",
+      "unit": "",
+      "min": 0,
+      "max": 1,
+      "default": 0.4
+    }
+  }
+}

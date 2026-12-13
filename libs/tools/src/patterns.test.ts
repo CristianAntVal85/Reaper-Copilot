@@ -32,7 +32,7 @@ async function dirWith(files: Record<string, unknown>): Promise<string> {
 describe("loadPatterns", () => {
   it("loads the kick and bass patterns", async () => {
     const patterns = await loadPatterns(path.join(ROOT, "patterns"));
-    expect(patterns.map((p) => p.id)).toEqual(["bass-long", "bass-offbeat", "bass-rolling", "hat-offbeat", "kick-4x4-fill", "kick-4x4", "kick-8ths", "snare-roll"]);
+    expect(patterns.map((p) => p.id)).toEqual(["bass-long", "bass-offbeat", "bass-rolling", "hat-offbeat", "kick-4x4-fill", "kick-4x4", "kick-8ths", "riser-16", "snare-roll"]);
     const byId = (id: string) => patterns.find((p) => p.id === id);
     expect(byId("kick-4x4")?.notes).toHaveLength(4);
     expect(byId("kick-8ths")?.notes).toHaveLength(8);
@@ -42,6 +42,9 @@ describe("loadPatterns", () => {
     expect(byId("bass-rolling")?.notes).toHaveLength(48);
     expect(byId("hat-offbeat")?.notes).toHaveLength(4);
     expect(byId("snare-roll")?.notes).toHaveLength(60);
+    expect(byId("riser-16")?.notes).toHaveLength(1);
+    expect(byId("riser-16")).toMatchObject({ part: "fx", bars: 16, octave: 3 });
+    expect(byId("riser-16")?.notes[0]).toMatchObject({ beat: 0, length: 64, semitones: 0 });
   });
 
   it("snare-roll ends within its 16 beats and hat-offbeat has no note on a whole beat", async () => {
@@ -82,7 +85,7 @@ describe("loadArrangements", () => {
     const patterns = await loadPatterns(path.join(ROOT, "patterns"));
     const presets = await loadPresets(path.join(ROOT, "presets"));
     const arrangements = await loadArrangements(path.join(ROOT, "arrangements"), patterns, presets);
-    expect(arrangements.map((a) => a.id)).toEqual(["hardcore-bass", "hardcore-hat", "hardcore-kick-click", "hardcore-kick-punch", "hardcore-kick-tail", "hardcore-kick", "hardcore-snare"]);
+    expect(arrangements.map((a) => a.id)).toEqual(["hardcore-bass", "hardcore-hat", "hardcore-kick-click", "hardcore-kick-punch", "hardcore-kick-tail", "hardcore-kick", "hardcore-riser", "hardcore-snare"]);
     const kick = arrangements.find((a) => a.id === "hardcore-kick");
     expect(kick).toMatchObject({ trackName: "Kick", presets: ["vital_kick"] });
     expect(kick?.roles.build).toBe("kick-8ths");
@@ -146,6 +149,7 @@ describe("list_patterns", () => {
       expect.objectContaining({ id: "kick-4x4-fill", part: "kick", bars: 2, octave: 1, notes: 9 }),
       expect.objectContaining({ id: "kick-4x4", part: "kick", bars: 1, octave: 1, notes: 4 }),
       expect.objectContaining({ id: "kick-8ths", notes: 8 }),
+      expect.objectContaining({ id: "riser-16", part: "fx", bars: 16, octave: 3, notes: 1 }),
       expect.objectContaining({ id: "snare-roll", part: "snare", bars: 4, octave: 3, notes: 60 }),
     ]);
     expect(out.arrangements).toEqual([
@@ -155,6 +159,7 @@ describe("list_patterns", () => {
       expect.objectContaining({ id: "hardcore-kick-punch", trackName: "Kick Punch", presets: ["vital_kick_punch", "eq_lowcut"] }),
       expect.objectContaining({ id: "hardcore-kick-tail", trackName: "Kick Tail", presets: ["vital_kick_tail", "eq_sub_boost", "distortion_hard"] }),
       expect.objectContaining({ id: "hardcore-kick", presets: ["vital_kick"] }),
+      expect.objectContaining({ id: "hardcore-riser", trackName: "Riser", presets: ["vital_riser"] }),
       expect.objectContaining({ id: "hardcore-snare", trackName: "Snare", presets: ["vital_snare"] }),
     ]);
   });

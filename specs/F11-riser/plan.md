@@ -101,7 +101,7 @@ bars: z.number().int().min(1).max(16),
 - [x] **T1. Patrones de hasta 16 compases y parte `fx`.**
   - `bars` 1..16 y `PATTERN_PARTS` con `fx`. Pruebas: `bars: 16` se acepta y `bars: 17` falla; una nota que acaba después de 64 negras en un patrón de 16 compases falla; `expandPattern` de un patrón de 16 compases en una sección de 16 da sus notas una vez y en una de 8 las recorta; se acepta un patrón y un arreglo `fx`.
   - Hecho cuando: `pnpm check` en verde.
-- [ ] **T2. Datos y preset provisional.**
+- [x] **T2. Datos y preset provisional.**
   - `riser-16`, `hardcore-riser` y `vital_riser` (sin medir, y lo dice).
   - Pruebas con los archivos reales: `riser-16` tiene una nota de 64 negras; `hardcore-2` con `hardcore-riser` en `G#`, con `FakeDaw`, da 1 clip (Build-up) con una nota de 64 negras; lo mismo con `hardcore-1`.
   - Hecho cuando: `pnpm check` en verde y `list_patterns` devuelve los datos nuevos.

@@ -1,0 +1,19 @@
+{
+  "id": "hardcore-riser",
+  "description": "Riser for the hardcore structures: one long note under the 16-bar build-up that rises in pitch and opens a filter. Use the same root as the other layers.",
+  "part": "fx",
+  "trackName": "Riser",
+  "presets": [
+    "vital_riser"
+  ],
+  "roles": {
+    "groove": null,
+    "build": "riser-16",
+    "drop": null,
+    "outro": null,
+    "intro": null,
+    "pre_drop": null,
+    "breakdown": null,
+    "bridge": null
+  }
+}
