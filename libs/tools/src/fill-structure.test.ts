@@ -124,6 +124,8 @@ describe("fill_structure", () => {
     await createSongStructure.handler({ structure: "hardcore-2" }, ctx);
     const hat = await run({ structure: "hardcore-2", arrangement: "hardcore-hat", root: "G#" }, ctx);
     expect(hat.sections.filter((s) => s.source !== "silent").map((s) => s.name)).toEqual(["Drop 1", "Drop 2", "Drop 3"]);
+    // hat-offbeat-fill: 9 hits every 2 bars (Drop 1 and 2 are 16 bars, Drop 3 is 20).
+    expect(hat.sections.filter((s) => s.source !== "silent").map((s) => s.notes)).toEqual([72, 72, 90]);
     const snare = await run({ structure: "hardcore-2", arrangement: "hardcore-snare", root: "G#" }, ctx);
     expect(snare.sections.filter((s) => s.source !== "silent").map((s) => s.name)).toEqual(["Build-up"]);
     const clips = daw.calls.filter((c) => c.method === "createMidiClips").map((c) => (c.args[0] as { clips: unknown[] }).clips.length);

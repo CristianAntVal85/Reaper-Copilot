@@ -1,0 +1,63 @@
+{
+  "id": "hat-offbeat-fill",
+  "description": "Off-beat open hi-hat with a pickup: hat-offbeat over two bars, plus one extra hit a sixteenth after the last off-beat (beat 7.75), just before the next kick, so every 8 hits a ninth closes the 2-bar phrase. Octave 4; the hat sound does not depend on the pitch.",
+  "part": "hat",
+  "bars": 2,
+  "octave": 4,
+  "notes": [
+    {
+      "beat": 0.5,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 110
+    },
+    {
+      "beat": 1.5,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 110
+    },
+    {
+      "beat": 2.5,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 110
+    },
+    {
+      "beat": 3.5,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 110
+    },
+    {
+      "beat": 4.5,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 110
+    },
+    {
+      "beat": 5.5,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 110
+    },
+    {
+      "beat": 6.5,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 110
+    },
+    {
+      "beat": 7.5,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 110
+    },
+    {
+      "beat": 7.75,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 100
+    }
+  ]
+}
