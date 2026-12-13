@@ -1,0 +1,21 @@
+{
+  "id": "hardcore-kick-tail",
+  "description": "Tail layer for the hardcore-kick: the tuned, distorted body of the kick on its own track (sub boost, then hard distortion), to pair with hardcore-kick-click. Use the same section overrides as the click so both layers hit together.",
+  "part": "kick",
+  "trackName": "Kick Tail",
+  "presets": [
+    "vital_kick_tail",
+    "eq_sub_boost",
+    "distortion_hard"
+  ],
+  "roles": {
+    "groove": "kick-4x4",
+    "build": "kick-8ths",
+    "drop": "kick-4x4",
+    "outro": "kick-4x4",
+    "intro": null,
+    "pre_drop": null,
+    "breakdown": null,
+    "bridge": null
+  }
+}
