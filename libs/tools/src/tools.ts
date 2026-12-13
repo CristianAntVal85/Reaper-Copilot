@@ -4,9 +4,11 @@ import { applyFxChain } from "./apply-fx-chain.ts";
 import { compareAudio } from "./compare-audio.ts";
 import { createMidiClip } from "./create-midi-clip.ts";
 import { createSongStructure } from "./create-song-structure.ts";
+import { fillStructure } from "./fill-structure.ts";
 import { getJobStatus } from "./get-job-status.ts";
 import { getProjectState } from "./get-project-state.ts";
 import { importAudio } from "./import-audio.ts";
+import { listPatterns } from "./list-patterns.ts";
 import { listPresets } from "./list-presets.ts";
 import { listStructures } from "./list-structures.ts";
 import { renderSelection } from "./render-selection.ts";
@@ -26,10 +28,12 @@ export const ALL_TOOLS: readonly AnyToolDefinition[] = [
   getProjectState,
   listPresets,
   listStructures,
+  listPatterns,
   getJobStatus,
   importAudio,
   createMidiClip,
   createSongStructure,
+  fillStructure,
   setTempo,
   sliceLoop,
   timeStretch,

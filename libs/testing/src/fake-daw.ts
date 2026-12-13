@@ -9,6 +9,9 @@ import {
   type JobId,
   type JobStatus,
   type MidiClipSpec,
+  type MidiClipsResult,
+  type MidiClipsSpec,
+  MidiClipsSpecSchema,
   MidiClipSpecSchema,
   type ProjectState,
   type Region,
@@ -25,6 +28,7 @@ export type FakeDawMethod =
   | "setTempo"
   | "importAudio"
   | "createMidiClip"
+  | "createMidiClips"
   | "createRegions"
   | "sliceByBars"
   | "stretchToTempo"
@@ -140,6 +144,32 @@ export class FakeDaw implements DawPort {
     };
     this.state.tracks.push({ id: trackId, name, fx: [], items: [item] });
     return { track: { id: trackId, name }, item: { ...item } };
+  }
+
+  async createMidiClips(spec: MidiClipsSpec): Promise<MidiClipsResult> {
+    this.enter("createMidiClips", [spec]);
+    const parsed = MidiClipsSpecSchema.parse(spec);
+    this.begin("create_midi_clips");
+    const secPerQn = 60 / this.state.tempo;
+    const trackId = this.nextId();
+    const items = parsed.clips.map((clip) => ({
+      id: this.nextId(),
+      positionSec: clip.startQn * secPerQn,
+      lengthSec: clip.beats * secPerQn,
+      notes: clip.notes.length,
+    }));
+    const dawItems: DawItem[] = items.map((i) => ({
+      id: i.id,
+      trackId,
+      positionSec: i.positionSec,
+      lengthSec: i.lengthSec,
+      startOffsetSec: 0,
+      playRate: 1,
+      source: null,
+      kind: "midi",
+    }));
+    this.state.tracks.push({ id: trackId, name: parsed.name, fx: [], items: dawItems });
+    return { track: { id: trackId, name: parsed.name }, items };
   }
 
   async createRegions(specs: RegionSpec[]): Promise<{ regions: Region[] }> {

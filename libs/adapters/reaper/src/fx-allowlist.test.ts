@@ -8,6 +8,11 @@ import {
   VITAL_MOD_SOURCES,
   VITAL_MODULATIONS_MAX,
   REGIONS_MAX,
+  MIDI_CLIPS_MAX,
+  MIDI_CLIP_NOTES_MAX,
+  MIDI_CLIPS_NOTES_TOTAL_MAX,
+  MIDI_CLIP_BEATS_MAX,
+  MIDI_CLIP_START_QN_MAX,
   REGIONS_LIST_MAX,
   REGION_NAME_READ_MAX,
   STRUCTURE_MAX_BARS,
@@ -114,5 +119,27 @@ describe("bridge protocol parity", () => {
   it("matches BRIDGE_PROTOCOL_VERSION", () => {
     const lua = readFileSync(bridgeUrl, "utf8");
     expect(Number(/local PROTOCOL = (\d+)/.exec(lua)?.[1])).toBe(BRIDGE_PROTOCOL_VERSION);
+  });
+});
+
+describe("bridge MIDI clip caps parity", () => {
+  it("matches the core constants", () => {
+    const lua = readFileSync(bridgeUrl, "utf8");
+    const read = (name: string) => Number(new RegExp(`local ${name} = (\\d+)`).exec(lua)?.[1]);
+    expect(read("MIDI_CLIPS_MAX")).toBe(MIDI_CLIPS_MAX);
+    expect(read("MIDI_CLIP_NOTES_MAX")).toBe(MIDI_CLIP_NOTES_MAX);
+    expect(read("MIDI_CLIPS_NOTES_TOTAL_MAX")).toBe(MIDI_CLIPS_NOTES_TOTAL_MAX);
+    expect(read("MIDI_CLIP_BEATS_MAX")).toBe(MIDI_CLIP_BEATS_MAX);
+    expect(read("MIDI_CLIP_START_QN_MAX")).toBe(MIDI_CLIP_START_QN_MAX);
+  });
+
+  it("enforces the caps before touching the project", () => {
+    const lua = readFileSync(bridgeUrl, "utf8");
+    const body = /function methods\.create_midi_clips[\s\S]*?\nend\n/.exec(lua)?.[0] ?? "";
+    expect(body).toMatch(/number_param\(c, "startQn", 0, MIDI_CLIP_START_QN_MAX\)/);
+    expect(body).toMatch(/#clips > MIDI_CLIPS_MAX/);
+    expect(body).toMatch(/#notes > MIDI_CLIP_NOTES_MAX/);
+    expect(body).toMatch(/total > MIDI_CLIPS_NOTES_TOTAL_MAX/);
+    expect(body.indexOf("total > MIDI_CLIPS_NOTES_TOTAL_MAX")).toBeLessThan(body.indexOf("InsertTrackAtIndex"));
   });
 });

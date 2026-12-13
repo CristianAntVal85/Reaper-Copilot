@@ -20,6 +20,7 @@ export const COPILOT_ERROR_CODES = [
   "render_failed",
   "task_not_found",
   "regions_exist",
+  "structure_mismatch",
 ] as const;
 
 export type CopilotErrorCode = (typeof COPILOT_ERROR_CODES)[number];

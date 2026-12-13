@@ -4,7 +4,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { PythonAnalyzer } from "@reaper-copilot/adapter-analysis-py";
 import { ReaperDaw } from "@reaper-copilot/adapter-reaper";
 import { SqliteStorage } from "@reaper-copilot/adapter-storage-sqlite";
-import { ALL_TOOLS, createToolRegistry, loadPresets, loadStructures } from "@reaper-copilot/tools";
+import { ALL_TOOLS, createToolRegistry, loadArrangements, loadPatterns, loadPresets, loadStructures } from "@reaper-copilot/tools";
 import { DEFAULT_WORKSPACE, databasePath, readConfig } from "./config.ts";
 import { createServer } from "./server.ts";
 
@@ -17,6 +17,8 @@ const log = (message: string): void => console.error(`[reaper-copilot] ${message
 // An invalid preset stops the start; Reaper being closed does not (the tools answer daw_unavailable).
 const presets = await loadPresets(config.presetsDir);
 const structures = await loadStructures(config.structuresDir);
+const patterns = await loadPatterns(config.patternsDir);
+const arrangements = await loadArrangements(config.arrangementsDir, patterns, presets);
 const daw = new ReaperDaw({ ipcDir: config.reaperIpcDir, pathStyle: config.reaperPathStyle, log });
 if (path.resolve(config.workspaceRoot) !== path.resolve(DEFAULT_WORKSPACE)) {
   log(
@@ -27,7 +29,7 @@ const registry = createToolRegistry(ALL_TOOLS, config.mode);
 const server = createServer({
   registry,
   sessionId: randomUUID(),
-  context: { workspaceRoot: config.workspaceRoot, analyzer, storage, daw, presets, structures, log },
+  context: { workspaceRoot: config.workspaceRoot, analyzer, storage, daw, presets, structures, patterns, arrangements, log },
 });
 
 // Close the database when the client goes away or the process is stopped.

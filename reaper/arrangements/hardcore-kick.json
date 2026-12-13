@@ -1,0 +1,17 @@
+{
+  "id": "hardcore-kick",
+  "description": "Kick for the hardcore-1 structure: four-on-the-floor in groove, drop and outro, eighth notes in build, silent in the other roles.",
+  "part": "kick",
+  "trackName": "Kick",
+  "presets": ["vital_kick"],
+  "roles": {
+    "groove": "kick-4x4",
+    "build": "kick-8ths",
+    "drop": "kick-4x4",
+    "outro": "kick-4x4",
+    "intro": null,
+    "pre_drop": null,
+    "breakdown": null,
+    "bridge": null
+  }
+}

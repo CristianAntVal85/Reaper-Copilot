@@ -17,6 +17,10 @@ export interface ServerConfig {
   readonly presetsDir: string;
   /** Directory with the song structure files. */
   readonly structuresDir: string;
+  /** Directory with the note pattern files. */
+  readonly patternsDir: string;
+  /** Directory with the arrangement files. */
+  readonly arrangementsDir: string;
 }
 
 /** `<repository>/workspace`, used when COPILOT_WORKSPACE is not set. */
@@ -33,6 +37,12 @@ export const DEFAULT_PRESETS_DIR = fileURLToPath(new URL("../../../reaper/preset
 
 /** `<repository>/reaper/structures`, used when COPILOT_STRUCTURES is not set. */
 export const DEFAULT_STRUCTURES_DIR = fileURLToPath(new URL("../../../reaper/structures", import.meta.url));
+
+/** `<repository>/reaper/patterns`, used when COPILOT_PATTERNS is not set. */
+export const DEFAULT_PATTERNS_DIR = fileURLToPath(new URL("../../../reaper/patterns", import.meta.url));
+
+/** `<repository>/reaper/arrangements`, used when COPILOT_ARRANGEMENTS is not set. */
+export const DEFAULT_ARRANGEMENTS_DIR = fileURLToPath(new URL("../../../reaper/arrangements", import.meta.url));
 
 const PATH_STYLES = ["unc", "identity"] as const;
 
@@ -60,5 +70,7 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
     reaperPathStyle,
     presetsDir: env["COPILOT_PRESETS"]?.trim() || DEFAULT_PRESETS_DIR,
     structuresDir: env["COPILOT_STRUCTURES"]?.trim() || DEFAULT_STRUCTURES_DIR,
+    patternsDir: env["COPILOT_PATTERNS"]?.trim() || DEFAULT_PATTERNS_DIR,
+    arrangementsDir: env["COPILOT_ARRANGEMENTS"]?.trim() || DEFAULT_ARRANGEMENTS_DIR,
   };
 }

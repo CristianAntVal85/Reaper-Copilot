@@ -3,7 +3,7 @@
 -- answers outbox/<id>.json (both written as .tmp and renamed). See section 8.2 of the master document.
 -- Keep the logic here minimal: validate, execute, check. Everything else lives in TypeScript.
 
-local PROTOCOL = 4
+local PROTOCOL = 5
 local SEP = package.config:sub(1, 1)
 local HEARTBEAT_EVERY = 0.5
 local LOCK_MAX_AGE = 3
@@ -505,6 +505,89 @@ function methods.create_midi_clip(params)
     if note_count ~= #notes then abort("internal", "the MIDI item does not hold every note") end
     reaper.UpdateArrange()
     return { track = track_ref(track), item = item_info(item, reaper.GetTrackGUID(track)) }
+  end)
+end
+
+-- Caps duplicate MIDI_CLIPS_MAX, MIDI_CLIP_NOTES_MAX, MIDI_CLIPS_NOTES_TOTAL_MAX, MIDI_CLIP_BEATS_MAX and MIDI_CLIP_START_QN_MAX in libs/core/src/daw.ts.
+local MIDI_CLIPS_MAX = 32
+local MIDI_CLIP_NOTES_MAX = 512
+local MIDI_CLIPS_NOTES_TOTAL_MAX = 4096
+local MIDI_CLIP_BEATS_MAX = 256
+local MIDI_CLIP_START_QN_MAX = 3072
+
+-- One new track with several MIDI clips; positions are quarter notes from the project start. Everything is
+-- validated before the project is touched, and the track is deleted if the work fails halfway.
+function methods.create_midi_clips(params)
+  local name = params.name
+  if type(name) ~= "string" or #name < 1 or #name > 64 or name:find("%c") then
+    fail("invalid_params", "name must be 1-64 characters without control characters")
+  end
+  local clips = params.clips
+  if type(clips) ~= "table" or #clips < 1 or #clips > MIDI_CLIPS_MAX then
+    fail("invalid_params", "clips must hold 1 to " .. MIDI_CLIPS_MAX .. " entries")
+  end
+  local previous_end = 0
+  local total = 0
+  for i = 1, #clips do
+    local c = clips[i]
+    if type(c) ~= "table" then fail("invalid_params", "each clip must be an object") end
+    local start_qn = number_param(c, "startQn", 0, MIDI_CLIP_START_QN_MAX)
+    local beats = number_param(c, "beats", 1, MIDI_CLIP_BEATS_MAX, true)
+    if start_qn < previous_end - 1e-9 then fail("invalid_params", "clips must be in order and must not overlap") end
+    previous_end = start_qn + beats
+    local notes = c.notes
+    if type(notes) ~= "table" or #notes < 1 or #notes > MIDI_CLIP_NOTES_MAX then
+      fail("invalid_params", "notes must hold 1 to " .. MIDI_CLIP_NOTES_MAX .. " entries")
+    end
+    total = total + #notes
+    if total > MIDI_CLIPS_NOTES_TOTAL_MAX then
+      fail("invalid_params", "at most " .. MIDI_CLIPS_NOTES_TOTAL_MAX .. " notes in total")
+    end
+    for j = 1, #notes do
+      local n = notes[j]
+      if type(n) ~= "table" then fail("invalid_params", "each note must be an object") end
+      local beat = number_param(n, "beat", 0, nil)
+      local length = number_param(n, "length", 0, nil)
+      if length <= 0 then fail("invalid_params", "length must be positive") end
+      if beat + length > beats + 1e-9 then fail("out_of_range", "a note ends after its clip") end
+      number_param(n, "pitch", 0, 127, true)
+      number_param(n, "velocity", 1, 127, true)
+    end
+  end
+  return undoable("create_midi_clips", function()
+    local index = reaper.CountTracks(0)
+    reaper.InsertTrackAtIndex(index, true)
+    local track = reaper.GetTrack(0, index)
+    if not track then fail("internal", "could not create the track") end
+    local function abort(code, message)
+      reaper.DeleteTrack(track)
+      fail(code, message)
+    end
+    reaper.GetSetMediaTrackInfo_String(track, "P_NAME", name, true)
+    local items = array()
+    for i = 1, #clips do
+      local c = clips[i]
+      local item = reaper.CreateNewMIDIItemInProj(track, c.startQn, c.startQn + c.beats, true)
+      local take = item and reaper.GetActiveTake(item)
+      if not take then abort("internal", "Reaper did not create a MIDI item") end
+      for j = 1, #c.notes do
+        local n = c.notes[j]
+        local start_ppq = reaper.MIDI_GetPPQPosFromProjQN(take, c.startQn + n.beat)
+        local end_ppq = reaper.MIDI_GetPPQPosFromProjQN(take, c.startQn + n.beat + n.length)
+        reaper.MIDI_InsertNote(take, false, false, start_ppq, end_ppq, 0, n.pitch, n.velocity, true)
+      end
+      reaper.MIDI_Sort(take)
+      local _, note_count = reaper.MIDI_CountEvts(take)
+      if note_count ~= #c.notes then abort("internal", "a MIDI item does not hold every note") end
+      items[#items + 1] = {
+        id = item_guid(item),
+        positionSec = reaper.GetMediaItemInfo_Value(item, "D_POSITION"),
+        lengthSec = reaper.GetMediaItemInfo_Value(item, "D_LENGTH"),
+        notes = note_count,
+      }
+    end
+    reaper.UpdateArrange()
+    return { track = track_ref(track), items = items }
   end)
 end
 

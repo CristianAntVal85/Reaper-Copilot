@@ -1,0 +1,13 @@
+{
+  "id": "kick-4x4",
+  "description": "Four-on-the-floor kick: one hit on every beat, one bar, on the root note.",
+  "part": "kick",
+  "bars": 1,
+  "octave": 1,
+  "notes": [
+    { "beat": 0, "length": 0.5, "semitones": 0, "velocity": 127 },
+    { "beat": 1, "length": 0.5, "semitones": 0, "velocity": 127 },
+    { "beat": 2, "length": 0.5, "semitones": 0, "velocity": 127 },
+    { "beat": 3, "length": 0.5, "semitones": 0, "velocity": 127 }
+  ]
+}
