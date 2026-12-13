@@ -124,3 +124,13 @@ Con Reaper abierto en una pestaña vacía y `pnpm reaper:bridge`, en una sesión
 5. Se deja el proyecto como quiera el usuario.
 
 Después: `pnpm check:full` y `reviewer`. Sin `reviewer-security` salvo que el diff toque `reaper/bridge/` o `libs/adapters/reaper/`.
+
+## 7. Resultado de la demostración (2026-12-13)
+
+En una pestaña vacía de Reaper, en una sesión MCP en `agent`:
+1. `list_patterns` devuelve `riser-16` y `hardcore-riser`.
+2. `hardcore-2` a 190 BPM y `fill_structure` `hardcore-riser` en `G#`: pista `Riser` con `vital_riser` y 1 item (Build-up, 1 nota de `riser-16`); desfase con la región 0,000 ms.
+3. `verify_task` (objetivo 190 BPM, 16 compases): `duration` 20,2105 s en `pass`. El criterio derivado `tempo` da `fail` (240 BPM): un riser sin golpes no tiene pulso que detectar, y el plan solo exige `duration`.
+4. Script de tramos: A (2 primeros compases) −61,0 dB y centroide 2094 Hz; B (2 últimos) −17,6 dB y 10 048 Hz; B−A +43,3 dB y B/A 4,80 (criterios ≥ 12 dB y ≥ 2).
+5. `analyze_audio`: `peakDb` −4,5 (≤ −1); −13,6 LUFS; `high` −23,8 y `highMid` −24,6 las bandas más fuertes.
+6. Después se llenaron las capas del bombo, el hi-hat y la caja en `G#` para escuchar: pistas `Riser`, `Kick Click`, `Kick Punch`, `Kick Tail`, `Hat` y `Snare`.
