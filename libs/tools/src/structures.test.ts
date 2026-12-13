@@ -33,6 +33,14 @@ describe("loadStructures", () => {
     expect(hardcore?.beatsPerBar).toBe(4);
   });
 
+  it("loads hardcore-2 with 10 sections, 151 bars and three drops", async () => {
+    const structures = await loadStructures(DIR);
+    const hardcore = structures.find((s) => s.id === "hardcore-2");
+    expect(hardcore?.sections).toHaveLength(10);
+    expect(hardcore?.sections.reduce((sum, s) => sum + s.bars, 0)).toBe(151);
+    expect(hardcore?.sections.filter((s) => s.role === "drop")).toHaveLength(3);
+  });
+
   it("fails on an invalid file, malformed JSON or an id that differs from the file name", async () => {
     await expect(loadStructures(await dirWith({ "demo.json": { ...valid, sections: [] } }))).rejects.toThrow(/demo\.json/);
     await expect(loadStructures(await dirWith({ "demo.json": "{nope" }))).rejects.toThrow(/demo\.json/);
