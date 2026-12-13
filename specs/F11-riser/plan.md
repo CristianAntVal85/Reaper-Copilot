@@ -105,7 +105,7 @@ bars: z.number().int().min(1).max(16),
   - `riser-16`, `hardcore-riser` y `vital_riser` (sin medir, y lo dice).
   - Pruebas con los archivos reales: `riser-16` tiene una nota de 64 negras; `hardcore-2` con `hardcore-riser` en `G#`, con `FakeDaw`, da 1 clip (Build-up) con una nota de 64 negras; lo mismo con `hardcore-1`.
   - Hecho cuando: `pnpm check` en verde y `list_patterns` devuelve los datos nuevos.
-- [ ] **T3. `vital_riser` medido** (Reaper real).
+- [x] **T3. `vital_riser` medido** (Reaper real).
   - Primero, que `Envelope 2 Attack` admite 20,2 s.
   - Mide un clip de `riser-16` en G#3 a 190 BPM con el proyecto vacío o en silencio y ajusta los valores por defecto hasta cumplir los criterios 4 y 5; `pnpm presets:measure` da los deltas de `pitch` y `noise` (el de `length` se mide con el clip propio, con dos valores).
   - Hecho cuando: criterios 4 y 5 en el clip, cada knob con su delta en la descripción, el proyecto como estaba y `pnpm check` en verde.

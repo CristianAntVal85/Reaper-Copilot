@@ -1,6 +1,6 @@
 {
   "id": "vital_riser",
-  "description": "PROVISIONAL, not measured yet (values estimated; the measured version replaces this text). Vital synthesizer, riser for the build-up: a saw oscillator plus the white noise of the sample oscillator, both sent to filter 1 (Oscillator 1 Destination and Sample Destination FILTER 1) as a low-pass (Filter 1 Blend -1) that opens while the note sounds (Envelope 2 into Filter 1 Cutoff, Modulation 1) and a pitch that rises (Envelope 2 into oscillator 1 transpose, Modulation 2, amount as the pitch knob). Envelope 1 and Envelope 2 attacks are the length knob and their sustains are 1, so the volume and the rise grow for the whole note. It is an instrument: put it first on its own MIDI track, before any FX preset. Meant for one long note (riser-16, G#3, MIDI 56, 16 bars). length is in seconds: bars x 4 x 60 / BPM (16 bars at 190 BPM = 20.2 s; the clip must be at least that long).",
+  "description": "Vital synthesizer, riser for the build-up: a saw oscillator plus the white noise of the sample oscillator, both sent to filter 1 (Oscillator 1 Destination and Sample Destination FILTER 1) as a low-pass (Filter 1 Blend 0, Filter 1 Cutoff 30) that opens while the note sounds (Envelope 2 into Filter 1 Cutoff, Modulation 1 amount 0.6) and a pitch that rises (Envelope 2 into oscillator 1 transpose, Modulation 2, amount as the pitch knob), with 4 unison voices and Vital's distortion (drive 3 dB). Envelope 1 and Envelope 2 attacks are the length knob (Envelope 2 Attack shows 20.2 secs, so Vital reaches the 16 bars of a build at 190 BPM) and their sustains are 1, so the volume and the rise grow for the whole note and the riser stops dead at the end of the item. It is an instrument: put it first on its own MIDI track, before any FX preset. Use one long note that covers the section (riser-16: G#3, MIDI 56, 16 bars, length 64 beats). length is in seconds: bars x 4 x 60 / BPM (16 bars at 190 BPM = 20.2 s; for another tempo or length change the knob and make the note at least that long). A 16-bar clip (one note, pitch 56, velocity 100, 64 beats) at 190 BPM rendered 20.21 s and measured bands.highMid -24.7, high -23.8 (strongest at the end), mid -28.4, lowMid -42.0, bass -43.5, sub -50.2, integratedLufs -13.7, peakDb -4.1, crestFactorDb 17.4; the first 2 bars have RMS -60.6 dB and spectral centroid 2055 Hz, the last 2 bars -17.6 dB and 10031 Hz: +43.0 dB and centroid x4.9 (criterion: at least +12 dB and x2). Renders change a little each time. The fixed clip of presets:measure (4 bars at 120 BPM) only covers the first 8 s of a 20 s rise, so there the riser is almost silent (integratedLufs -120) and its deltas are not meaningful; the deltas below come from the 16-bar clip at 190 BPM, each knob alone against the defaults. length 10->20.2 s: B-A from +31.2 to +43.2 dB, centroid ratio B/A 3.8 to 4.9, integratedLufs from -9.8 to -13.6, peakDb -3.3 to -4.1 (a shorter rise has reached full level by the end and is louder overall, but it ends before a 16-bar build). pitch 0->1: B-A +43.6 to +40.2 dB, B/A 4.66 to 4.95, peakDb from -4.7 to -8.7, bands.bass from -25.3 to -44.0 (with pitch 0 the saw does not move and its fundamental stays in the bass band; a higher value moves the tone up and out of it), bands.high from -24.6 to -23.3. noise 0->1: integratedLufs +6.0 dB (-15.5 to -9.5), peakDb from -7.0 to -0.7 (above the -1 dB limit at the maximum), B-A +41.0 to +45.6 dB, B/A 5.55 to 4.27, bands.high +13.6 dB, bands.highMid +4.3 dB, bands.bass +44.9 dB (the noise carries the low end that the saw loses when it rises), centroid of the first 2 bars 1540 to 2420 Hz.",
   "fx": [
     {
       "plugin": "Vital (Vital Audio)",
@@ -21,7 +21,7 @@
       },
       "params": {
         "Volume": {
-          "value": 0
+          "value": -2
         },
         "Oscillator 1 Unison Voices": {
           "value": 4
@@ -45,7 +45,7 @@
           "option": "On"
         },
         "Filter 1 Blend": {
-          "value": -1
+          "value": 0
         },
         "Filter 1 Cutoff": {
           "value": 30
