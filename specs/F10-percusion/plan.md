@@ -109,7 +109,7 @@ export const PATTERN_PARTS = ["kick", "bass", "hat", "snare"] as const;
   - Los seis archivos de datos de la sección 2; los presets sin medir y dicho en su descripción.
   - Pruebas con los archivos reales: `snare-roll` tiene 60 notas y ninguna acaba después de 16 negras; `hat-offbeat` no tiene ninguna nota en un tiempo entero; `hardcore-2` con `hardcore-hat` en `G#`, con `FakeDaw`, da 3 clips (los drops) y con `hardcore-snare` da 1 (Build-up).
   - Hecho cuando: `pnpm check` en verde y `pnpm mcp:call list_patterns '{}'` devuelve los patrones y arreglos nuevos.
-- [ ] **T3. `vital_hat_open` medido** (Reaper real).
+- [x] **T3. `vital_hat_open` medido** (Reaper real).
   - Comprueba primero que el ruido suena (render no silencioso) y llega al filtro.
   - Hecho cuando: con los valores por defecto, `bands.high` o `bands.highMid` es la banda más fuerte, `bands.sub` y `bands.bass` quedan ≥ 30 dB por debajo y `peakDb` ≤ −1; un clip de `hat-offbeat` a 190 BPM cumple lo mismo; cada knob tiene su delta en la descripción; el proyecto queda como estaba; `pnpm check` en verde.
 - [ ] **T4. `vital_snare` medido** (Reaper real).
