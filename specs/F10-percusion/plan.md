@@ -123,10 +123,20 @@ export const PATTERN_PARTS = ["kick", "bass", "hat", "snare"] as const;
 
 Con Reaper abierto en una pestaña vacía y `pnpm reaper:bridge`, en una sesión MCP en `agent`:
 1. `list_patterns`: patrones y arreglos de bombo, bajo, hi-hat y caja.
-2. `set_tempo` 190, `create_song_structure` `hardcore-2`, `fill_structure` con las tres capas del bombo, `hardcore-hat` y `hardcore-snare`, todo en `G#`: pistas alineadas con las regiones.
-3. Render del Drop 1 del hi-hat y del Build-up de la caja, `analyze_audio` y `verify_task`: criterios 3 y 4.
-4. `undo_last` × `undoSteps` de la caja: solo se va `Snare`.
+2. `set_tempo` 190, `create_song_structure` `hardcore-2`, `fill_structure` con `hardcore-hat` y `hardcore-snare` en `G#`: pistas alineadas con las regiones.
+3. Render del Drop 1 del hi-hat y del Build-up de la caja, `analyze_audio` y `verify_task`: criterios 3 y 4. Se renderiza **antes** de llenar el bombo, porque `render_selection` renderiza la mezcla maestra: con el bombo puesto, su sub entra en el render (en la primera ejecución, `bands.sub` −3,4 dB en el hi-hat).
+3b. `fill_structure` con las tres capas del bombo en `G#`.
+4. `undo_last` × `undoSteps` de la caja: solo se va `Snare` (después se vuelve a llenar para escuchar).
 5. El usuario escucha bombo, hi-hat y caja juntos y los compara de oído con la referencia.
 6. Se deja el proyecto vacío.
 
 Después: `pnpm check:full` y `reviewer`. Sin `reviewer-security` salvo que el diff toque `reaper/bridge/` o `libs/adapters/reaper/`.
+
+## 7. Resultado de la demostración (2026-12-13)
+
+- `list_patterns`: 8 patrones y 7 arreglos, con los nuevos.
+- Hi-hat: items en Drop 1, 2 y 3; caja: item en Build-up; desfase máximo item/región 0,000 ms.
+- Drop 1 del hi-hat: `bands.high` −31,3 (la más fuerte), `highMid` −33,0, `bass` −78,5, `sub` −99,4; −25,8 LUFS, pico −10,6 dB. `verify_task`: `duration` 20,2105 s y `tempo` 190,05 en `pass`.
+- Build-up de la caja: `bands.highMid` −18,7 (la más fuerte), `mid` −18,9, `sub` −72,1 (53 dB por debajo); −13,5 LUFS, pico −2,2 dB.
+- `undo_last` × 2 tras la caja: `apply_fx_chain` y `create_midi_clips`; queda solo `Hat`.
+- Proyecto final para escuchar: `Hat`, `Kick Click`, `Kick Punch`, `Kick Tail` y `Snare` en G# a 190 BPM.
