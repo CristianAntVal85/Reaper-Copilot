@@ -220,7 +220,7 @@ export const PATTERN_PARTS = ["kick", "bass"] as const;
     - `bass-offbeat` no tiene ninguna nota en un tiempo entero.
     - `hardcore-1` con `hardcore-bass` en `F`, con `FakeDaw`, da 5 clips en las mismas secciones que `hardcore-kick`.
   - Hecho cuando: `pnpm check` en verde y `pnpm mcp:call list_patterns '{}'` devuelve los 5 patrones y los 2 arreglos.
-- [ ] **T3. Preset `vital_hardcore_bass` medido** (Reaper real, proyecto vacío).
+- [x] **T3. Preset `vital_hardcore_bass` medido** (Reaper real, proyecto vacío).
   - Construye el estado: sierra, `env_2 → filter_1_cutoff`, `Envelope 1` corto y distorsión.
   - Mide con `pnpm presets:measure vital_hardcore_bass` y con un clip de `bass-rolling` en F2 a 190 BPM.
   - Hecho cuando:
