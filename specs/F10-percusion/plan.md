@@ -102,7 +102,7 @@ export const PATTERN_PARTS = ["kick", "bass", "hat", "snare"] as const;
 
 ## 5. Tareas
 
-- [ ] **T1. Partes `hat` y `snare`.**
+- [x] **T1. Partes `hat` y `snare`.**
   - `PATTERN_PARTS` con `hat` y `snare`. Pruebas: se aceptan un patrón y un arreglo de cada parte; un arreglo `hat` que cita un patrón `snare` falla al cargar; una parte desconocida sigue fallando.
   - Hecho cuando: `pnpm check` en verde.
 - [ ] **T2. Patrones, arreglos y presets provisionales.**

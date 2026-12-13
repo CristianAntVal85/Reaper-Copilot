@@ -107,6 +107,18 @@ describe("loadArrangements", () => {
       loadArrangements(await dirWith({ "bass-demo.json": { ...bassArrangement, roles: { drop: "demo" } } }), [pattern as never], presets),
     ).rejects.toMatchObject({ message: "invalid arrangement file bass-demo.json" });
   });
+
+  it("accepts hat and snare, and rejects a hat arrangement citing a snare pattern", async () => {
+    const presets = await loadPresets(path.join(ROOT, "presets"));
+    const hatPattern = { ...pattern, id: "hat-demo", part: "hat" };
+    const snarePattern = { ...pattern, id: "snare-demo", part: "snare" };
+    const hatArrangement = { ...arrangement, id: "hat-demo", part: "hat", trackName: "Hat", presets: ["vital_bass"], roles: { drop: "hat-demo" } };
+    await expect(loadPatterns(await dirWith({ "hat-demo.json": hatPattern, "snare-demo.json": snarePattern }))).resolves.toHaveLength(2);
+    await expect(loadArrangements(await dirWith({ "hat-demo.json": hatArrangement }), [hatPattern as never, snarePattern as never], presets)).resolves.toHaveLength(1);
+    await expect(
+      loadArrangements(await dirWith({ "hat-demo.json": { ...hatArrangement, roles: { drop: "snare-demo" } } }), [hatPattern as never, snarePattern as never], presets),
+    ).rejects.toMatchObject({ message: "invalid arrangement file hat-demo.json" });
+  });
 });
 
 describe("list_patterns", () => {
