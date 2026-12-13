@@ -109,7 +109,7 @@ bars: z.number().int().min(1).max(16),
   - Primero, que `Envelope 2 Attack` admite 20,2 s.
   - Mide un clip de `riser-16` en G#3 a 190 BPM con el proyecto vacío o en silencio y ajusta los valores por defecto hasta cumplir los criterios 4 y 5; `pnpm presets:measure` da los deltas de `pitch` y `noise` (el de `length` se mide con el clip propio, con dos valores).
   - Hecho cuando: criterios 4 y 5 en el clip, cada knob con su delta en la descripción, el proyecto como estaba y `pnpm check` en verde.
-- [ ] **T4. Documentos.**
+- [x] **T4. Documentos.**
   - Documento maestro v2.19: 5.2 (ampliación: riser, parte `fx`, patrones de hasta 16 compases), 5.3, 7 (`bars` 1-16, `part` con `fx`, datos nuevos) y 13 (criterio de salida de F11).
   - `CHANGELOG.md` y `estado.md` (≤ 30 líneas).
   - Hecho cuando: `grep` no encuentra «`bars` (1-4)» como estado actual, y `pnpm check` en verde.
