@@ -1,0 +1,18 @@
+{
+  "id": "hardcore-2",
+  "description": "Hardcore at about 190 BPM, long kick section, three drops",
+  "beatsPerBar": 4,
+  "suggestedBpm": 190,
+  "sections": [
+    { "name": "Intro", "bars": 8, "role": "intro" },
+    { "name": "Kick section", "bars": 32, "role": "groove" },
+    { "name": "Break", "bars": 8, "role": "breakdown" },
+    { "name": "Build-up", "bars": 16, "role": "build" },
+    { "name": "Drop 1", "bars": 16, "role": "drop" },
+    { "name": "Breakdown 1", "bars": 20, "role": "breakdown" },
+    { "name": "Drop 2", "bars": 16, "role": "drop" },
+    { "name": "Breakdown 2", "bars": 8, "role": "breakdown" },
+    { "name": "Drop 3", "bars": 20, "role": "drop" },
+    { "name": "Outro", "bars": 7, "role": "outro" }
+  ]
+}

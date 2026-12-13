@@ -1,0 +1,84 @@
+{
+  "id": "vital_kick_tail",
+  "description": "Vital synthesizer, kick tail layer: a sine tuned to the note with a small pitch fall at the start (Envelope 2 decay 0.03) and Envelope 1 decay and release set together by length, so the body rings past the short kick notes, then Vital's distortion. It is an instrument: put it first on its own MIDI track, before any FX preset, with the same notes as the kick (around F1); pair it with vital_kick_click for the attack. With the defaults (clip A1, C2, E2 eighths at 120 BPM) bands.bass is the strongest band (-12.1 dB; sub -16.4, lowMid -30.5, mid -42.4, highMid -79.6), integratedLufs -13.4, peakDb -6.1, crestFactorDb 7.6; a 4-bar kick-4x4 clip in F1 at 190 BPM measured bands.sub strongest (-12.3; bass -20.7), integratedLufs -16.4, peakDb -6.1, and the same clip through eq_sub_boost and distortion_hard (the hardcore-kick-tail chain) measured bands.sub -2.9, bass -13.7, mid -36.8, integratedLufs -7.6 and peakDb -0.3 (the limiter of distortion_hard sets that level). length 0.1->0.6 s: bands.sub +12.3 dB, bands.bass +6.5 dB, integratedLufs +6.9 dB, crestFactorDb from 12.3 to 4.7; pitch 0->0.5: bands.lowMid +13.9 dB, bands.mid +27.8 dB, bands.highMid +39.7 dB (a higher value adds its own click), integratedLufs +0.8 dB; drive 0->20 dB: integratedLufs +12.9 dB, peakDb from -12.7 to -6.0, bands.mid +25.2 dB, bands.highMid +14.6 dB, crestFactorDb from 11.6 to 5.3.",
+  "fx": [
+    {
+      "plugin": "Vital (Vital Audio)",
+      "state": {
+        "wavetables": {
+          "osc1": "sine"
+        },
+        "modulations": [
+          {
+            "source": "env_2",
+            "destination": "osc_1_transpose"
+          }
+        ]
+      },
+      "params": {
+        "Volume": {
+          "value": -6
+        },
+        "Oscillator 1 Unison Voices": {
+          "value": 1
+        },
+        "Filter 1 Switch": {
+          "option": "Off"
+        },
+        "Distortion Switch": {
+          "option": "On"
+        },
+        "Distortion Drive": {
+          "knob": "drive"
+        },
+        "Envelope 1 Attack": {
+          "value": 0.002
+        },
+        "Envelope 1 Decay": {
+          "knob": "length"
+        },
+        "Envelope 1 Sustain": {
+          "value": 0
+        },
+        "Envelope 1 Release": {
+          "knob": "length"
+        },
+        "Envelope 2 Attack": {
+          "value": 0
+        },
+        "Envelope 2 Decay": {
+          "value": 0.03
+        },
+        "Envelope 2 Sustain": {
+          "value": 0
+        },
+        "Modulation 1 Amount": {
+          "knob": "pitch"
+        }
+      }
+    }
+  ],
+  "knobs": {
+    "length": {
+      "description": "Length of the tail: Envelope 1 decay and release",
+      "unit": "s",
+      "min": 0.1,
+      "max": 0.6,
+      "default": 0.3
+    },
+    "pitch": {
+      "description": "Small pitch fall at the start of the tail (1 is +48 semitones); keep it low, the click layer gives the attack",
+      "unit": "amount",
+      "min": 0,
+      "max": 0.5,
+      "default": 0.15
+    },
+    "drive": {
+      "description": "Vital distortion drive; more is harder and louder",
+      "unit": "dB",
+      "min": 0,
+      "max": 20,
+      "default": 14
+    }
+  }
+}
