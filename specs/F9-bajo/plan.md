@@ -205,7 +205,7 @@ export const PATTERN_PARTS = ["kick", "bass"] as const;
 
 ## 5. Tareas
 
-- [ ] **T1. Parte `bass` y error `track_exists`.**
+- [x] **T1. Parte `bass` y error `track_exists`.**
   - `PATTERN_PARTS` con `bass`. Pruebas: se acepta un patrón y un arreglo `bass`, y un arreglo `bass` que cita un patrón `kick` falla al cargar.
   - `track_exists` en `errors.ts` y en las pruebas que enumeran los códigos.
   - `fill_structure` comprueba la pista. Pruebas con `FakeDaw`:

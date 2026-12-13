@@ -70,6 +70,18 @@ describe("loadArrangements", () => {
     await check({ ...arrangement, presets: ["eq_lowcut"] }, /not an instrument/);
     await expect(loadArrangements(await dirWith({ "demo.json": arrangement }), [pattern as never], presets)).resolves.toHaveLength(1);
   });
+
+  it("accepts a bass pattern and arrangement, and rejects a bass arrangement citing a kick pattern", async () => {
+    const presets = await loadPresets(path.join(ROOT, "presets"));
+    const bassPattern = { ...pattern, id: "bass-demo", part: "bass" };
+    const bassArrangement = { ...arrangement, id: "bass-demo", part: "bass", trackName: "Bass", presets: ["vital_bass"], roles: { drop: "bass-demo" } };
+    const dir = await dirWith({ "bass-demo.json": bassPattern });
+    await expect(loadPatterns(dir)).resolves.toHaveLength(1);
+    await expect(loadArrangements(await dirWith({ "bass-demo.json": bassArrangement }), [bassPattern as never], presets)).resolves.toHaveLength(1);
+    await expect(
+      loadArrangements(await dirWith({ "bass-demo.json": { ...bassArrangement, roles: { drop: "demo" } } }), [pattern as never], presets),
+    ).rejects.toMatchObject({ message: "invalid arrangement file bass-demo.json" });
+  });
 });
 
 describe("list_patterns", () => {

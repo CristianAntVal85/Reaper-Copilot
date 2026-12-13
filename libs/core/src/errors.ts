@@ -21,6 +21,7 @@ export const COPILOT_ERROR_CODES = [
   "task_not_found",
   "regions_exist",
   "structure_mismatch",
+  "track_exists",
 ] as const;
 
 export type CopilotErrorCode = (typeof COPILOT_ERROR_CODES)[number];
