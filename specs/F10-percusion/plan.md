@@ -112,7 +112,7 @@ export const PATTERN_PARTS = ["kick", "bass", "hat", "snare"] as const;
 - [x] **T3. `vital_hat_open` medido** (Reaper real).
   - Comprueba primero que el ruido suena (render no silencioso) y llega al filtro.
   - Hecho cuando: con los valores por defecto, `bands.high` o `bands.highMid` es la banda más fuerte, `bands.sub` y `bands.bass` quedan ≥ 30 dB por debajo y `peakDb` ≤ −1; un clip de `hat-offbeat` a 190 BPM cumple lo mismo; cada knob tiene su delta en la descripción; el proyecto queda como estaba; `pnpm check` en verde.
-- [ ] **T4. `vital_snare` medido** (Reaper real).
+- [x] **T4. `vital_snare` medido** (Reaper real).
   - Hecho cuando: con un clip de `snare-roll` en G#3 a 190 BPM, `bands.mid` o `bands.highMid` es la banda más fuerte, `bands.sub` queda ≥ 25 dB por debajo y `peakDb` ≤ −1; cada knob tiene su delta (de `presets:measure`) en la descripción; el proyecto queda como estaba; `pnpm check` en verde.
 - [ ] **T5. Documentos.**
   - Documento maestro v2.18: 5.2 (ampliación: `hat` y `snare`, ruido de Vital sin muestras importadas; y las capas del bombo y `hardcore-2`), 5.3, 7 (`part` con `hat` y `snare`, datos nuevos, `fill_structure` «cada llamada llena una parte») y 13 (criterio de salida de F10).

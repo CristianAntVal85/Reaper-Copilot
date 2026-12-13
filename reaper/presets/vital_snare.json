@@ -1,6 +1,6 @@
 {
   "id": "vital_snare",
-  "description": "NOT MEASURED YET (provisional). Vital synthesizer, snare: a triangle body whose pitch falls quickly (Envelope 2 decay 0.03 into oscillator 1 transpose) plus the white noise of the sample oscillator, with a short amplitude envelope (Envelope 1 attack 0, sustain 0, decay as the length knob) and Vital's distortion. It is an instrument: put it first on its own MIDI track; the sample does not follow the key.",
+  "description": "Vital synthesizer, snare: a triangle body whose pitch falls quickly (Envelope 2 decay 0.03 into oscillator 1 transpose, Modulation 1 amount 0.5) plus the white noise of the sample oscillator, with a short amplitude envelope (Envelope 1 attack 0, sustain 0, decay as the length knob) and Vital's distortion. It is an instrument: put it first on its own MIDI track, before any FX preset. Sample Keytrack is off, so the noise does not follow the key; the body does, and the preset is meant for the octave of snare-roll (G#3, MIDI 56). A 4-bar snare-roll clip (60 notes, pitch 56, velocity 70 to 127) at 190 BPM measured bands.mid -19.7 (strongest), highMid -23.0, lowMid -23.0, high -22.1, bass -26.5, sub -42.5 (22.8 dB below mid), integratedLufs -13.7, peakDb -2.7, crestFactorDb 15.5; the render changes a little each time (about 0.4 dB in peak). With the defaults the fixed clip of presets:measure (A1, C2, E2 eighths at 120 BPM, low notes) puts the body in the low end: bands.bass -23.6 is the strongest, then high -26.0, mid -27.0, lowMid -27.5, highMid -31.1, sub -32.0, integratedLufs -18.5, peakDb -3.7, crestFactorDb 18.4. length 0.05->0.4 s: integratedLufs +8.4 dB (-22.9 to -14.5), bands.sub +28.0 dB, bands.bass +13.9 dB, bands.highMid +9.9 dB, bands.high +9.2 dB, crestFactorDb from 23.8 to 14.2 (a longer decay is louder and carries much more low end); noise 0->1: integratedLufs +8.3 dB (-21.6 to -13.3), bands.high +35.5 dB, bands.highMid +22.9 dB, peakDb from -7.0 to -0.7, bands.sub and bands.mid unchanged (it adds the hiss on top and nothing below); drive 0->20 dB: integratedLufs +12.4 dB (-21.9 to -9.5), peakDb from -6.3 to 0.0, bands.sub +16.3 dB, bands.bass +13.5 dB, bands.mid +9.5 dB, bands.high +13.0 dB, crestFactorDb from 19.3 to 12.9 (it raises everything and clips at the top).",
   "fx": [
     {
       "plugin": "Vital (Vital Audio)",
@@ -17,7 +17,7 @@
       },
       "params": {
         "Volume": {
-          "value": -3
+          "value": -4.0
         },
         "Oscillator 1 Unison Voices": {
           "value": 1
@@ -80,14 +80,14 @@
       "unit": "",
       "min": 0,
       "max": 1,
-      "default": 0.7
+      "default": 0.4
     },
     "drive": {
       "description": "Vital distortion drive",
       "unit": "dB",
       "min": 0,
       "max": 20,
-      "default": 6
+      "default": 4.0
     }
   }
 }
