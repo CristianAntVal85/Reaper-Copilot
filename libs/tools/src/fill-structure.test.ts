@@ -81,6 +81,21 @@ describe("fill_structure", () => {
     expect((await daw.getProjectState()).tracks).toHaveLength(1);
   });
 
+  it("fills hardcore-1 with the real hardcore-bass in the same sections as the kick, first note 41 in F", async () => {
+    const { daw, ctx } = await laidOut();
+    const kick = await run({ structure: "hardcore-1", arrangement: "hardcore-kick", root: "F" }, ctx);
+    const bass = await run({ structure: "hardcore-1", arrangement: "hardcore-bass", root: "F" }, ctx);
+    const sounding = (o: typeof kick) => o.sections.filter((s) => s.source !== "silent").map((s) => [s.name, s.startSec, s.endSec]);
+    expect(sounding(bass)).toHaveLength(5);
+    expect(sounding(bass)).toEqual(sounding(kick));
+    expect(bass.presets).toEqual(["vital_hardcore_bass"]);
+    const calls = daw.calls.filter((c) => c.method === "createMidiClips");
+    const clips = (calls[1]?.args[0] as { name: string; clips: { notes: { pitch: number }[] }[] });
+    expect(clips.name).toBe("Bass");
+    expect(clips.clips).toHaveLength(5);
+    expect(clips.clips[0]?.notes[0]?.pitch).toBe(41);
+  });
+
   it("fills hardcore-1 with the kick: 5 clips aligned with the regions, first note 29 in F", async () => {
     const { daw, ctx } = await laidOut();
     const out = await run({ structure: "hardcore-1", arrangement: "hardcore-kick", root: "F" }, ctx);

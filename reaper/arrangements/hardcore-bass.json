@@ -1,0 +1,19 @@
+{
+  "id": "hardcore-bass",
+  "description": "Bass for the hardcore-1 structure, in the same sections as hardcore-kick: off-beat in groove and outro, long notes in build, rolling in drop, silent in the other roles.",
+  "part": "bass",
+  "trackName": "Bass",
+  "presets": [
+    "vital_hardcore_bass"
+  ],
+  "roles": {
+    "groove": "bass-offbeat",
+    "build": "bass-long",
+    "drop": "bass-rolling",
+    "outro": "bass-offbeat",
+    "intro": null,
+    "pre_drop": null,
+    "breakdown": null,
+    "bridge": null
+  }
+}

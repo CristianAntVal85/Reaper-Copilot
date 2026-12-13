@@ -1,0 +1,297 @@
+{
+  "id": "bass-rolling",
+  "description": "Rolling bass: three sixteenth notes between kick hits (beat + 0.25, + 0.5 and + 0.75), accented on the middle one (120 over 100); nothing on the beats. Four bars on the line i-i-VI-VII (0, 0, -4, -2 semitones; in F: F, F, Db, Eb), octave 2 (F2 = MIDI 41).",
+  "part": "bass",
+  "bars": 4,
+  "octave": 2,
+  "notes": [
+    {
+      "beat": 0.25,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 100
+    },
+    {
+      "beat": 0.5,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 120
+    },
+    {
+      "beat": 0.75,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 100
+    },
+    {
+      "beat": 1.25,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 100
+    },
+    {
+      "beat": 1.5,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 120
+    },
+    {
+      "beat": 1.75,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 100
+    },
+    {
+      "beat": 2.25,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 100
+    },
+    {
+      "beat": 2.5,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 120
+    },
+    {
+      "beat": 2.75,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 100
+    },
+    {
+      "beat": 3.25,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 100
+    },
+    {
+      "beat": 3.5,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 120
+    },
+    {
+      "beat": 3.75,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 100
+    },
+    {
+      "beat": 4.25,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 100
+    },
+    {
+      "beat": 4.5,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 120
+    },
+    {
+      "beat": 4.75,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 100
+    },
+    {
+      "beat": 5.25,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 100
+    },
+    {
+      "beat": 5.5,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 120
+    },
+    {
+      "beat": 5.75,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 100
+    },
+    {
+      "beat": 6.25,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 100
+    },
+    {
+      "beat": 6.5,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 120
+    },
+    {
+      "beat": 6.75,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 100
+    },
+    {
+      "beat": 7.25,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 100
+    },
+    {
+      "beat": 7.5,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 120
+    },
+    {
+      "beat": 7.75,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 100
+    },
+    {
+      "beat": 8.25,
+      "length": 0.25,
+      "semitones": -4,
+      "velocity": 100
+    },
+    {
+      "beat": 8.5,
+      "length": 0.25,
+      "semitones": -4,
+      "velocity": 120
+    },
+    {
+      "beat": 8.75,
+      "length": 0.25,
+      "semitones": -4,
+      "velocity": 100
+    },
+    {
+      "beat": 9.25,
+      "length": 0.25,
+      "semitones": -4,
+      "velocity": 100
+    },
+    {
+      "beat": 9.5,
+      "length": 0.25,
+      "semitones": -4,
+      "velocity": 120
+    },
+    {
+      "beat": 9.75,
+      "length": 0.25,
+      "semitones": -4,
+      "velocity": 100
+    },
+    {
+      "beat": 10.25,
+      "length": 0.25,
+      "semitones": -4,
+      "velocity": 100
+    },
+    {
+      "beat": 10.5,
+      "length": 0.25,
+      "semitones": -4,
+      "velocity": 120
+    },
+    {
+      "beat": 10.75,
+      "length": 0.25,
+      "semitones": -4,
+      "velocity": 100
+    },
+    {
+      "beat": 11.25,
+      "length": 0.25,
+      "semitones": -4,
+      "velocity": 100
+    },
+    {
+      "beat": 11.5,
+      "length": 0.25,
+      "semitones": -4,
+      "velocity": 120
+    },
+    {
+      "beat": 11.75,
+      "length": 0.25,
+      "semitones": -4,
+      "velocity": 100
+    },
+    {
+      "beat": 12.25,
+      "length": 0.25,
+      "semitones": -2,
+      "velocity": 100
+    },
+    {
+      "beat": 12.5,
+      "length": 0.25,
+      "semitones": -2,
+      "velocity": 120
+    },
+    {
+      "beat": 12.75,
+      "length": 0.25,
+      "semitones": -2,
+      "velocity": 100
+    },
+    {
+      "beat": 13.25,
+      "length": 0.25,
+      "semitones": -2,
+      "velocity": 100
+    },
+    {
+      "beat": 13.5,
+      "length": 0.25,
+      "semitones": -2,
+      "velocity": 120
+    },
+    {
+      "beat": 13.75,
+      "length": 0.25,
+      "semitones": -2,
+      "velocity": 100
+    },
+    {
+      "beat": 14.25,
+      "length": 0.25,
+      "semitones": -2,
+      "velocity": 100
+    },
+    {
+      "beat": 14.5,
+      "length": 0.25,
+      "semitones": -2,
+      "velocity": 120
+    },
+    {
+      "beat": 14.75,
+      "length": 0.25,
+      "semitones": -2,
+      "velocity": 100
+    },
+    {
+      "beat": 15.25,
+      "length": 0.25,
+      "semitones": -2,
+      "velocity": 100
+    },
+    {
+      "beat": 15.5,
+      "length": 0.25,
+      "semitones": -2,
+      "velocity": 120
+    },
+    {
+      "beat": 15.75,
+      "length": 0.25,
+      "semitones": -2,
+      "velocity": 100
+    }
+  ]
+}

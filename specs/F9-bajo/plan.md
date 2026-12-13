@@ -213,7 +213,7 @@ export const PATTERN_PARTS = ["kick", "bass"] as const;
     - Con una pista ` bass ` ya puesta, falla con `track_exists` sin llamar a `createMidiClips`.
     - Se actualiza la descripción.
   - Hecho cuando: `pnpm check` en verde.
-- [ ] **T2. Patrones, arreglo y preset provisional.**
+- [x] **T2. Patrones, arreglo y preset provisional.**
   - Los cinco archivos de datos de la sección 2. El preset va sin medir y lo dice.
   - Pruebas con los archivos reales (`loadPatterns` y `loadArrangements` sobre `reaper/`):
     - 16 compases de `bass-rolling` en `F` dan 192 notas y la primera es 41.
