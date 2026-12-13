@@ -41,7 +41,61 @@ async function laidOut() {
   return s;
 }
 
+const bassPattern = { id: "bass-demo", description: "d", part: "bass", bars: 1, octave: 2, notes: [{ beat: 0.5, length: 0.5, semitones: 0, velocity: 100 }] };
+const bassArrangement = {
+  id: "bass-demo",
+  description: "d",
+  part: "bass",
+  trackName: "Bass",
+  presets: ["vital_bass"],
+  roles: { groove: "bass-demo", drop: "bass-demo" },
+};
+
+async function withBass() {
+  const s = await laidOut();
+  const ctx: ToolContext = {
+    ...s.ctx,
+    patterns: [...(s.ctx.patterns ?? []), bassPattern as never],
+    arrangements: [...(s.ctx.arrangements ?? []), bassArrangement as never],
+  };
+  return { daw: s.daw, ctx };
+}
+
 describe("fill_structure", () => {
+  it("creates the bass track when a Kick track already exists", async () => {
+    const { daw, ctx } = await withBass();
+    await run({ structure: "hardcore-1", arrangement: "hardcore-kick" }, ctx);
+    const out = await run({ structure: "hardcore-1", arrangement: "bass-demo", root: "F" }, ctx);
+    expect(out.track.name).toBe("Bass");
+    expect((await daw.getProjectState()).tracks.map((t) => t.name)).toEqual(["Kick", "Bass"]);
+  });
+
+  it("fails with track_exists, ignoring case and spaces, without creating anything", async () => {
+    const { daw, ctx } = await withBass();
+    await daw.createMidiClips({ name: " bass ", clips: [{ startQn: 0, beats: 4, notes: [{ beat: 0, length: 1, pitch: 40 }] }] });
+    await expect(run({ structure: "hardcore-1", arrangement: "bass-demo" }, ctx)).rejects.toMatchObject({
+      code: "track_exists",
+      message: expect.stringContaining("bass"),
+    });
+    expect(daw.calls.filter((c) => c.method === "createMidiClips")).toHaveLength(1);
+    expect((await daw.getProjectState()).tracks).toHaveLength(1);
+  });
+
+  it("fills hardcore-1 with the real hardcore-bass in the same sections as the kick, first note 41 in F", async () => {
+    const { daw, ctx } = await laidOut();
+    const kick = await run({ structure: "hardcore-1", arrangement: "hardcore-kick", root: "F" }, ctx);
+    const bass = await run({ structure: "hardcore-1", arrangement: "hardcore-bass", root: "F" }, ctx);
+    const sounding = (o: typeof kick) => o.sections.filter((s) => s.source !== "silent").map((s) => [s.name, s.startSec, s.endSec]);
+    expect(sounding(bass)).toHaveLength(5);
+    expect(sounding(bass)).toEqual(sounding(kick));
+    expect(bass.presets).toEqual(["vital_hardcore_bass"]);
+    const calls = daw.calls.filter((c) => c.method === "createMidiClips");
+    const clips = (calls[1]?.args[0] as { name: string; clips: { notes: { pitch: number }[] }[] });
+    expect(clips.name).toBe("Bass");
+    expect(clips.clips).toHaveLength(5);
+    expect(clips.clips[0]?.notes[0]?.pitch).toBe(41);
+  });
+
   it("fills hardcore-1 with the kick: 5 clips aligned with the regions, first note 29 in F", async () => {
     const { daw, ctx } = await laidOut();
     const out = await run({ structure: "hardcore-1", arrangement: "hardcore-kick", root: "F" }, ctx);
@@ -166,6 +220,7 @@ describe("fill_structure", () => {
     expect(out.sections[0]).toMatchObject({ name: "A", source: "silent", notes: 0 });
     expect(out.sections[0]?.itemId).toBeUndefined();
     expect(out.sections[1]).toMatchObject({ name: "B", source: "inline" });
+    for (let i = 0; i < out.undoSteps; i += 1) await undoLast.handler({}, ctx);
     await expect(run({ structure: "tiny", arrangement: "hardcore-kick", sections: { A: late, B: late } }, withTiny)).rejects.toMatchObject({
       code: "out_of_range",
     });

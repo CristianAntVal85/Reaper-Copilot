@@ -32,9 +32,10 @@ export const fillStructure = defineTool({
     "root (default A) is the note the pattern semitones count from. sections (optional, at most 32) overrides single sections by name: " +
     '{"pattern": id} uses another pattern, {"pattern": null} silences it, and an object {bars, octave, notes: [{beat, length, semitones, velocity?}]} plays your own notes (the same shape as a pattern). ' +
     "The project regions must match the structure (same names, order and positions at the project tempo), otherwise it fails with structure_mismatch and changes nothing; " +
+    "if the project already has a track named like the arrangement's track (ignoring case and surrounding spaces) it fails with track_exists and changes nothing: undo or rename that track; " +
     "a section name that is not in the structure, an unknown id or a result with no clip at all fails with out_of_range. " +
     "Returns {structure, arrangement, root, tempo, track, sections: [{name, role, source, pattern?, itemId?, startSec?, endSec?, notes}], presets, undoSteps}: " +
-    "call undo_last undoSteps times to remove it all. It does not fill over an existing track: undo and fill again.",
+    "call undo_last undoSteps times to remove it all. It never fills over an existing track.",
   risk: "write",
   inputSchema: z.strictObject({
     structure: z.string().min(1).max(40),
@@ -88,8 +89,16 @@ export const fillStructure = defineTool({
       return pattern;
     };
 
-    const { tempo, regions } = await daw.getProjectState();
+    const { tempo, regions, tracks } = await daw.getProjectState();
     checkRegions(structure, regions, tempo);
+    const wanted = arrangement.trackName.trim().toLowerCase();
+    const existing = tracks.find((t) => t.name.trim().toLowerCase() === wanted);
+    if (existing) {
+      throw new CopilotError(
+        "track_exists",
+        `the project already has a track named "${existing.name}"; undo it with undo_last or rename it before filling ${arrangement.id}`,
+      );
+    }
 
     const clips: MidiClipsSpec["clips"] = [];
     const planned = [];

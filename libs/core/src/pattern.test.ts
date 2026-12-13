@@ -25,7 +25,7 @@ describe("PatternSchema", () => {
   });
 
   it("rejects an unknown part, unknown keys and bad ranges", () => {
-    expect(PatternSchema.safeParse({ ...pattern, part: "bass" }).success).toBe(false);
+    expect(PatternSchema.safeParse({ ...pattern, part: "lead" }).success).toBe(false);
     expect(PatternSchema.safeParse({ ...pattern, sound: "x" }).success).toBe(false);
     expect(PatternSchema.safeParse({ ...pattern, bars: 5 }).success).toBe(false);
     expect(PatternSchema.safeParse({ ...pattern, notes: [{ ...note, semitones: 25 }] }).success).toBe(false);
@@ -34,6 +34,11 @@ describe("PatternSchema", () => {
 });
 
 describe("ArrangementSchema", () => {
+  it("accepts the bass part in patterns and arrangements", () => {
+    expect(PatternSchema.safeParse({ ...pattern, part: "bass" }).success).toBe(true);
+    expect(ArrangementSchema.safeParse({ ...arrangement, part: "bass", trackName: "Bass" }).success).toBe(true);
+  });
+
   it("accepts a valid arrangement, with null as silence", () => {
     expect(ArrangementSchema.safeParse(arrangement).success).toBe(true);
   });
@@ -45,7 +50,7 @@ describe("ArrangementSchema", () => {
   });
 
   it("rejects an unknown part, no presets, more than 4 presets and extra keys", () => {
-    expect(ArrangementSchema.safeParse({ ...arrangement, part: "bass" }).success).toBe(false);
+    expect(ArrangementSchema.safeParse({ ...arrangement, part: "lead" }).success).toBe(false);
     expect(ArrangementSchema.safeParse({ ...arrangement, presets: [] }).success).toBe(false);
     expect(ArrangementSchema.safeParse({ ...arrangement, presets: ["a", "b", "c", "d", "e"] }).success).toBe(false);
     expect(ArrangementSchema.safeParse({ ...arrangement, extra: 1 }).success).toBe(false);

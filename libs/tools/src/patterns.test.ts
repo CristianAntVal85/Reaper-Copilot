@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { FakeAnalyzer, FakeStorage } from "@reaper-copilot/testing";
 import { afterEach, describe, expect, it } from "vitest";
+import { expandPattern } from "./expand-pattern.ts";
 import { listPatterns } from "./list-patterns.ts";
 import { loadArrangements, loadPatterns } from "./patterns.ts";
 import { loadPresets } from "./presets.ts";
@@ -29,11 +30,30 @@ async function dirWith(files: Record<string, unknown>): Promise<string> {
 }
 
 describe("loadPatterns", () => {
-  it("loads kick-4x4 and kick-8ths", async () => {
+  it("loads the kick and bass patterns", async () => {
     const patterns = await loadPatterns(path.join(ROOT, "patterns"));
-    expect(patterns.map((p) => p.id)).toEqual(["kick-4x4", "kick-8ths"]);
-    expect(patterns[0]?.notes).toHaveLength(4);
-    expect(patterns[1]?.notes).toHaveLength(8);
+    expect(patterns.map((p) => p.id)).toEqual(["bass-long", "bass-offbeat", "bass-rolling", "kick-4x4", "kick-8ths"]);
+    const byId = (id: string) => patterns.find((p) => p.id === id);
+    expect(byId("kick-4x4")?.notes).toHaveLength(4);
+    expect(byId("kick-8ths")?.notes).toHaveLength(8);
+    expect(byId("bass-long")?.notes).toHaveLength(4);
+    expect(byId("bass-offbeat")?.notes).toHaveLength(16);
+    expect(byId("bass-rolling")?.notes).toHaveLength(48);
+  });
+
+  it("bass-offbeat has no note on a whole beat", async () => {
+    const patterns = await loadPatterns(path.join(ROOT, "patterns"));
+    const notes = patterns.find((p) => p.id === "bass-offbeat")?.notes ?? [];
+    expect(notes.every((n) => n.beat % 1 !== 0)).toBe(true);
+  });
+
+  it("bass-rolling in F over 16 bars gives 192 notes and the first is F2 = 41", async () => {
+    const patterns = await loadPatterns(path.join(ROOT, "patterns"));
+    const body = patterns.find((p) => p.id === "bass-rolling");
+    if (!body) throw new Error("missing bass-rolling");
+    const notes = expandPattern(body, 16, "F");
+    expect(notes).toHaveLength(192);
+    expect(notes[0]?.pitch).toBe(41);
   });
 
   it("fails on an invalid file, malformed JSON, an id that differs from the file name or a missing directory", async () => {
@@ -51,10 +71,14 @@ describe("loadArrangements", () => {
     const patterns = await loadPatterns(path.join(ROOT, "patterns"));
     const presets = await loadPresets(path.join(ROOT, "presets"));
     const arrangements = await loadArrangements(path.join(ROOT, "arrangements"), patterns, presets);
-    expect(arrangements).toHaveLength(1);
-    expect(arrangements[0]).toMatchObject({ id: "hardcore-kick", trackName: "Kick", presets: ["vital_kick"] });
-    expect(arrangements[0]?.roles.build).toBe("kick-8ths");
-    expect(arrangements[0]?.roles.intro).toBeNull();
+    expect(arrangements.map((a) => a.id)).toEqual(["hardcore-bass", "hardcore-kick"]);
+    const kick = arrangements.find((a) => a.id === "hardcore-kick");
+    expect(kick).toMatchObject({ trackName: "Kick", presets: ["vital_kick"] });
+    expect(kick?.roles.build).toBe("kick-8ths");
+    expect(kick?.roles.intro).toBeNull();
+    const bass = arrangements.find((a) => a.id === "hardcore-bass");
+    expect(bass).toMatchObject({ part: "bass", trackName: "Bass", presets: ["vital_hardcore_bass"] });
+    expect(bass?.roles).toMatchObject({ groove: "bass-offbeat", build: "bass-long", drop: "bass-rolling", outro: "bass-offbeat", intro: null });
   });
 
   it("fails when it cites an unknown pattern or preset, or its first preset is not an instrument", async () => {
@@ -70,6 +94,18 @@ describe("loadArrangements", () => {
     await check({ ...arrangement, presets: ["eq_lowcut"] }, /not an instrument/);
     await expect(loadArrangements(await dirWith({ "demo.json": arrangement }), [pattern as never], presets)).resolves.toHaveLength(1);
   });
+
+  it("accepts a bass pattern and arrangement, and rejects a bass arrangement citing a kick pattern", async () => {
+    const presets = await loadPresets(path.join(ROOT, "presets"));
+    const bassPattern = { ...pattern, id: "bass-demo", part: "bass" };
+    const bassArrangement = { ...arrangement, id: "bass-demo", part: "bass", trackName: "Bass", presets: ["vital_bass"], roles: { drop: "bass-demo" } };
+    const dir = await dirWith({ "bass-demo.json": bassPattern });
+    await expect(loadPatterns(dir)).resolves.toHaveLength(1);
+    await expect(loadArrangements(await dirWith({ "bass-demo.json": bassArrangement }), [bassPattern as never], presets)).resolves.toHaveLength(1);
+    await expect(
+      loadArrangements(await dirWith({ "bass-demo.json": { ...bassArrangement, roles: { drop: "demo" } } }), [pattern as never], presets),
+    ).rejects.toMatchObject({ message: "invalid arrangement file bass-demo.json" });
+  });
 });
 
 describe("list_patterns", () => {
@@ -80,10 +116,16 @@ describe("list_patterns", () => {
     const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), log: () => {}, patterns, arrangements };
     const out = listPatterns.outputSchema.parse(await listPatterns.handler({}, ctx));
     expect(out.patterns).toEqual([
+      expect.objectContaining({ id: "bass-long", part: "bass", bars: 4, octave: 2, notes: 4 }),
+      expect.objectContaining({ id: "bass-offbeat", notes: 16 }),
+      expect.objectContaining({ id: "bass-rolling", notes: 48 }),
       expect.objectContaining({ id: "kick-4x4", part: "kick", bars: 1, octave: 1, notes: 4 }),
       expect.objectContaining({ id: "kick-8ths", notes: 8 }),
     ]);
-    expect(out.arrangements[0]).toMatchObject({ id: "hardcore-kick", presets: ["vital_kick"] });
+    expect(out.arrangements).toEqual([
+      expect.objectContaining({ id: "hardcore-bass", presets: ["vital_hardcore_bass"] }),
+      expect.objectContaining({ id: "hardcore-kick", presets: ["vital_kick"] }),
+    ]);
   });
 
   it("is empty without patterns", async () => {

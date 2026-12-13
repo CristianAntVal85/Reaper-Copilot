@@ -1,0 +1,33 @@
+{
+  "id": "bass-long",
+  "description": "Long bass: one whole-bar note per bar, velocity 100, under a kick that plays eighth notes. Four bars on the line i-i-VI-VII (0, 0, -4, -2 semitones; in F: F, F, Db, Eb), octave 2 (F2 = MIDI 41).",
+  "part": "bass",
+  "bars": 4,
+  "octave": 2,
+  "notes": [
+    {
+      "beat": 0,
+      "length": 4,
+      "semitones": 0,
+      "velocity": 100
+    },
+    {
+      "beat": 4,
+      "length": 4,
+      "semitones": 0,
+      "velocity": 100
+    },
+    {
+      "beat": 8,
+      "length": 4,
+      "semitones": -4,
+      "velocity": 100
+    },
+    {
+      "beat": 12,
+      "length": 4,
+      "semitones": -2,
+      "velocity": 100
+    }
+  ]
+}
