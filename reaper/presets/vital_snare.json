@@ -1,0 +1,93 @@
+{
+  "id": "vital_snare",
+  "description": "NOT MEASURED YET (provisional). Vital synthesizer, snare: a triangle body whose pitch falls quickly (Envelope 2 decay 0.03 into oscillator 1 transpose) plus the white noise of the sample oscillator, with a short amplitude envelope (Envelope 1 attack 0, sustain 0, decay as the length knob) and Vital's distortion. It is an instrument: put it first on its own MIDI track; the sample does not follow the key.",
+  "fx": [
+    {
+      "plugin": "Vital (Vital Audio)",
+      "state": {
+        "wavetables": {
+          "osc1": "triangle"
+        },
+        "modulations": [
+          {
+            "source": "env_2",
+            "destination": "osc_1_transpose"
+          }
+        ]
+      },
+      "params": {
+        "Volume": {
+          "value": -3
+        },
+        "Oscillator 1 Unison Voices": {
+          "value": 1
+        },
+        "Sample Switch": {
+          "option": "On"
+        },
+        "Sample Keytrack": {
+          "option": "Off"
+        },
+        "Sample Level": {
+          "knob": "noise"
+        },
+        "Filter 1 Switch": {
+          "option": "Off"
+        },
+        "Distortion Switch": {
+          "option": "On"
+        },
+        "Distortion Drive": {
+          "knob": "drive"
+        },
+        "Envelope 1 Attack": {
+          "value": 0
+        },
+        "Envelope 1 Decay": {
+          "knob": "length"
+        },
+        "Envelope 1 Sustain": {
+          "value": 0
+        },
+        "Envelope 1 Release": {
+          "value": 0.01
+        },
+        "Envelope 2 Attack": {
+          "value": 0
+        },
+        "Envelope 2 Decay": {
+          "value": 0.03
+        },
+        "Envelope 2 Sustain": {
+          "value": 0
+        },
+        "Modulation 1 Amount": {
+          "value": 0.5
+        }
+      }
+    }
+  ],
+  "knobs": {
+    "length": {
+      "description": "Length of the hit: Envelope 1 decay",
+      "unit": "s",
+      "min": 0.05,
+      "max": 0.4,
+      "default": 0.15
+    },
+    "noise": {
+      "description": "Level of the noise from the sample oscillator",
+      "unit": "",
+      "min": 0,
+      "max": 1,
+      "default": 0.7
+    },
+    "drive": {
+      "description": "Vital distortion drive",
+      "unit": "dB",
+      "min": 0,
+      "max": 20,
+      "default": 6
+    }
+  }
+}

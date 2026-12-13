@@ -1,0 +1,66 @@
+{
+  "id": "vital_hat_open",
+  "description": "NOT MEASURED YET (provisional). Vital synthesizer, open hi-hat: the white noise of the sample oscillator through a high-pass filter 1 with a short amplitude envelope (Envelope 1 attack 0, sustain 0, decay as the length knob); oscillator 1 is off and the sample does not follow the key, so the root does not change the sound. It is an instrument: put it first on its own MIDI track.",
+  "fx": [
+    {
+      "plugin": "Vital (Vital Audio)",
+      "params": {
+        "Volume": {
+          "value": -3
+        },
+        "Oscillator 1 Switch": {
+          "option": "Off"
+        },
+        "Sample Switch": {
+          "option": "On"
+        },
+        "Sample Keytrack": {
+          "option": "Off"
+        },
+        "Sample Destination": {
+          "option": "Filter 1"
+        },
+        "Sample Level": {
+          "value": 1
+        },
+        "Filter 1 Switch": {
+          "option": "On"
+        },
+        "Filter 1 Blend": {
+          "value": 1
+        },
+        "Filter 1 Cutoff": {
+          "knob": "cutoff"
+        },
+        "Envelope 1 Attack": {
+          "value": 0
+        },
+        "Envelope 1 Decay": {
+          "knob": "length"
+        },
+        "Envelope 1 Sustain": {
+          "value": 0
+        },
+        "Envelope 1 Release": {
+          "value": 0.01
+        }
+      }
+    }
+  ],
+  "knobs": {
+    "length": {
+      "description": "Length of the hit: Envelope 1 decay",
+      "unit": "s",
+      "min": 0.03,
+      "max": 0.5,
+      "default": 0.12
+    },
+    "cutoff": {
+      "description": "High-pass cutoff of filter 1 in semitones relative to C4 (261.6 Hz); higher removes more of the low end",
+      "unit": "semitones",
+      "min": 36,
+      "max": 66,
+      "default": 54
+    }
+  }
+}

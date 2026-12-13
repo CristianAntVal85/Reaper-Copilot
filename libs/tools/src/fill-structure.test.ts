@@ -119,6 +119,17 @@ describe("fill_structure", () => {
     expect(out.sections.find((s) => s.role === "build")?.pattern).toBe("kick-8ths");
   });
 
+  it("fills hardcore-2 with the hat in the three drops and the snare in the build-up", async () => {
+    const { daw, ctx } = await setup();
+    await createSongStructure.handler({ structure: "hardcore-2" }, ctx);
+    const hat = await run({ structure: "hardcore-2", arrangement: "hardcore-hat", root: "G#" }, ctx);
+    expect(hat.sections.filter((s) => s.source !== "silent").map((s) => s.name)).toEqual(["Drop 1", "Drop 2", "Drop 3"]);
+    const snare = await run({ structure: "hardcore-2", arrangement: "hardcore-snare", root: "G#" }, ctx);
+    expect(snare.sections.filter((s) => s.source !== "silent").map((s) => s.name)).toEqual(["Build-up"]);
+    const clips = daw.calls.filter((c) => c.method === "createMidiClips").map((c) => (c.args[0] as { clips: unknown[] }).clips.length);
+    expect(clips).toEqual([3, 1]);
+  });
+
   it("undoing undoSteps times leaves only the regions", async () => {
     const { daw, ctx } = await laidOut();
     const out = await run({ structure: "hardcore-1", arrangement: "hardcore-kick" }, ctx);

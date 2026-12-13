@@ -1,0 +1,19 @@
+{
+  "id": "hardcore-hat",
+  "description": "Open hi-hat for the hardcore structures: hits on the off-beats of the drops only, between the kick hits. Use the same root as the other layers.",
+  "part": "hat",
+  "trackName": "Hat",
+  "presets": [
+    "vital_hat_open"
+  ],
+  "roles": {
+    "groove": null,
+    "build": null,
+    "drop": "hat-offbeat",
+    "outro": null,
+    "intro": null,
+    "pre_drop": null,
+    "breakdown": null,
+    "bridge": null
+  }
+}

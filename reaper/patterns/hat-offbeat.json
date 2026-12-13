@@ -1,0 +1,33 @@
+{
+  "id": "hat-offbeat",
+  "description": "Off-beat open hi-hat: one short hit on every off-beat (beat + 0.5), velocity 110, so it sounds between the kick hits and never on them. One bar, octave 4; the hat sound does not depend on the pitch.",
+  "part": "hat",
+  "bars": 1,
+  "octave": 4,
+  "notes": [
+    {
+      "beat": 0.5,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 110
+    },
+    {
+      "beat": 1.5,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 110
+    },
+    {
+      "beat": 2.5,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 110
+    },
+    {
+      "beat": 3.5,
+      "length": 0.25,
+      "semitones": 0,
+      "velocity": 110
+    }
+  ]
+}

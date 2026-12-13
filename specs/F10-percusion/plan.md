@@ -105,7 +105,7 @@ export const PATTERN_PARTS = ["kick", "bass", "hat", "snare"] as const;
 - [x] **T1. Partes `hat` y `snare`.**
   - `PATTERN_PARTS` con `hat` y `snare`. Pruebas: se aceptan un patrón y un arreglo de cada parte; un arreglo `hat` que cita un patrón `snare` falla al cargar; una parte desconocida sigue fallando.
   - Hecho cuando: `pnpm check` en verde.
-- [ ] **T2. Patrones, arreglos y presets provisionales.**
+- [x] **T2. Patrones, arreglos y presets provisionales.**
   - Los seis archivos de datos de la sección 2; los presets sin medir y dicho en su descripción.
   - Pruebas con los archivos reales: `snare-roll` tiene 60 notas y ninguna acaba después de 16 negras; `hat-offbeat` no tiene ninguna nota en un tiempo entero; `hardcore-2` con `hardcore-hat` en `G#`, con `FakeDaw`, da 3 clips (los drops) y con `hardcore-snare` da 1 (Build-up).
   - Hecho cuando: `pnpm check` en verde y `pnpm mcp:call list_patterns '{}'` devuelve los patrones y arreglos nuevos.
