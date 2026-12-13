@@ -39,6 +39,13 @@ describe("ArrangementSchema", () => {
     expect(ArrangementSchema.safeParse({ ...arrangement, part: "bass", trackName: "Bass" }).success).toBe(true);
   });
 
+  it("accepts the hat and snare parts in patterns and arrangements", () => {
+    for (const part of ["hat", "snare"]) {
+      expect(PatternSchema.safeParse({ ...pattern, part }).success).toBe(true);
+      expect(ArrangementSchema.safeParse({ ...arrangement, part, trackName: part }).success).toBe(true);
+    }
+  });
+
   it("accepts a valid arrangement, with null as silence", () => {
     expect(ArrangementSchema.safeParse(arrangement).success).toBe(true);
   });
