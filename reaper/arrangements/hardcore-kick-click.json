@@ -1,0 +1,20 @@
+{
+  "id": "hardcore-kick-click",
+  "description": "Click layer for the hardcore-kick: the same hits on a separate track, so the click and the tail can be tuned apart. Use the same section overrides as the kick so both layers hit together.",
+  "part": "kick",
+  "trackName": "Kick Click",
+  "presets": [
+    "vital_kick_click",
+    "eq_lowcut"
+  ],
+  "roles": {
+    "groove": "kick-4x4",
+    "build": "kick-8ths",
+    "drop": "kick-4x4",
+    "outro": "kick-4x4",
+    "intro": null,
+    "pre_drop": null,
+    "breakdown": null,
+    "bridge": null
+  }
+}

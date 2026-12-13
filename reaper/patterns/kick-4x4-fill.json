@@ -1,0 +1,63 @@
+{
+  "id": "kick-4x4-fill",
+  "description": "Four-on-the-floor kick over 2 bars with one extra off-beat hit after the 8th beat (a kick fill that pushes into the next 2 bars): 9 hits on the root note.",
+  "part": "kick",
+  "bars": 2,
+  "octave": 1,
+  "notes": [
+    {
+      "beat": 0.0,
+      "length": 0.5,
+      "semitones": 0,
+      "velocity": 127
+    },
+    {
+      "beat": 1.0,
+      "length": 0.5,
+      "semitones": 0,
+      "velocity": 127
+    },
+    {
+      "beat": 2.0,
+      "length": 0.5,
+      "semitones": 0,
+      "velocity": 127
+    },
+    {
+      "beat": 3.0,
+      "length": 0.5,
+      "semitones": 0,
+      "velocity": 127
+    },
+    {
+      "beat": 4.0,
+      "length": 0.5,
+      "semitones": 0,
+      "velocity": 127
+    },
+    {
+      "beat": 5.0,
+      "length": 0.5,
+      "semitones": 0,
+      "velocity": 127
+    },
+    {
+      "beat": 6.0,
+      "length": 0.5,
+      "semitones": 0,
+      "velocity": 127
+    },
+    {
+      "beat": 7.0,
+      "length": 0.5,
+      "semitones": 0,
+      "velocity": 127
+    },
+    {
+      "beat": 7.5,
+      "length": 0.5,
+      "semitones": 0,
+      "velocity": 120
+    }
+  ]
+}

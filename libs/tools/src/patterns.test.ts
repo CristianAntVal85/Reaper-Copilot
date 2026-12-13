@@ -32,10 +32,11 @@ async function dirWith(files: Record<string, unknown>): Promise<string> {
 describe("loadPatterns", () => {
   it("loads the kick and bass patterns", async () => {
     const patterns = await loadPatterns(path.join(ROOT, "patterns"));
-    expect(patterns.map((p) => p.id)).toEqual(["bass-long", "bass-offbeat", "bass-rolling", "kick-4x4", "kick-8ths"]);
+    expect(patterns.map((p) => p.id)).toEqual(["bass-long", "bass-offbeat", "bass-rolling", "kick-4x4-fill", "kick-4x4", "kick-8ths"]);
     const byId = (id: string) => patterns.find((p) => p.id === id);
     expect(byId("kick-4x4")?.notes).toHaveLength(4);
     expect(byId("kick-8ths")?.notes).toHaveLength(8);
+    expect(byId("kick-4x4-fill")?.notes).toHaveLength(9);
     expect(byId("bass-long")?.notes).toHaveLength(4);
     expect(byId("bass-offbeat")?.notes).toHaveLength(16);
     expect(byId("bass-rolling")?.notes).toHaveLength(48);
@@ -71,7 +72,7 @@ describe("loadArrangements", () => {
     const patterns = await loadPatterns(path.join(ROOT, "patterns"));
     const presets = await loadPresets(path.join(ROOT, "presets"));
     const arrangements = await loadArrangements(path.join(ROOT, "arrangements"), patterns, presets);
-    expect(arrangements.map((a) => a.id)).toEqual(["hardcore-bass", "hardcore-kick"]);
+    expect(arrangements.map((a) => a.id)).toEqual(["hardcore-bass", "hardcore-kick-click", "hardcore-kick"]);
     const kick = arrangements.find((a) => a.id === "hardcore-kick");
     expect(kick).toMatchObject({ trackName: "Kick", presets: ["vital_kick"] });
     expect(kick?.roles.build).toBe("kick-8ths");
@@ -119,11 +120,13 @@ describe("list_patterns", () => {
       expect.objectContaining({ id: "bass-long", part: "bass", bars: 4, octave: 2, notes: 4 }),
       expect.objectContaining({ id: "bass-offbeat", notes: 16 }),
       expect.objectContaining({ id: "bass-rolling", notes: 48 }),
+      expect.objectContaining({ id: "kick-4x4-fill", part: "kick", bars: 2, octave: 1, notes: 9 }),
       expect.objectContaining({ id: "kick-4x4", part: "kick", bars: 1, octave: 1, notes: 4 }),
       expect.objectContaining({ id: "kick-8ths", notes: 8 }),
     ]);
     expect(out.arrangements).toEqual([
       expect.objectContaining({ id: "hardcore-bass", presets: ["vital_hardcore_bass"] }),
+      expect.objectContaining({ id: "hardcore-kick-click", trackName: "Kick Click", presets: ["vital_kick_click", "eq_lowcut"] }),
       expect.objectContaining({ id: "hardcore-kick", presets: ["vital_kick"] }),
     ]);
   });
