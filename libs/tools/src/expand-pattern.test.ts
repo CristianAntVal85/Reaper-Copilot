@@ -16,6 +16,12 @@ describe("expandPattern", () => {
     expect(notes[63]?.beat).toBe(63);
   });
 
+  it("keeps a 64-quarter-note note whole in a 16-bar section and trims it in an 8-bar one", () => {
+    const body = PatternBodySchema.parse({ bars: 16, octave: 3, notes: [{ beat: 0, length: 64, semitones: 0 }] });
+    expect(expandPattern(body, 16, "G#")).toEqual([{ beat: 0, length: 64, pitch: 56, velocity: 100 }]);
+    expect(expandPattern(body, 8, "G#")).toEqual([{ beat: 0, length: 32, pitch: 56, velocity: 100 }]);
+  });
+
   it("maps roots to MIDI: F1 = 29, A1 = 33", () => {
     expect(expandPattern(four, 1, "F")[0]?.pitch).toBe(29);
     expect(expandPattern(four, 1, "A")[0]?.pitch).toBe(33);
