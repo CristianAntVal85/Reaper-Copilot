@@ -199,7 +199,7 @@ El outro de 8 compases de `uptempo-1` no está en la referencia: se añade para 
 
 ## 5. Tareas
 
-- [ ] **T1. Estructuras.**
+- [x] **T1. Estructuras.**
   - Los tres JSON de estructura según la sección 2.
   - Prueba de carga de cada uno: compases totales, número de secciones y `styles`.
   - Hecho cuando: `pnpm check` en verde y `pnpm mcp:call list_structures '{"style":"rawstyle"}'` devuelve solo `rawstyle-1`.
