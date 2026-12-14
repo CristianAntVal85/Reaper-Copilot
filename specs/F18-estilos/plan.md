@@ -209,7 +209,7 @@ El outro de 8 compases de `uptempo-1` no está en la referencia: se añade para 
   - Prueba de `fill_structure` en `FakeDaw` por estilo: número de items y alineación con las regiones, según la sección 2.
   - Prueba de filtros: `list_presets` con `style` `uptempo` no incluye `vital_kick_hardstyle`, `vital_kick_rawstyle`, `vital_kick_newstyle` ni `vital_kick_tail`.
   - Hecho cuando: `pnpm check` en verde.
-- [ ] **T3. Bombos medidos** (Reaper real, pestaña vacía; la hace el hilo principal o el implementador con el usuario delante).
+- [x] **T3. Bombos medidos** (Reaper real, pestaña vacía; la hace el hilo principal o el implementador con el usuario delante).
   - Efecto de cada knob con `pnpm presets:measure vital_kick_<estilo>`.
   - Por estilo, en una sesión MCP:
     - `set_tempo`, `create_song_structure`, `fill_structure` en su raíz;
@@ -239,4 +239,28 @@ Después: `pnpm check:full` y `reviewer`. No toca el puente, el adaptador ni rut
 
 ## 7. Medidas de T3
 
-(Pendiente.)
+Reaper real, cada estilo con su tempo, su estructura y `fill_structure` `<estilo>-kick` en su raíz. Se renderiza el item del Drop 1 (16 compases) con solo la pista `Kick`. La caída se mide con `kick_decay.py` sobre los 8 primeros compases. Los items quedan alineados con su región (desviación 0 ms). `verify_task` (`target` con el BPM y 16 compases) da `duration` y `tempo` en `pass` en todos los renders. «Suciedad» = (`mid` + `highMid` en potencia) − `sub`, en dB: cuanto más alto, más sucio.
+
+| Variante | length | pitch | drive | sub / bass / mid (dB) | pico | LUFS | −12 dB (ms) | −24 dB (ms) | Suciedad |
+|---|---|---|---|---|---|---|---|---|---|
+| Hardstyle provisional | 0,35 | 0,25 | 12 | −14,4 / −18,9 / −41,0 | −4,5 | −17,5 | 121 | 208 | −25,9 |
+| Hardstyle | 0,6 | 0,25 | 12 | −11,4 / −18,6 / −40,7 | −4,4 | −15,8 | 223 | 342 | −28,6 |
+| **Hardstyle final** (155 BPM, D#) | **0,8** | **0,25** | **16** | **−7,9 / −17,0 / −38,3** | **−4,0** | **−12,9** | **342** | **344** | **−29,9** |
+| Rawstyle provisional | 0,35 | 0,3 | 18 | −13,2 / −18,1 / −34,8 | −6,1 | −16,0 | 144 | 242 | −21,5 |
+| **Rawstyle final** (165 BPM, F) | **0,8** | **0,4** | **20** | **−8,4 / −16,8 / −30,4** | **−5,4** | **−12,3** | **324** | **324** | **−21,8** |
+| Uptempo provisional | 0,25 | 0,35 | 18 | −14,6 / −19,1 / −33,9 | −6,2 | −17,0 | 99 | 149 | −19,2 |
+| **Uptempo final** (175 BPM, F) | **0,5** | **0,35** | **20** | **−10,0 / −18,0 / −32,4** | **−5,9** | **−13,9** | **254** | **300** | **−22,3** |
+| Uptempo | 0,6 | 0,5 | 20 | −9,2 / −18,1 / −27,9 | −5,7 | −13,1 | 300 | 300 | −18,4 |
+
+**Criterio 3 con los valores por defecto:** se cumple en los tres.
+- `sub` es la banda más fuerte.
+- El pico queda en −4,0, −5,4 y −5,9 dB (≤ −1).
+- La caída a −12 dB es de 342 ms (hardstyle) y 324 ms (rawstyle), los dos ≥ 250, y de 254 ms en uptempo, ≥ 200. Las tres son más largas que la de newstyle (146 ms).
+- El rawstyle es más sucio que el hardstyle (−21,8 frente a −29,9 dB).
+
+**Probado y descartado:** añadir `distortion_hard` al arreglo.
+- Sube el sub a unos 0 dB, el pico a 0 dB (no cumple ≤ −1) y los LUFS a −3/−6.
+- La relación entre bandas apenas cambia (centroide de 90 a 260 Hz).
+- Los arreglos se quedan con solo el sinte, como dice la sección 2.
+
+**Limitación:** los centroides de los renders (70–90 Hz) quedan muy por debajo de los de las referencias (4–6 kHz). En las referencias el bombo suena con screeches, leads y un procesado más duro. Los bombos son una aproximación de cuerpo y cola; el brillo se añade a mano o con otras capas (decisión del usuario: los presets son puntos de partida).

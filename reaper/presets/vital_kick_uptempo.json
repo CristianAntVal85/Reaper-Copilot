@@ -3,7 +3,7 @@
   "styles": [
     "uptempo"
   ],
-  "description": "Provisional, not measured. Vital synthesizer, single-layer uptempo kick: a sine with shorter than hardstyle and heavily distorted. It is an instrument: put it first on its own MIDI track, before any FX preset, with notes around F1.",
+  "description": "Vital synthesizer, single-layer uptempo kick: a sine, shorter than the hardstyle kick and heavily distorted. It is an instrument: put it first on its own MIDI track, before any FX preset, with notes around F1. Measured at 175 BPM with notes on F1 in the 16-bar Drop 1 of uptempo-1 (length 0.5, pitch 0.35, drive 20): sub is the strongest band (-10.0 dB vs bass -18.0, mid -32.4), peak -5.9 dB, integratedLufs -13.9, -12 dB decay of the sub 254 ms (the beat is 343 ms), -24 dB 300 ms. Knob effects: length is the main control of the decay (0.25 -> 99 ms, 0.5 -> 254 ms, 0.6 -> 300 ms); a higher pitch adds mid and highMid (length 0.6, drive 20: pitch 0.35 -> 0.5 moves mid -32 -> -28 dB, highMid -47 -> -40 dB).",
   "fx": [
     {
       "plugin": "Vital (Vital Audio)",
@@ -67,7 +67,7 @@
       "unit": "s",
       "min": 0.05,
       "max": 0.6,
-      "default": 0.25
+      "default": 0.5
     },
     "pitch": {
       "description": "Pitch drop at the start of the kick (1 is +48 semitones); it sets the bounce before it settles on the note",
@@ -81,7 +81,7 @@
       "unit": "dB",
       "min": 0,
       "max": 20,
-      "default": 18
+      "default": 20
     }
   }
 }

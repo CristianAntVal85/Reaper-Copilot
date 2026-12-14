@@ -3,7 +3,7 @@
   "styles": [
     "hardstyle"
   ],
-  "description": "Provisional, not measured. Vital synthesizer, single-layer hardstyle kick: a sine with a long tonal tail, a punchy pitch drop and medium distortion. It is an instrument: put it first on its own MIDI track, before any FX preset, with notes around D#1.",
+  "description": "Vital synthesizer, single-layer hardstyle kick: a sine with a long tonal tail, a punchy pitch drop and medium distortion. It is an instrument: put it first on its own MIDI track, before any FX preset, with notes around D#1. Measured at 155 BPM with notes on D#1 in the 16-bar Drop 1 of hardstyle-1 (length 0.8, pitch 0.25, drive 16): sub is the strongest band (-7.9 dB vs bass -17.0, mid -38.3), peak -4.0 dB, integratedLufs -12.9, -12 dB decay of the sub 342 ms (the beat is 387 ms), -24 dB 344 ms. Knob effects: length is the main control of the decay (0.35 -> 121 ms, 0.6 -> 223 ms, 0.8 -> 342 ms) and raises the sub (0.35 -> 0.8: sub -14.4 -> -7.9 dB); drive raises level and bass harmonics. The reference tracks sound brighter because their kicks are mixed with screeches and heavier processing: add distortion or EQ after it to taste (distortion_hard after it mostly raises loudness to a 0 dB peak).",
   "fx": [
     {
       "plugin": "Vital (Vital Audio)",
@@ -67,7 +67,7 @@
       "unit": "s",
       "min": 0.1,
       "max": 0.8,
-      "default": 0.35
+      "default": 0.8
     },
     "pitch": {
       "description": "Pitch drop at the start of the kick (1 is +48 semitones); it sets the bounce before it settles on the note",
@@ -81,7 +81,7 @@
       "unit": "dB",
       "min": 0,
       "max": 20,
-      "default": 12
+      "default": 16
     }
   }
 }
