@@ -81,6 +81,27 @@ describe("fill_structure", () => {
     expect(out.sections.filter((s) => s.name.startsWith("Vocal")).every((s) => s.source === "silent")).toBe(true);
   });
 
+  it("fills newstyle-1 with newstyle-bass in G: 4 drop items aligned, first note of Drop 1 is 31 at beat 0.5", async () => {
+    const { daw, ctx } = await setup();
+    await daw.setTempo(170);
+    await createSongStructure.handler({ structure: "newstyle-1" }, ctx);
+    const out = await run({ structure: "newstyle-1", arrangement: "newstyle-bass", root: "G" }, ctx);
+    expect(out.presets).toEqual(["vital_bass_newstyle"]);
+    const state = await daw.getProjectState();
+    expect(state.tracks.find((t) => t.id === out.track.id)?.items).toHaveLength(4);
+    const sounding = out.sections.filter((s) => s.source !== "silent");
+    expect(sounding.map((s) => s.name)).toEqual(["Drop 1", "Drop 2", "Drop 3", "Drop 4"]);
+    for (const section of sounding) {
+      const region = state.regions.find((r) => r.name === section.name);
+      expect(section.startSec).toBeCloseTo(region?.startSec ?? -1, 3);
+      expect(section.endSec).toBeCloseTo(region?.endSec ?? -1, 3);
+    }
+    const call = daw.calls.find((c) => c.method === "createMidiClips" && (c.args[0] as { name: string }).name === "Bass")?.args[0] as {
+      clips: { notes: { pitch: number; beat: number }[] }[];
+    };
+    expect(call.clips[0]?.notes[0]).toMatchObject({ pitch: 31, beat: 0.5 });
+  });
+
   it.each([
     ["hardstyle", 155, "D#", ["Drop 1", "Drop 2"]],
     ["rawstyle", 165, "F", ["Kick section", "Drop 1", "Drop 2", "Drop 3"]],

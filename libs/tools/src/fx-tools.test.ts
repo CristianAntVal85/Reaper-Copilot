@@ -52,6 +52,7 @@ describe("list_presets", () => {
     expect(newstyle.presets.every((p) => p.styles.length === 0 || p.styles.includes("newstyle"))).toBe(true);
     expect(newstyle.presets.map((p) => p.id)).toContain("eq_lowcut");
     expect(newstyle.presets.map((p) => p.id)).toContain("vital_kick_newstyle");
+    expect(newstyle.presets.map((p) => p.id)).toContain("vital_bass_newstyle");
     expect(newstyle.presets.map((p) => p.id)).not.toContain("vital_kick");
   });
 

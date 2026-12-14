@@ -157,14 +157,14 @@ Receta `newstyle-1-loud`:
 
 ## 5. Tareas
 
-- [ ] **T1. Patrón y arreglo.**
+- [x] **T1. Patrón y arreglo.**
   - `bass-offbeat-root.json` y `newstyle-bass.json`, este último con un preset provisional (T2) en el mismo commit si hace falta para que cargue.
   - Pruebas:
     - carga;
     - `list_patterns` con `part` `bass` y `style` `newstyle`;
     - `fill_structure` en `FakeDaw` con `newstyle-1` y `newstyle-bass` en `G`: 4 items alineados y primera nota 31 en el tiempo 0,5 del Drop 1.
   - Hecho cuando: `pnpm check` en verde.
-- [ ] **T2. Preset provisional.**
+- [x] **T2. Preset provisional.**
   - `vital_bass_newstyle.json` según la sección 2, con valores de partida razonables y la descripción «provisional, sin medir».
   - Prueba de carga y filtro por `newstyle`.
   - Si T1 ya lo creó, esta tarea solo completa knobs y pruebas.
