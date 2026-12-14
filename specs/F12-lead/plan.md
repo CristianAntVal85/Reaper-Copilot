@@ -130,3 +130,13 @@ Con Reaper abierto en una pestaña vacía y `pnpm reaper:bridge`, en una sesión
 6. Se deja el proyecto como quiera el usuario.
 
 Después: `pnpm check:full` y `reviewer`. Sin `reviewer-security` salvo que el diff toque `reaper/bridge/` o `libs/adapters/reaper/`.
+
+## 7. Resultado de la demostración (2026-12-14)
+
+En una pestaña vacía de Reaper, con un script de una sola sesión MCP en `agent` (scratchpad; el servidor MCP de Claude Code seguía con los datos de antes de T2):
+1. `list_patterns` devuelve `lead-chromatic-drop` (8 compases, octava 4, 49 notas), `lead-chromatic-breakdown` (8, 4, 22) y `hardcore-lead` (`Lead`, `vital_hard_lead`).
+2. `hardcore-2` a 190 BPM y `fill_structure` `hardcore-lead` en `G#`: pista `Lead` con Vital y 6 items (Break 22 notas, Drop 1 98, Breakdown 1 56, Drop 2 98, Breakdown 2 22, Drop 3 122), con desfase de inicio y fin frente a su región de 0,000 ms; `undoSteps` 2. La primera nota del Drop 1 (68) la cubre la prueba con `FakeDaw`: el puente no devuelve las notas.
+3. Drop 1: `verify_task` en `pass` (`duration` 20,2105 s, `tempo` 190,05, `peak` −6,26 ≤ −1); `analyze_audio`: −11,5 LUFS, `mid` −16,3 la banda más fuerte, `sub` −48,9 (32,6 dB por debajo), G# menor.
+4. Breakdown 1: `verify_task` en `pass` (`duration` 25,2632 s, `tempo` 190,05, `peak` −6,29); −10,6 LUFS, `lowMid` −15,6 la más fuerte, G# menor.
+5. `undo_last` 2 veces: sin pistas, las 10 regiones y 190 BPM; se vuelve a llenar (6 items).
+6. Se llenaron en `G#` las capas del bombo, el bajo, el hi-hat, la caja y el riser: pistas `Lead` 6, `Kick Click` 6, `Kick Punch` 6, `Kick Tail` 6, `Bass` 6, `Hat` 3, `Snare` 1 y `Riser` 1 items. Falta la escucha del usuario.
