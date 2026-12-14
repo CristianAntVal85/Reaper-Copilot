@@ -11,6 +11,10 @@ import {
   ProjectStateSchema,
   SliceSpecSchema,
   StretchSpecSchema,
+  TRACK_VOLUME_DB_MAX,
+  TRACK_VOLUME_DB_MIN,
+  TrackVolumeSpecSchema,
+  TrackVolumeSpecsSchema,
 } from "./index.ts";
 
 const GUID = "{0A1B2C3D-4E5F-6071-8293-A4B5C6D7E8F9}";
@@ -50,7 +54,7 @@ describe("Reaper GUIDs", () => {
         tempo: 120,
         lengthSec: 0,
         regions: [],
-        tracks: [{ id: "x", name: "t", fx: [], items: [] }],
+        tracks: [{ id: "x", name: "t", volumeDb: 0, fx: [], items: [] }],
       }).success,
     ).toBe(false);
   });
@@ -272,5 +276,34 @@ describe("MidiClipsSpecSchema", () => {
     const full = (start: number) => clip(start, 256, Array.from({ length: 512 }, () => note));
     expect(ok(Array.from({ length: 8 }, (_, i) => full(i * 256)))).toBe(true);
     expect(ok([...Array.from({ length: 8 }, (_, i) => full(i * 256)), clip(2048, 4)])).toBe(false);
+  });
+});
+
+describe("track volumes", () => {
+  const id = (n: number) => `{0A1B2C3D-4E5F-6071-8293-A4B5C6D7E8${n.toString(16).toUpperCase().padStart(2, "0")}}`;
+  const spec = (n: number, volumeDb = -6) => ({ trackId: id(n), volumeDb });
+
+  it("accepts the range limits and rejects what is outside or not finite", () => {
+    expect(TrackVolumeSpecSchema.safeParse(spec(1, TRACK_VOLUME_DB_MIN)).success).toBe(true);
+    expect(TrackVolumeSpecSchema.safeParse(spec(1, TRACK_VOLUME_DB_MAX)).success).toBe(true);
+    for (const bad of [-60.1, 6.1, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+      expect(TrackVolumeSpecSchema.safeParse(spec(1, bad)).success).toBe(false);
+    }
+    expect(TrackVolumeSpecSchema.safeParse({ ...spec(1), extra: 1 }).success).toBe(false);
+    expect(TrackVolumeSpecSchema.safeParse({ trackId: "x", volumeDb: 0 }).success).toBe(false);
+  });
+
+  it("the list has 1 to 64 entries without repeated tracks", () => {
+    expect(TrackVolumeSpecsSchema.safeParse([]).success).toBe(false);
+    expect(TrackVolumeSpecsSchema.safeParse(Array.from({ length: 64 }, (_, i) => spec(i))).success).toBe(true);
+    expect(TrackVolumeSpecsSchema.safeParse(Array.from({ length: 65 }, (_, i) => spec(i))).success).toBe(false);
+    expect(TrackVolumeSpecsSchema.safeParse([spec(1), spec(1, -3)]).success).toBe(false);
+  });
+
+  it("ProjectState requires volumeDb on each track", () => {
+    const track = { id: id(1), name: "t", fx: [], items: [] };
+    const state = (t: object) => ({ tempo: 120, lengthSec: 0, regions: [], tracks: [t] });
+    expect(ProjectStateSchema.safeParse(state({ ...track, volumeDb: -150 })).success).toBe(true);
+    expect(ProjectStateSchema.safeParse(state(track)).success).toBe(false);
   });
 });

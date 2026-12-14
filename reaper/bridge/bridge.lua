@@ -3,7 +3,7 @@
 -- answers outbox/<id>.json (both written as .tmp and renamed). See section 8.2 of the master document.
 -- Keep the logic here minimal: validate, execute, check. Everything else lives in TypeScript.
 
-local PROTOCOL = 5
+local PROTOCOL = 6
 local SEP = package.config:sub(1, 1)
 local HEARTBEAT_EVERY = 0.5
 local LOCK_MAX_AGE = 3
@@ -257,6 +257,12 @@ local function list_regions()
   return capped
 end
 
+-- Fader gain to dB; -150 stands for minus infinity. Keep equal to TRACK_VOLUME_DB_SILENT in libs/core/src/daw.ts.
+local function vol_to_db(vol)
+  if type(vol) ~= "number" or vol <= 0 then return -150 end
+  return 20 * math.log(vol, 10)
+end
+
 function methods.get_project_state()
   local tracks = array()
   for t = 0, reaper.CountTracks(0) - 1 do
@@ -272,7 +278,8 @@ function methods.get_project_state()
       local _, fx_name = reaper.TrackFX_GetFXName(track, f, "")
       fx[#fx + 1] = fx_name
     end
-    tracks[#tracks + 1] = { id = track_id, name = name, fx = fx, items = items }
+    local vol = reaper.GetMediaTrackInfo_Value(track, "D_VOL")
+    tracks[#tracks + 1] = { id = track_id, name = name, volumeDb = vol_to_db(vol), fx = fx, items = items }
   end
   return {
     tempo = reaper.Master_GetTempo(),
@@ -693,6 +700,53 @@ local function find_track(id)
     if track and reaper.GetTrackGUID(track) == id then return track end
   end
   fail("track_not_found", "no track with that id")
+end
+
+-- Keep equal to TRACK_VOLUME_DB_MIN, TRACK_VOLUME_DB_MAX and TRACK_VOLUMES_MAX in libs/core/src/daw.ts.
+local TRACK_VOLUME_DB_MIN = -60
+local TRACK_VOLUME_DB_MAX = 6
+local TRACK_VOLUMES_MAX = 64
+
+function methods.set_track_volumes(params)
+  local specs = params.tracks
+  if type(specs) ~= "table" or #specs < 1 or #specs > TRACK_VOLUMES_MAX then
+    fail("invalid_params", "tracks must hold 1 to " .. TRACK_VOLUMES_MAX .. " entries")
+  end
+  -- Validate everything before the first write.
+  local targets = {}
+  local seen = {}
+  for i = 1, #specs do
+    local spec = specs[i]
+    if type(spec) ~= "table" then fail("invalid_params", "each entry must be an object") end
+    local track = find_track(spec.trackId)
+    if seen[spec.trackId] then fail("invalid_params", "trackId repeated") end
+    seen[spec.trackId] = true
+    local db = spec.volumeDb
+    if type(db) ~= "number" or db ~= db or db == math.huge or db == -math.huge then
+      fail("out_of_range", "volumeDb must be a finite number")
+    end
+    if db < TRACK_VOLUME_DB_MIN or db > TRACK_VOLUME_DB_MAX then
+      fail("out_of_range", "volumeDb must lie within [" .. TRACK_VOLUME_DB_MIN .. ", " .. TRACK_VOLUME_DB_MAX .. "]")
+    end
+    targets[i] = { track = track, db = db }
+  end
+  return undoable("set_track_volumes", function()
+    for i = 1, #targets do
+      reaper.SetMediaTrackInfo_Value(targets[i].track, "D_VOL", 10 ^ (targets[i].db / 20))
+    end
+    reaper.UpdateArrange()
+    local out = array()
+    for i = 1, #targets do
+      local track = targets[i].track
+      local _, name = reaper.GetTrackName(track)
+      out[#out + 1] = {
+        id = reaper.GetTrackGUID(track),
+        name = name,
+        volumeDb = vol_to_db(reaper.GetMediaTrackInfo_Value(track, "D_VOL")),
+      }
+    end
+    return { tracks = out }
+  end)
 end
 
 local function find_param(track, fx, name)

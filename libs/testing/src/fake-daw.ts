@@ -21,11 +21,15 @@ import {
   type StretchSpec,
   type TrackId,
   type TrackRef,
+  type TrackVolumeSpec,
+  TrackVolumeSpecsSchema,
+  type TrackVolumesResult,
 } from "@reaper-copilot/core";
 
 export type FakeDawMethod =
   | "getProjectState"
   | "setTempo"
+  | "setTrackVolumes"
   | "importAudio"
   | "createMidiClip"
   | "createMidiClips"
@@ -45,6 +49,7 @@ export interface DawCall {
 interface FakeTrack {
   id: string;
   name: string;
+  volumeDb: number;
   fx: string[];
   items: DawItem[];
 }
@@ -104,6 +109,19 @@ export class FakeDaw implements DawPort {
     return { tempo: bpm };
   }
 
+  async setTrackVolumes(specs: TrackVolumeSpec[]): Promise<TrackVolumesResult> {
+    this.enter("setTrackVolumes", [specs]);
+    const parsed = TrackVolumeSpecsSchema.parse(specs);
+    const tracks = parsed.map((spec) => {
+      const track = this.state.tracks.find((t) => t.id === spec.trackId);
+      if (!track) throw new CopilotError("track_not_found", "no track with that id");
+      return { track, volumeDb: spec.volumeDb };
+    });
+    this.begin("set_track_volumes");
+    for (const { track, volumeDb } of tracks) track.volumeDb = volumeDb;
+    return { tracks: tracks.map(({ track }) => ({ id: track.id, name: track.name, volumeDb: track.volumeDb })) };
+  }
+
   async importAudio(path: AssetPath): Promise<{ track: TrackRef; item: DawItem }> {
     this.enter("importAudio", [path]);
     this.begin("import_audio");
@@ -121,7 +139,7 @@ export class FakeDaw implements DawPort {
       source: path,
       kind: "audio",
     };
-    this.state.tracks.push({ id: trackId, name, fx: [], items: [item] });
+    this.state.tracks.push({ id: trackId, name, volumeDb: 0, fx: [], items: [item] });
     this.sourceLengthByItem.set(itemId, length);
     return { track: { id: trackId, name }, item: { ...item } };
   }
@@ -142,7 +160,7 @@ export class FakeDaw implements DawPort {
       source: null,
       kind: "midi",
     };
-    this.state.tracks.push({ id: trackId, name, fx: [], items: [item] });
+    this.state.tracks.push({ id: trackId, name, volumeDb: 0, fx: [], items: [item] });
     return { track: { id: trackId, name }, item: { ...item } };
   }
 
@@ -168,7 +186,7 @@ export class FakeDaw implements DawPort {
       source: null,
       kind: "midi",
     }));
-    this.state.tracks.push({ id: trackId, name: parsed.name, fx: [], items: dawItems });
+    this.state.tracks.push({ id: trackId, name: parsed.name, volumeDb: 0, fx: [], items: dawItems });
     return { track: { id: trackId, name: parsed.name }, items };
   }
 
@@ -195,7 +213,7 @@ export class FakeDaw implements DawPort {
       source: null,
       kind: "midi",
     };
-    this.state.tracks.push({ id: trackId, name: "MIDI", fx: [], items: [item] });
+    this.state.tracks.push({ id: trackId, name: "MIDI", volumeDb: 0, fx: [], items: [item] });
     return { track: { id: trackId, name: "MIDI" }, item: { ...item } };
   }
 

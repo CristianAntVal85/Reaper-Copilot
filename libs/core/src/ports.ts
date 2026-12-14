@@ -16,6 +16,8 @@ import type {
   StretchSpec,
   TrackId,
   TrackRef,
+  TrackVolumeSpec,
+  TrackVolumesResult,
 } from "./daw.ts";
 import type { AudioFeatures } from "./audio-features.ts";
 import type { ReplayAssets } from "./replay.ts";
@@ -67,5 +69,7 @@ export interface DawPort {
   getJob(job: JobId): Promise<JobStatus>;
   /** Refuses with `regions_exist` if the project already has regions. */
   createRegions(regions: RegionSpec[]): Promise<{ regions: Region[] }>;
+  /** 1..64 specs without repeated trackId, in a single undo step; returns the faders as read back. */
+  setTrackVolumes(specs: TrackVolumeSpec[]): Promise<TrackVolumesResult>;
   undo(): Promise<{ undone: string }>;
 }

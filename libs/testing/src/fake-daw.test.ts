@@ -155,4 +155,31 @@ describe("FakeDaw", () => {
     expect((await daw.getProjectState()).tracks).toHaveLength(0);
     await expect(daw.createMidiClips({ name: "Kick", clips: [] })).rejects.toThrow();
   });
+
+  it("sets track volumes in one undo step, starting from 0 dB", async () => {
+    const daw = new FakeDaw();
+    const a = daw.seedMidiItem().track;
+    const b = daw.seedMidiItem().track;
+    expect((await daw.getProjectState()).tracks.map((t) => t.volumeDb)).toEqual([0, 0]);
+    const result = await daw.setTrackVolumes([
+      { trackId: a.id, volumeDb: -6 },
+      { trackId: b.id, volumeDb: -12 },
+    ]);
+    expect(result.tracks.map((t) => t.volumeDb)).toEqual([-6, -12]);
+    expect((await daw.getProjectState()).tracks.map((t) => t.volumeDb)).toEqual([-6, -12]);
+    await expect(daw.undo()).resolves.toEqual({ undone: "Copilot: set_track_volumes" });
+    expect((await daw.getProjectState()).tracks.map((t) => t.volumeDb)).toEqual([0, 0]);
+  });
+
+  it("validates volumes before changing anything", async () => {
+    const daw = new FakeDaw();
+    const a = daw.seedMidiItem().track;
+    await expect(
+      daw.setTrackVolumes([{ trackId: a.id, volumeDb: -6 }, { trackId: "{00000000-0000-0000-0000-0000000000FF}", volumeDb: -6 }]),
+    ).rejects.toMatchObject({ code: "track_not_found" });
+    await expect(daw.setTrackVolumes([{ trackId: a.id, volumeDb: 7 }])).rejects.toThrow();
+    await expect(daw.setTrackVolumes([])).rejects.toThrow();
+    expect((await daw.getProjectState()).tracks[0]?.volumeDb).toBe(0);
+    await expect(daw.undo()).rejects.toMatchObject({ code: "nothing_to_undo" });
+  });
 });

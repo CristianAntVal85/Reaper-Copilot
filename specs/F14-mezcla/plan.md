@@ -106,10 +106,10 @@ export const MixSchema = z.strictObject({
 
 ## 5. Tareas
 
-- [ ] **T1. Contratos.**
+- [x] **T1. Contratos.**
   - `volumeDb` en `ProjectState`, `TrackVolumeSpecSchema`, `DawPort.setTrackVolumes`, `MixSchema` y sus pruebas (rango, repetidos, tope de 64, receta vacía o con nivel fuera de rango).
   - Hecho cuando: `pnpm check` en verde.
-- [ ] **T2. Puente y adaptador.**
+- [x] **T2. Puente y adaptador.**
   - Protocolo v6, `set_track_volumes` y `volumeDb` en `bridge.lua`; `setTrackVolumes` en `reaper-daw.ts`; `FakeDaw` con `setTrackVolumes` y `volumeDb` (0 por defecto). Pruebas del adaptador con respuestas simuladas, incluidas las de error.
   - Hecho cuando: `pnpm check` en verde.
 - [ ] **T3. Herramientas.**
