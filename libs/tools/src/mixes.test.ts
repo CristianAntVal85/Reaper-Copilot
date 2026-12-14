@@ -83,6 +83,11 @@ describe("list_mixes", () => {
     const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), log: () => {}, mixes };
     const out = listMixes.outputSchema.parse(await listMixes.handler({}, ctx));
     expect(out.mixes.find((m) => m.id === "hardcore-2-clean")?.levels["Kick Click"]).toBe(-14);
+    expect(out.mixes.find((m) => m.id === "hardcore-2-clean")?.master).toBeNull();
+    expect(out.mixes.find((m) => m.id === "hardcore-2-loud")?.master).toEqual({
+      preset: "limiter_loud",
+      knobs: { threshold: -6, ceiling: -1.5 },
+    });
     expect(listMixes.risk).toBe("read");
   });
 
