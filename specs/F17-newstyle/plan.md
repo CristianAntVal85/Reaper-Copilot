@@ -139,7 +139,7 @@ Total 116 compases (163,76 s a 170 BPM). Los cortes usan el rol `breakdown` (no 
 - [x] **T2. Filtros y etiquetado.**
   - `style`/`part` en `list_presets`, `list_patterns` y `list_structures`, `styles` en las salidas, descripciones; `hardcore` en lo existente según la sección 2. Pruebas con los datos reales: el filtro `hardcore` incluye los genéricos y excluye nada más; sin filtros, todo.
   - Hecho cuando: `pnpm check` en verde y `pnpm mcp:call list_presets '{"style":"hardcore"}'` muestra los etiquetados y los genéricos.
-- [ ] **T3. Medida de las referencias.**
+- [x] **T3. Medida de las referencias.**
   - Script de medida de bombos (sección 2) en el scratchpad; mide los primeros 8 compases de cada drop de las tres referencias (tiempos de `analyze_structure`). Resultado: tabla de caídas (−12 y −24 dB) y centroide por referencia y el rango común, en la sección 7 de este plan.
   - Hecho cuando: la tabla está en el plan y `pnpm check` en verde (solo cambia el plan).
 - [ ] **T4. Estructura `newstyle-1`.**
@@ -164,3 +164,33 @@ Con Reaper abierto en una pestaña vacía y el puente cargado, en una sola sesi�
 4. El usuario escucha el Drop 1 y una referencia, y compara.
 
 Después: `pnpm check:full` y `reviewer` (no toca el puente, el adaptador ni rutas: sin `reviewer-security`).
+
+## 7. Medidas de T3
+
+Script: `/tmp/claude-1000/s/111664695755/scratchpad/kick_decay.py` (fuera del repositorio; Python del venv, `scipy` incluido). Uso: `python/analysis/.venv/bin/python -I kick_decay.py <archivo> <inicioSeg> <largoSeg> <bpm>`, con rutas desde `workspace/`.
+
+Método: mono, paso bajo Butterworth de 4.º orden a 100 Hz, envolvente = módulo de Hilbert suavizado 10 ms y muestreado cada 1 ms (con RMS de 3 ms salía rizado a 50 Hz y los resultados no valían). La rejilla del tempo se ancla en el máximo del primer tiempo; por tiempo se busca el máximo local a ±30 ms; caída = ms desde el pico hasta −12 y −24 dB (tope: el siguiente tiempo); centroide espectral de banda completa en los primeros 30 ms tras el pico. 32 golpes por drop (8 compases a cada BPM de `analyze_structure`). Se da mediana (rango intercuartílico).
+
+| Referencia | BPM | Drop (compás, inicio s) | −12 dB (ms) | −24 dB (ms) | Centroide (Hz) |
+|---|---|---|---|---|---|
+| Drogotest | 155 | 5, 6,417 | 30 (29–166) | 44 (44–356) | 1774 (703–3215) |
+| Drogotest | 155 | 33, 49,772 | 249 (67–302) | 330 (318–346) | 4613 (4102–5447) |
+| Drogotest | 155 | 101, 155,062 | 128 (123–129) | 144 (141–144) | 4957 (4859–5509) |
+| Bondia Masia | 170 | 17, 22,809 | 151 (44–152) | 162 (121–169) | 6193 (5489–6625) |
+| Bondia Masia | 170 | 45, 62,338 | 150 (94–151) | 162 (161–294) | 5476 (5196–6257) |
+| La masiera | 171,95 | 9, 12,006 | 287 (125–288) | 290 (290–295) | 2989 (2788–4853) |
+| La masiera | 171,95 | 33, 45,504 | 275 (172–277) | 290 (290–290) | 4550 (4399–4667) |
+| La masiera | 171,95 | 57, 79,002 | 244 (205–254) | 262 (257–304) | 3749 (1882–4686) |
+| La masiera | 171,95 | 89, 123,667 | 248 (201–250) | 290 (285–293) | 3896 (3743–4305) |
+
+Medianas por referencia (−12 dB): Drogotest 128 ms (30–249), Bondia Masia 150 ms, La masiera 261 ms (244–287).
+
+Comprobación con hardcore (audio propio de referencia, no render de Reaper; `angel-demon_066-076.wav`, 32 golpes, a 190 BPM): −12 dB 271 (257–297) ms, −24 dB 280 ms, centroide 4542 Hz; a 170 BPM: 327 ms. `angel-demon_078-088.wav` a 190: 274 ms. `tobogan_057-071.wav` a 170: 196 (106–298) ms. No se midió un render de `vital_kick_tail`: eso es T6.
+
+**Rango propuesto para el criterio 3:** caída a −12 dB del bombo dentro de **[100, 300] ms** (medianas de las referencias 128–261 ms, con margen), y además **más corta que la de `vital_kick_tail` en el mismo clip** (esa comparación es la que discrimina; ver caveats). Centroide orientativo 1800–6200 Hz, no es criterio.
+
+Caveats:
+- **El bajo y las voces contaminan el sub.** En La masiera la envolvente apenas cae en el tiempo (−12 dB a 244–287 ms, cerca del tope del tiempo): el sub sostenido del bajo tapa la cola del bombo. Bondia Masia y el drop 3 de Drogotest dan 128–151 ms y probablemente sean más cercanos al bombo real.
+- **Poca separación con hardcore.** Las referencias hardcore dan 271–327 ms: el rango [100, 300] se solapa con ellas. Por eso el criterio exige la comparación con `vital_kick_tail` en el mismo clip aislado, donde no hay bajo.
+- Dispersión alta entre golpes (IQR amplios) y entre drops del mismo tema (Drogotest 30, 249 y 128 ms; el primer drop, de 8 compases, apenas tiene bajo y su centroide es bajo, 1774 Hz). Los −24 dB suelen quedar capados por el siguiente golpe.
+- Las medidas son relativas y de una sola banda; la decisión final sigue siendo la escucha (criterio 4).
