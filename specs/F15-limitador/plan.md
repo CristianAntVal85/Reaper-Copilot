@@ -181,3 +181,15 @@ Criterio 4 cumplido: picos ≤ −1,6 dB y Drop 1 en −7,7 LUFS.
 - Mezcla muy plana y caliente (el Build-up a −5,7 LUFS): la escucha del Drop 1 (criterio 5) decide si se afloja.
 
 **Decisión del usuario (2026-12-14).** El usuario escuchó el Drop 1 y la transición del Build-up al Drop con `hardcore-2-loud` y dio por bueno el resultado («doy por bueno»): criterio 5 cumplido. El Build-up (−5,7 LUFS) más fuerte que el Drop 1 (−7,7) queda aceptado.
+
+## 8. Resultado de la demostración (2026-12-14)
+
+En una pestaña vacía de Reaper, con un script de una sola sesión MCP en `agent` (scratchpad):
+1. `get_project_state`: `master` con id, `volumeDb` 0 y `fx` vacío, y no aparece en `tracks`. `apply_fx_chain` `limiter_loud` sobre `master.id` lo añade («VST: ReaLimit (Cockos)» en el estado) y `undo_last` deshace «Copilot: apply_fx_chain». `create_midi_clip` no recibe `trackId` (crea siempre una pista nueva): el paso del plan no aplica, y ninguna otra herramienta acepta un id de pista.
+2. `list_mixes`: `hardcore-2-clean` (`master` null) y `hardcore-2-loud` (`limiter_loud`, umbral −8, techo −2,4).
+3. `hardcore-2` a 190 BPM llena en `G#`: Kick Click 6, Kick Punch 6, Kick Tail 6, Bass 6, Hat 3, Snare 1, Riser 1, Lead 6 y Pad 5 items.
+4. `apply_mix` `hardcore-2-loud`: 9 faders (−8, −9, −3, −13, −12, −16, −17, −9, −6), `missing` vacío, ReaLimit en el master (Threshold −8,00, Ceiling −2,40), `undoSteps` 1. La segunda llamada da `out_of_range` («the master already has FX») sin cambios.
+5. Renders: Drop 1 −7,69 LUFS, pico −1,75 dB; Build-up −5,73 LUFS, −1,92 dB; Breakdown 1 −11,68 LUFS, −2,40 dB. Criterio 4 en `pass`.
+6. `undo_last` deshace «Copilot: apply_mix»: master sin efectos y los 9 faders a 0 dB.
+
+Validación: `pnpm check:full` en verde (Python 43/43), `pnpm test:reaper` 26/26 (T4), `reviewer` y `reviewer-security` aprobados con hallazgos bajos (anotados en `estado.md`).
