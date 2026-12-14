@@ -114,7 +114,7 @@ Quinta parte del llenado de estructuras (secciones 5.2, 5.3, 7 y 13 del document
   - Mide un clip de `lead-chromatic-drop` en G#4 a 190 BPM (8 compases) y uno de `lead-chromatic-breakdown`, con el proyecto vacío. Si no se cumplen los criterios 3 y 4 (banda más fuerte `mid` o `highMid`, `bands.sub` 30 dB por debajo, `peakDb` ≤ −1), ajusta `Volume` y los valores por defecto y vuelve a medir.
   - Actualiza la descripción: lo medido en G#4 con el patrón, y la nota de que los deltas de los knobs son del clip grave de `presets:measure` (o vuelve a medirlos con el clip propio si cambian los valores por defecto).
   - Hecho cuando: criterios 3 y 4 en los clips, el proyecto como estaba y `pnpm check` en verde.
-- [ ] **T4. Documentos.**
+- [x] **T4. Documentos.**
   - Documento maestro v2.20: 5.2 (ampliación: lead), 5.3, 7 (`part` con `lead`, datos nuevos, medidas de `vital_hard_lead`) y 13 (criterio de salida de F12).
   - `CHANGELOG.md` y `estado.md` (≤ 30 líneas).
   - Hecho cuando: `pnpm check` en verde.
