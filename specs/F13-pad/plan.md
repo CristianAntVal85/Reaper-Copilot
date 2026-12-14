@@ -94,7 +94,7 @@ Sexta parte del llenado de estructuras (secciones 5.2, 5.3, 7 y 13 del documento
   - Mide un clip de `pad-chords` en G#3 a 190 BPM (8 compases, dos vueltas) con el proyecto vacío. Si no se cumple el criterio 3, ajusta `Volume` y los valores por defecto y vuelve a medir.
   - Actualiza la descripción: lo medido en G#3 con el patrón, y la nota de que los deltas de los knobs son del clip corto de `presets:measure`.
   - Hecho cuando: criterio 3 en el clip, el proyecto como estaba y `pnpm check` en verde.
-- [ ] **T4. Documentos.**
+- [x] **T4. Documentos.**
   - Documento maestro v2.21: 5.2 (ampliación: pad), 5.3, 7 (`part` con `pad`, datos nuevos, medidas de `vital_pad`) y 13 (criterio de salida de F13).
   - `CHANGELOG.md` y `estado.md` (≤ 30 líneas).
   - Hecho cuando: `pnpm check` en verde.
