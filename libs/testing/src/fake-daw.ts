@@ -60,6 +60,7 @@ interface FakeState {
   tempo: number;
   tracks: FakeTrack[];
   regions: Region[];
+  master: FakeTrack;
 }
 
 interface FakeJob {
@@ -94,7 +95,12 @@ export class FakeDaw implements DawPort {
   readonly sourceLengths = new Map<string, number>();
   defaultSourceLengthSec = 60;
 
-  private state: FakeState = { tempo: 120, tracks: [], regions: [] };
+  private state: FakeState = {
+    tempo: 120,
+    tracks: [],
+    regions: [],
+    master: { id: FAKE_MASTER_ID, name: "MASTER", volumeDb: 0, fx: [], items: [] },
+  };
   private readonly undoStack: { label: string; before: FakeState }[] = [];
   private readonly sourceLengthByItem = new Map<string, number>();
   private readonly jobs = new Map<string, FakeJob>();
@@ -117,8 +123,7 @@ export class FakeDaw implements DawPort {
     this.enter("setTrackVolumes", [specs]);
     const parsed = TrackVolumeSpecsSchema.parse(specs);
     const tracks = parsed.map((spec) => {
-      const track = this.state.tracks.find((t) => t.id === spec.trackId);
-      if (!track) throw new CopilotError("track_not_found", "no track with that id");
+      const track = this.findTrackOrMaster(spec.trackId);
       return { track, volumeDb: spec.volumeDb };
     });
     const changing = tracks.filter(({ track, volumeDb }) => Math.abs(track.volumeDb - volumeDb) > 1e-6);
@@ -131,9 +136,18 @@ export class FakeDaw implements DawPort {
     };
   }
 
-  async applyMix(): Promise<MixResult> {
-    this.enter("applyMix", []);
-    throw new Error("applyMix is not implemented in FakeDaw yet");
+  async applyMix(specs: TrackVolumeSpec[], masterChain: FxChain | null): Promise<MixResult> {
+    this.enter("applyMix", [specs, masterChain]);
+    const parsed = TrackVolumeSpecsSchema.parse(specs);
+    const tracks = parsed.map((spec) => ({ track: this.findTrackOrMaster(spec.trackId), volumeDb: spec.volumeDb }));
+    const changing = tracks.filter(({ track, volumeDb }) => Math.abs(track.volumeDb - volumeDb) > 1e-6);
+    if (changing.length > 0 || masterChain !== null) this.begin("apply_mix");
+    for (const { track, volumeDb } of changing) track.volumeDb = volumeDb;
+    return {
+      tracks: tracks.map(({ track }) => ({ id: track.id, name: track.name, volumeDb: track.volumeDb })),
+      changed: changing.length,
+      master: masterChain === null ? null : this.addChain(this.state.master, masterChain),
+    };
   }
 
   async importAudio(path: AssetPath): Promise<{ track: TrackRef; item: DawItem }> {
@@ -265,19 +279,9 @@ export class FakeDaw implements DawPort {
 
   async applyFxChain(trackId: TrackId, chain: FxChain): Promise<AppliedFxChain> {
     this.enter("applyFxChain", [trackId, chain]);
-    const track = this.state.tracks.find((t) => t.id === trackId);
-    if (!track) throw new CopilotError("track_not_found", "no track with that id");
+    const track = this.findTrackOrMaster(trackId);
     this.begin("apply_fx_chain");
-    for (const fx of chain) track.fx.push(fx.plugin);
-    return {
-      trackId,
-      fx: chain.map((fx) => ({
-        plugin: fx.plugin,
-        params: fx.params.map((p) => ({ name: p.name, text: "option" in p ? p.option : p.value.toFixed(2) })),
-        config: (fx.config ?? []).map((c) => ({ name: c.name, value: c.value })),
-        state: fx.state ? { modulations: fx.state.modulations ?? [], wavetables: fx.state.wavetables ?? {} } : null,
-      })),
-    };
+    return this.addChain(track, chain);
   }
 
   async render(itemId: ItemId, output: AssetPath): Promise<JobId> {
@@ -342,6 +346,25 @@ export class FakeDaw implements DawPort {
     }
   }
 
+  private findTrackOrMaster(id: string): FakeTrack {
+    const track = id === this.state.master.id ? this.state.master : this.state.tracks.find((t) => t.id === id);
+    if (!track) throw new CopilotError("track_not_found", "no track with that id");
+    return track;
+  }
+
+  private addChain(track: FakeTrack, chain: FxChain): AppliedFxChain {
+    for (const fx of chain) track.fx.push(fx.plugin);
+    return {
+      trackId: track.id,
+      fx: chain.map((fx) => ({
+        plugin: fx.plugin,
+        params: fx.params.map((p) => ({ name: p.name, text: "option" in p ? p.option : p.value.toFixed(2) })),
+        config: (fx.config ?? []).map((c) => ({ name: c.name, value: c.value })),
+        state: fx.state ? { modulations: fx.state.modulations ?? [], wavetables: fx.state.wavetables ?? {} } : null,
+      })),
+    };
+  }
+
   private begin(action: string): void {
     this.undoStack.push({ label: `Copilot: ${action}`, before: clone(this.state) });
   }
@@ -375,7 +398,7 @@ export class FakeDaw implements DawPort {
       lengthSec,
       regions: copy.regions,
       tracks: copy.tracks,
-      master: { id: FAKE_MASTER_ID, volumeDb: 0, fx: [] },
+      master: { id: copy.master.id, volumeDb: copy.master.volumeDb, fx: copy.master.fx },
     };
   }
 }

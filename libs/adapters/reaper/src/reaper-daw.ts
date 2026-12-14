@@ -48,6 +48,7 @@ import {
   PingResultSchema,
   QuitResultSchema,
   ResponseSchema,
+  BridgeMixResultSchema,
   BridgeTrackVolumesResultSchema,
   SetTempoResultSchema,
   UndoResultSchema,
@@ -154,8 +155,10 @@ export class ReaperDaw implements DawPort {
     return this.call("set_track_volumes", { tracks }, BridgeTrackVolumesResultSchema);
   }
 
-  async applyMix(): Promise<MixResult> {
-    throw new CopilotError("daw_error", "apply_mix is not wired to the bridge yet");
+  async applyMix(specs: TrackVolumeSpec[], masterChain: FxChain | null): Promise<MixResult> {
+    const tracks = TrackVolumeSpecsSchema.parse(specs);
+    const chain = masterChain === null ? null : FxChainSchema.parse(masterChain);
+    return this.call("apply_mix", { tracks, masterChain: chain }, BridgeMixResultSchema);
   }
 
   async importAudio(file: AssetPath): Promise<{ track: TrackRef; item: DawItem }> {

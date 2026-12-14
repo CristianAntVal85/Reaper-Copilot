@@ -1,6 +1,6 @@
 import { asAssetPath } from "@reaper-copilot/core";
 import { describe, expect, it } from "vitest";
-import { FakeDaw } from "./index.ts";
+import { FAKE_MASTER_ID, FakeDaw } from "./index.ts";
 
 const click = asAssetPath("/ws/clicks150.wav");
 const SLICE = { sourceBpm: 150, startBar: 5, bars: 4, offsetSec: 0.5 };
@@ -39,7 +39,7 @@ describe("FakeDaw", () => {
     const { daw, item } = await imported();
     await expect(daw.sliceByBars(item.id, { ...SLICE, startBar: 40 })).rejects.toMatchObject({ code: "out_of_range" });
     await expect(daw.stretchToTempo(item.id, { sourceBpm: 60, targetBpm: 200 })).rejects.toMatchObject({ code: "out_of_range" });
-    await expect(daw.sliceByBars("{00000000-0000-0000-0000-0000000000FF}", SLICE)).rejects.toMatchObject({ code: "item_not_found" });
+    await expect(daw.sliceByBars("{00000000-0000-0000-0000-0000000000EE}", SLICE)).rejects.toMatchObject({ code: "item_not_found" });
   });
 
   it("reports imported items as audio and rejects slice and stretch on MIDI items", async () => {
@@ -100,7 +100,7 @@ describe("FakeDaw", () => {
     daw.failures.setTempo = new Error("boom");
     await expect(daw.setTempo(100)).rejects.toThrow("boom");
     expect(daw.calls.map((c) => c.method)).toEqual(["importAudio", "setTempo"]);
-    await expect(daw.applyFxChain("{00000000-0000-0000-0000-0000000000FF}", [])).rejects.toMatchObject({ code: "track_not_found" });
+    await expect(daw.applyFxChain("{00000000-0000-0000-0000-0000000000EE}", [])).rejects.toMatchObject({ code: "track_not_found" });
   });
 
   it("creates regions from quarter notes at the project tempo, refuses a second set and undoes", async () => {
@@ -181,11 +181,46 @@ describe("FakeDaw", () => {
     await expect(daw.undo()).resolves.toEqual({ undone: "Copilot: create_midi_clip" });
   });
 
+  it("treats the master as a track for fx chains, faders and applyMix with one undo step", async () => {
+    const daw = new FakeDaw();
+    const a = daw.seedMidiItem().track;
+    const chain = [{ plugin: "ReaLimit (Cockos)", params: [{ name: "Threshold", value: -6 }] }];
+    const applied = await daw.applyFxChain(FAKE_MASTER_ID, chain);
+    expect(applied.trackId).toBe(FAKE_MASTER_ID);
+    expect((await daw.getProjectState()).master.fx).toEqual(["ReaLimit (Cockos)"]);
+    await expect(daw.undo()).resolves.toEqual({ undone: "Copilot: apply_fx_chain" });
+    expect((await daw.getProjectState()).master.fx).toEqual([]);
+    expect((await daw.setTrackVolumes([{ trackId: FAKE_MASTER_ID, volumeDb: -3 }])).changed).toBe(1);
+    await daw.undo();
+
+    const result = await daw.applyMix([{ trackId: a.id, volumeDb: -6 }], chain);
+    expect(result.changed).toBe(1);
+    expect(result.master?.trackId).toBe(FAKE_MASTER_ID);
+    const state = await daw.getProjectState();
+    expect(state.master.fx).toEqual(["ReaLimit (Cockos)"]);
+    expect(state.tracks[0]?.volumeDb).toBe(-6);
+    await expect(daw.undo()).resolves.toEqual({ undone: "Copilot: apply_mix" });
+    const undone = await daw.getProjectState();
+    expect(undone.master.fx).toEqual([]);
+    expect(undone.tracks[0]?.volumeDb).toBe(0);
+  });
+
+  it("applyMix opens no undo step when nothing changes and fails without writing", async () => {
+    const daw = new FakeDaw();
+    const a = daw.seedMidiItem().track;
+    expect(await daw.applyMix([{ trackId: a.id, volumeDb: 0 }], null)).toMatchObject({ changed: 0, master: null });
+    await expect(daw.undo()).rejects.toMatchObject({ code: "nothing_to_undo" });
+    await expect(
+      daw.applyMix([{ trackId: a.id, volumeDb: -6 }, { trackId: "{00000000-0000-0000-0000-0000000000EE}", volumeDb: -6 }], []),
+    ).rejects.toMatchObject({ code: "track_not_found" });
+    expect((await daw.getProjectState()).tracks[0]?.volumeDb).toBe(0);
+  });
+
   it("validates volumes before changing anything", async () => {
     const daw = new FakeDaw();
     const a = daw.seedMidiItem().track;
     await expect(
-      daw.setTrackVolumes([{ trackId: a.id, volumeDb: -6 }, { trackId: "{00000000-0000-0000-0000-0000000000FF}", volumeDb: -6 }]),
+      daw.setTrackVolumes([{ trackId: a.id, volumeDb: -6 }, { trackId: "{00000000-0000-0000-0000-0000000000EE}", volumeDb: -6 }]),
     ).rejects.toMatchObject({ code: "track_not_found" });
     await expect(daw.setTrackVolumes([{ trackId: a.id, volumeDb: 7 }])).rejects.toThrow();
     await expect(daw.setTrackVolumes([])).rejects.toThrow();

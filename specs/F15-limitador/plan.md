@@ -129,7 +129,7 @@ master: z.strictObject({
 - [x] **T1. Contratos.**
   - `master` en `ProjectStateSchema`, `MixResultSchema`, `DawPort.applyMix`, `master` en `MixSchema`, y sus pruebas (master obligatorio en el estado, receta con y sin `master`, campos extra rechazados).
   - Hecho cuando: `pnpm check` en verde.
-- [ ] **T2. Puente, adaptador y doble.**
+- [x] **T2. Puente, adaptador y doble.**
   - Protocolo v7, `find_track_or_master`, `master` en `get_project_state`, refactor de validación y escritura, `methods.apply_mix`; `applyMix` en `reaper-daw.ts`; `FakeDaw` con master. Pruebas del adaptador con respuestas simuladas, incluidas las de error.
   - Hecho cuando: `pnpm check` en verde.
 - [ ] **T3. Herramientas y cargador.**
