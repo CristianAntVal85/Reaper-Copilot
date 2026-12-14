@@ -126,7 +126,7 @@ export const MixSchema = z.strictObject({
 - [x] **T6. Receta medida** (Reaper real).
   - Llenar `hardcore-2` con las 9 partes en `G#` a 190 BPM, aplicar la receta, renderizar Drop 1, Build-up y Breakdown 1 y ajustar los niveles hasta cumplir el criterio 4; el usuario escucha y da por bueno el equilibrio.
   - Hecho cuando: criterio 4 con la receta, descripción con lo medido y `pnpm check` en verde.
-- [ ] **T7. Documentos.**
+- [x] **T7. Documentos.**
   - Documento maestro v2.22: 5.2 (excepción: niveles de pista), 7 (herramientas y recetas), 8 (protocolo v6 y `set_track_volumes`) y 13 (criterio de F14); `CHANGELOG.md`, `estado.md` (≤ 30 líneas) y `CLAUDE.md` (`COPILOT_MIXES`).
   - Hecho cuando: `pnpm check` en verde.
 
