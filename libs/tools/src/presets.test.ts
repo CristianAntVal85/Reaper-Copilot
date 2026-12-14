@@ -40,6 +40,7 @@ describe("loadPresets", () => {
       "master_loud",
       "reasynth_basic",
       "vital_bass",
+      "vital_bass_newstyle",
       "vital_hard_lead",
       "vital_hardcore_bass",
       "vital_hat_open",

@@ -1,0 +1,72 @@
+{
+  "id": "vital_bass_newstyle",
+  "styles": [
+    "newstyle"
+  ],
+  "description": "Vital synthesizer, single-layer newstyle bass: a square wave (odd harmonics only) through a low-pass filter that lets the 3rd harmonic (about 147 Hz for G1) pass and cuts the highs, a dry amplitude envelope (attack 0, sustain 0, decay set by length) so each note dies before the next kick, then a little Vital distortion. It is an instrument: put it first on its own MIDI track, before any FX preset, with notes around G1 (MIDI 31), off-beat between the newstyle-kick hits. Knobs: length is the decay of the note; cutoff is the low-pass in semitones relative to C4 and sets how much of the 3rd harmonic passes; drive is the distortion. Measured at 170 BPM in G in the 16-bar Drop 1 of newstyle-1 (length 0.3, cutoff -6, drive 12, Volume -2): alone, sub is the strongest band (-12.1 dB vs bass -17.6), peak -2.9 dB, integratedLufs -14.8, 3rd harmonic 6.7 dB under the fundamental (reference 8.3-8.7 dB); with newstyle-kick, the sub stays within 5.2 dB of the beat maximum over the second half of each beat (the off-beat is filled, as in the reference). Knob effects: length 0.15 -> 0.3 fills the off-beat (sub there from -25 to 0 dB re the beat); cutoff -12 -> -6 -> 0 moves the 3rd harmonic -8.8 -> -6.7 dB and the 5th -23.8 -> -16.9 -> -10.6 dB; drive 12 -> 20 adds about 4.5 LUFS.",
+  "fx": [
+    {
+      "plugin": "Vital (Vital Audio)",
+      "state": {
+        "wavetables": {
+          "osc1": "square"
+        }
+      },
+      "params": {
+        "Volume": {
+          "value": -2
+        },
+        "Oscillator 1 Unison Voices": {
+          "value": 1
+        },
+        "Filter 1 Switch": {
+          "option": "On"
+        },
+        "Filter 1 Cutoff": {
+          "knob": "cutoff"
+        },
+        "Distortion Switch": {
+          "option": "On"
+        },
+        "Distortion Drive": {
+          "knob": "drive"
+        },
+        "Envelope 1 Attack": {
+          "value": 0
+        },
+        "Envelope 1 Decay": {
+          "knob": "length"
+        },
+        "Envelope 1 Sustain": {
+          "value": 0
+        },
+        "Envelope 1 Release": {
+          "value": 0.03
+        }
+      }
+    }
+  ],
+  "knobs": {
+    "length": {
+      "description": "Length of the note: Envelope 1 decay",
+      "unit": "s",
+      "min": 0.05,
+      "max": 0.4,
+      "default": 0.3
+    },
+    "cutoff": {
+      "description": "Low-pass cutoff in semitones relative to C4 (261.6 Hz); higher is brighter and lets more of the 3rd harmonic through",
+      "unit": "semitones",
+      "min": -36,
+      "max": 24,
+      "default": -6
+    },
+    "drive": {
+      "description": "Vital distortion drive; more is harder and louder",
+      "unit": "dB",
+      "min": 0,
+      "max": 20,
+      "default": 12
+    }
+  }
+}

@@ -1,17 +1,18 @@
 {
   "id": "newstyle-1-loud",
-  "description": "Loud mix for newstyle-1 aiming at -7.1 LUFS, the Drop 1 level of the style's reference track. The kick is the only part, so the master_loud limiter crushes it. Extend the levels and retune the master knobs when parts are added. Measured at 170 BPM in G (drive 90, threshold -12, ceiling -2.4): Drop 1 -6.9 LUFS, peak -2.3 dB, crest 3.9 dB, sub strongest.",
+  "description": "Loud mix for newstyle-1 aiming at -7.1 LUFS, the Drop 1 level of the style's reference track, with the kick and the off-beat bass at 0 dB. Retune the levels and the master knobs when parts are added. Measured at 170 BPM in G with Kick and Bass (drive 30, threshold -12, ceiling -2.4): Drop 1 -7.5 LUFS, peak -2.2 dB, crest 4.6 dB, sub strongest. Kick only, with drive 90: -6.9 LUFS.",
   "styles": [
     "newstyle"
   ],
   "structure": "newstyle-1",
   "levels": {
-    "Kick": 0
+    "Kick": 0,
+    "Bass": 0
   },
   "master": {
     "preset": "master_loud",
     "knobs": {
-      "drive": 90,
+      "drive": 30,
       "threshold": -12,
       "ceiling": -2.4
     }
