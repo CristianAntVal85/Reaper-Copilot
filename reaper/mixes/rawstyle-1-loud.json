@@ -1,6 +1,6 @@
 {
   "id": "rawstyle-1-loud",
-  "description": "Provisional, not measured. Loud mix for rawstyle-1 aiming at -4.7 LUFS, the Drop 1 level of the style's reference track. The kick is the only part, so the master_loud limiter crushes it. Extend the levels and retune the master knobs when parts are added.",
+  "description": "Loud mix for rawstyle-1 aiming at -4.7 LUFS, the Drop 1 level of the style's reference track. The kick is the only part, so the master_loud limiter crushes it. Extend the levels and retune the master knobs when parts are added. Measured at 165 BPM in F (drive 80, threshold -12, ceiling -2.2): Drop 1 -4.7 LUFS, peak -1.5 dB, crest 1.7 dB, sub strongest.",
   "styles": [
     "rawstyle"
   ],
@@ -11,9 +11,9 @@
   "master": {
     "preset": "master_loud",
     "knobs": {
-      "drive": 90,
+      "drive": 80,
       "threshold": -12,
-      "ceiling": -1.6
+      "ceiling": -2.2
     }
   }
 }

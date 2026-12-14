@@ -188,7 +188,7 @@ Las raíces y tempos de cada estilo son:
     - `list_mixes` con `style` `uptempo` devuelve `uptempo-1-loud` y no `hardcore-2-loud`;
     - `apply_mix` `uptempo-1-loud` en `FakeDaw` con una pista `Kick` pone el fader, la cadena de 2 efectos en el master, `undoSteps` 1 y `missing` vacío.
   - Hecho cuando: `pnpm check` en verde.
-- [ ] **T4. Medida y ajuste** (Reaper real, pestaña vacía; la hace el hilo principal).
+- [x] **T4. Medida y ajuste** (Reaper real, pestaña vacía; la hace el hilo principal).
   - Para cada estilo: llenado, `apply_mix`, render del Drop 1 y `analyze_audio`, y después `undo_last` y comprobar que el master queda sin efectos y el fader a 0 dB.
   - Ajustar los knobs de cada receta hasta el criterio 3; descripciones de las recetas y de `master_loud` con lo medido.
   - Tabla de medidas en la sección 7 de este plan.
@@ -216,4 +216,31 @@ Después: `pnpm check:full` y `reviewer`. No toca el puente, el adaptador ni rut
 
 ## 7. Medidas de T4
 
-(Pendiente.)
+Reaper real. Para cada estilo: tempo, estructura `<estilo>-1`, `fill_structure` `<estilo>-kick` en su raíz y `apply_mix` `<estilo>-1-loud`; render del item del Drop 1 (solo suena el bombo) y `analyze_audio`. Script: `/tmp/claude-1000/s/111664695755/scratchpad/t19.mjs` (los ajustes intermedios ponen `master_loud` con `apply_fx_chain` en lugar de la receta).
+
+| Estilo | drive | threshold | ceiling | LUFS | Objetivo | Pico | Crest | Banda más fuerte |
+|---|---|---|---|---|---|---|---|---|
+| Newstyle (provisional) | 20 | −12 | −2,4 | −9,6 | −7,1 | −2,1 | 6,7 | sub |
+| Newstyle | 50 | −12 | −2,4 | −8,9 | −7,1 | −2,2 | 5,8 | sub |
+| Newstyle | 70 | −12 | −2,4 | −8,1 | −7,1 | −2,1 | 5,1 | sub |
+| Newstyle | 90 | −12 | −1,7 | −6,2 | −7,1 | −1,3 | 4,2 | sub |
+| **Newstyle final** | **90** | **−12** | **−2,4** | **−6,9** | **−7,1** | **−2,3** | **3,9** | **sub** |
+| Hardstyle (provisional) | 90 | −12 | −1,6 | −4,8 | −4,7 | **−0,8** | 1,7 | sub |
+| **Hardstyle final** | **90** | **−12** | **−2,1** | **−5,3** | **−4,7** | **−1,6** | **1,4** | **sub** |
+| Rawstyle (provisional) | 90 | −12 | −1,6 | −3,7 | −4,7 | **−0,7** | 1,6 | sub |
+| **Rawstyle final** | **80** | **−12** | **−2,2** | **−4,7** | **−4,7** | **−1,5** | **1,7** | **sub** |
+| **Uptempo final** (= provisional) | **90** | **−12** | **−1,5** | **−4,2** | **−4,5** | **−1,4** | **1,2** | **sub** |
+
+**Criterio 3:** se cumple en los cuatro.
+- LUFS a ±1 del objetivo: +0,2, −0,6, 0,0 y +0,3.
+- Pico ≤ −1.
+- `sub` es la banda más fuerte.
+
+**Criterio 2:** se cumple en los cuatro.
+- `apply_mix` da `undoSteps` 1, `missing` vacío y 2 efectos en el master.
+- Un `undo_last` deja el master sin efectos y el fader de `Kick` en 0 dB.
+
+**Lo que se ve en las medidas:**
+- ReaLimit queda de 0,4 a 0,9 dB por encima de su techo.
+- El bombo newstyle, corto, conserva más crest (3,9 dB) que los de cola larga (1,2 a 1,7 dB).
+- Queda montado el rawstyle con su receta para la escucha (criterio 4).
