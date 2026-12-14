@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { StylesSchema } from "./style.ts";
 import { SECTION_ROLES } from "./structure.ts";
 
 export const PATTERN_PARTS = ["kick", "bass", "hat", "snare", "fx", "lead", "pad"] as const;
@@ -63,5 +64,7 @@ export const ArrangementSchema = z.strictObject({
   presets: z.array(z.string().regex(/^[a-z][a-z0-9_]*$/)).min(1).max(4),
   /** A role that is missing or null is silent. */
   roles: z.partialRecord(z.enum(SECTION_ROLES), patternId.nullable()),
+  /** Missing means generic. */
+  styles: StylesSchema.optional(),
 });
 export type Arrangement = z.infer<typeof ArrangementSchema>;

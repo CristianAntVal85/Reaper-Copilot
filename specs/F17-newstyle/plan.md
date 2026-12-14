@@ -133,7 +133,7 @@ Total 116 compases (163,76 s a 170 BPM). Los cortes usan el rol `breakdown` (no 
 
 ## 5. Tareas
 
-- [ ] **T1. Contratos de estilo.**
+- [x] **T1. Contratos de estilo.**
   - `style.ts` con `MUSIC_STYLES` y `StylesSchema`; `styles` opcional en `PresetSchema`, `ArrangementSchema` y `StructureSchema`. Pruebas: estilo desconocido, repetido, lista vacía, sin `styles`.
   - Hecho cuando: `pnpm check` en verde.
 - [ ] **T2. Filtros y etiquetado.**

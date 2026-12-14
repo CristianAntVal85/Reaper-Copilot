@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { StylesSchema } from "./style.ts";
 import { SECTION_ROLES, SectionNameSchema, STRUCTURE_MAX_BARS } from "./structure.ts";
 import { AppliedVitalStateSchema, VITAL_PLUGIN, VitalStateSchema } from "./vital.ts";
 
@@ -361,6 +362,8 @@ export const PresetSchema = z
       .min(1)
       .max(FX_CHAIN_MAX),
     knobs: z.record(knobName, KnobSchema),
+    /** Missing means generic. */
+    styles: StylesSchema.optional(),
   })
   .superRefine((preset, ctx) => {
     const used = new Set<string>();
