@@ -23,7 +23,7 @@
   ],
   "knobs": {
     "detune": { "description": "Detune between the seven unison voices", "unit": "%", "min": 0, "max": 100, "default": 50 },
-    "cutoff": { "description": "Low-pass cutoff in semitones relative to C4 (261.6 Hz); higher is brighter", "unit": "semitones", "min": 0, "max": 60, "default": 45 },
+    "cutoff": { "description": "Low-pass cutoff in semitones relative to C4 (261.6 Hz); higher is brighter", "unit": "semitones", "min": 0, "max": 60, "default": 60 },
     "drive": { "description": "Vital distortion drive; more is harder and louder", "unit": "dB", "min": 0, "max": 20, "default": 6 },
     "release": { "description": "Time the notes keep sounding after they end", "unit": "s", "min": 0.01, "max": 1, "default": 0.2 }
   }

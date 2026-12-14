@@ -7,12 +7,12 @@
   "structure": "rawstyle-1",
   "levels": {
     "Kick": 0,
-    "Lead": -10
+    "Lead": -7
   },
   "master": {
     "preset": "master_loud",
     "knobs": {
-      "drive": 80,
+      "drive": 75,
       "threshold": -12,
       "ceiling": -2.2
     }

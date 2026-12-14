@@ -26,7 +26,7 @@
   ],
   "knobs": {
     "drive": { "description": "Vital distortion drive; more is dirtier and louder", "unit": "dB", "min": 0, "max": 30, "default": 18 },
-    "cutoff": { "description": "Center of the low-pass sweep in semitones relative to C4 (261.6 Hz); higher is brighter", "unit": "semitones", "min": 0, "max": 60, "default": 36 },
+    "cutoff": { "description": "Center of the low-pass sweep in semitones relative to C4 (261.6 Hz); higher is brighter", "unit": "semitones", "min": 0, "max": 60, "default": 60 },
     "resonance": { "description": "Filter resonance; more gives a sharper screech peak", "unit": "%", "min": 0, "max": 90, "default": 60 },
     "wobble": { "description": "Amount the LFO sweeps the filter cutoff; 0 is a static filter", "unit": "amount", "min": 0, "max": 1, "default": 0.4 }
   }

@@ -7,14 +7,14 @@
   "structure": "uptempo-1",
   "levels": {
     "Kick": 0,
-    "Lead": -10
+    "Lead": 0
   },
   "master": {
     "preset": "master_loud",
     "knobs": {
-      "drive": 90,
+      "drive": 80,
       "threshold": -12,
-      "ceiling": -1.5
+      "ceiling": -2.0
     }
   }
 }

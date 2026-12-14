@@ -182,7 +182,7 @@ describe("apply_mix", () => {
     expect((await daw.getProjectState()).master.fx).toEqual([]);
   });
 
-  it.each(["hardstyle", "rawstyle", "uptempo"])("applies the shipped %s-1-loud with Kick and Lead tracks: nothing missing, Lead at -10 dB", async (style) => {
+  it.each(["hardstyle", "rawstyle", "uptempo"])("applies the shipped %s-1-loud with Kick and Lead tracks: nothing missing, Lead at its level", async (style) => {
     const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../reaper");
     const presets = await loadPresets(path.join(root, "presets"));
     const mixes = await loadMixes(path.join(root, "mixes"), presets);
@@ -193,7 +193,7 @@ describe("apply_mix", () => {
     expect(out.missing).toEqual([]);
     const state = await daw.getProjectState();
     expect(state.tracks.find((t) => t.id === kick)?.volumeDb).toBe(0);
-    expect(state.tracks.find((t) => t.id === lead)?.volumeDb).toBe(-10);
+    expect(state.tracks.find((t) => t.id === lead)?.volumeDb).toBe(style === "rawstyle" ? -7 : 0);
   });
 
   it("applies the shipped newstyle-1-loud with Kick and Bass tracks: nothing missing", async () => {
