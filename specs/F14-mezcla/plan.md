@@ -6,13 +6,13 @@ Rama: `fase/F14-mezcla`, desde `main` (afinado del bombo y el bajo fusionado en 
 
 Primer paso de **mezcla**: niveles de pista (faders). Hoy la suma de las 9 partes de `hardcore-2` satura en el Drop 1 (pico 0 dB, −3,4 LUFS) y el copiloto no puede mover un fader. **Cambio de alcance:** la sección 5.2 del documento maestro deja «mezcla y master completos» fuera del MVP; esta fase añade una excepción acotada a niveles de pista (decisión del usuario, 2026-12-14). Siguen fuera paneo, envíos, buses, EQ o compresión de mezcla, automatización y el master (limitador final).
 
-Decisiones del usuario: **faders más una receta de mezcla como datos**, con un objetivo de **margen limpio** (pico ≤ −1 dB y unos −8 LUFS en el drop).
+Decisiones del usuario: **faders más una receta de mezcla como datos**, con un objetivo de **margen limpio** (pico ≤ −1 dB; el drop queda en unos −11 LUFS, ver decisión 6).
 
 **Criterio de salida (nuevo, se añade a la fila de la fase 5).** Desde Claude Code en modo `agent`, con un proyecto vacío:
 1. `set_track_volume` sobre una pista pone su fader al valor pedido: `get_project_state` da su `volumeDb` (±0,1 dB) y `undo_last` lo devuelve al anterior.
 2. `list_mixes` devuelve la receta `hardcore-2-clean`.
 3. Con `hardcore-2` a 190 BPM llena en `G#` con las 9 partes (bombo en 3 capas, bajo, hi-hat, caja, riser, lead y pad), `apply_mix` `hardcore-2-clean` pone los 9 faders en un solo paso de deshacer y no da pistas sin encontrar.
-4. Render de los items del Drop 1, del Build-up y del Breakdown 1 (la mezcla maestra en cada tramo): `peakDb` ≤ −1 en los tres; el Drop 1 entre −9 y −7 LUFS.
+4. Render de los items del Drop 1, del Build-up y del Breakdown 1 (la mezcla maestra en cada tramo): `peakDb` ≤ −1 en los tres; el Drop 1 entre −12 y −10 LUFS (antes −9..−7: cambio de alcance aprobado por el usuario el 2026-12-14, ver sección 4).
 5. El usuario escucha la canción y da por bueno el equilibrio (si no, se cambian los niveles de la receta: son datos).
 6. Un `undo_last` devuelve los 9 faders a 0 dB.
 
@@ -98,6 +98,7 @@ export const MixSchema = z.strictObject({
 3. **Un método de puente para varias pistas** (descartado: uno por pista). `apply_mix` queda en un solo paso de deshacer y una sola ida y vuelta.
 4. **Emparejar por nombre de pista** (descartado: por arreglo). Los nombres los fijan los arreglos y el usuario los ve; una pista renombrada a mano queda en `missing`.
 5. **Rango −60..+6 dB** (descartado: permitir −inf). El silencio es mute, que queda fuera.
+6. **Drop a unos −11 LUFS** (decisión del usuario tras T6; descartado: limitador de master en esta fase, o dejar que el pico toque 0 dB). Las tres capas del bombo golpean a la vez y sus picos se suman: con el pico ≤ −1 dB y sin limitador, el drop no pasa de unos −11 LUFS. La sonoridad final la dará un limitador de master en otra fase.
 
 **Riesgos:**
 - **Saturación dentro de las pistas.** El fader va después de los efectos: si un Vital ya recorta en su salida, bajar el fader baja el nivel pero no quita esa distorsión. T6 lo comprueba escuchando; si pasa, se anota y va a otra fase.
@@ -122,7 +123,7 @@ export const MixSchema = z.strictObject({
 - [x] **T5. Receta provisional.**
   - `reaper/mixes/hardcore-2-clean.json` con las 9 pistas (provisional, sin medir, y lo dice) y la prueba de carga.
   - Hecho cuando: `pnpm check` en verde y `pnpm mcp:call list_mixes '{}'` la devuelve.
-- [ ] **T6. Receta medida** (Reaper real).
+- [x] **T6. Receta medida** (Reaper real).
   - Llenar `hardcore-2` con las 9 partes en `G#` a 190 BPM, aplicar la receta, renderizar Drop 1, Build-up y Breakdown 1 y ajustar los niveles hasta cumplir el criterio 4; el usuario escucha y da por bueno el equilibrio.
   - Hecho cuando: criterio 4 con la receta, descripción con lo medido y `pnpm check` en verde.
 - [ ] **T7. Documentos.**
