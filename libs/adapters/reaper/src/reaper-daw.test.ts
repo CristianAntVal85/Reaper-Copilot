@@ -8,6 +8,7 @@ import { BRIDGE_PROTOCOL_VERSION } from "./protocol.ts";
 import { ReaperDaw } from "./reaper-daw.ts";
 
 const TRACK = "{11111111-2222-3333-4444-555555555555}";
+const MASTER = "{00000000-0000-0000-0000-0000000000FF}";
 const ITEM = "{AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE}";
 const secret = "\\\\wsl.localhost\\Ubuntu-24.04\\home\\secret\\a.wav";
 
@@ -28,6 +29,8 @@ const stateResult = {
     },
   ],
 };
+
+(stateResult as Record<string, unknown>).master = { id: "{00000000-0000-0000-0000-0000000000FF}", volumeDb: 0, fx: [] };
 
 let dir: string;
 let bridge: FakeBridge;
@@ -101,17 +104,17 @@ describe("ReaperDaw", () => {
   it("pings", async () => {
     handler = () => ({
       ok: true,
-      result: { pong: true, protocol: 6, instance: "x", reaper: "7.86/win64" },
+      result: { pong: true, protocol: 7, instance: "x", reaper: "7.86/win64" },
     });
     await bridge.start();
     expect(await daw().ping()).toEqual({ reaperVersion: "7.86/win64" });
   });
 
-  it("requires protocol 6 from the bridge", async () => {
-    handler = () => ({ ok: true, result: { pong: true, protocol: 5, instance: "x", reaper: "7.86/win64" } });
+  it("requires protocol 7 from the bridge", async () => {
+    handler = () => ({ ok: true, result: { pong: true, protocol: 6, instance: "x", reaper: "7.86/win64" } });
     await bridge.start();
     expect(await code(daw().ping())).toBe("invalid_daw_output");
-    expect(BRIDGE_PROTOCOL_VERSION).toBe(6);
+    expect(BRIDGE_PROTOCOL_VERSION).toBe(7);
   });
 
   it("rejects a response outside the schema", async () => {
@@ -485,6 +488,44 @@ describe("ReaperDaw", () => {
     await expect(daw().setTrackVolumes([{ trackId: TRACK, volumeDb: 6.5 }])).rejects.toThrow();
     await expect(daw().setTrackVolumes([{ trackId: TRACK, volumeDb: 0 }, { trackId: TRACK, volumeDb: -3 }])).rejects.toThrow();
     expect(bridge.seen).toEqual([]);
+  });
+
+  it("applies a mix in one call and validates the result", async () => {
+    const seen: { method: string; params: unknown }[] = [];
+    const master = { trackId: MASTER, fx: [{ plugin: "ReaLimit (Cockos)", params: [{ name: "Threshold", text: "-6.0 dB" }], config: [], state: null }] };
+    const result = { tracks: [{ id: TRACK, name: "Loop", volumeDb: -6.02 }], changed: 1, master };
+    handler = (method, params) => {
+      seen.push({ method, params });
+      return { ok: true, result };
+    };
+    await bridge.start();
+    const specs = [{ trackId: TRACK, volumeDb: -6 }];
+    const chain = [{ plugin: "ReaLimit (Cockos)" as const, params: [{ name: "Threshold", value: -6 }] }];
+    expect(await daw().applyMix(specs, chain)).toEqual(result);
+    expect(seen).toEqual([{ method: "apply_mix", params: { tracks: specs, masterChain: [{ ...chain[0], config: [] }] } }]);
+    handler = (method, params) => {
+      seen.push({ method, params });
+      return { ok: true, result: { tracks: result.tracks, changed: 0, master: null } };
+    };
+    expect((await daw().applyMix(specs, null)).master).toBeNull();
+    expect(seen[1]).toEqual({ method: "apply_mix", params: { tracks: specs, masterChain: null } });
+  });
+
+  it("translates apply_mix errors and rejects bad input or output", async () => {
+    await bridge.start();
+    const specs = [{ trackId: TRACK, volumeDb: -6 }];
+    handler = () => ({ ok: false, error: { code: "out_of_range", message: "x" } });
+    expect(await code(daw().applyMix(specs, null))).toBe("out_of_range");
+    handler = () => ({ ok: false, error: { code: "track_not_found", message: "x" } });
+    expect(await code(daw().applyMix(specs, null))).toBe("track_not_found");
+    handler = () => ({ ok: false, error: { code: "fx_not_allowed", message: "x" } });
+    expect(await code(daw().applyMix(specs, null))).toBe("daw_error");
+    handler = () => ({ ok: true, result: { tracks: [], changed: 0 } });
+    expect(await code(daw().applyMix(specs, null))).toBe("invalid_daw_output");
+    expect(bridge.seen.length).toBe(4);
+    await expect(daw().applyMix([], null)).rejects.toThrow();
+    await expect(daw().applyMix(specs, [{ plugin: "ReaLimit (Cockos)" }] as never)).rejects.toThrow();
+    expect(bridge.seen.length).toBe(4);
   });
 
   it("undoes and translates nothing_to_undo", async () => {

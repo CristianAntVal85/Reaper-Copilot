@@ -1062,4 +1062,118 @@ describe("Reaper bridge (real)", () => {
       await restore(before.tracks.map((t) => t.id));
     }
   });
+
+  describe("master track", () => {
+    const LIMITER = (threshold: number, ceiling: number): FxChain => [
+      { plugin: "ReaLimit (Cockos)", params: [{ name: "Threshold", value: threshold }, { name: "Ceiling", value: ceiling }] },
+    ];
+
+    /** Undoes until the master has no FX and the tracks are the original ones (cleanup of a test, even a failed one). */
+    async function restoreMaster(trackIds: string[]): Promise<void> {
+      for (let i = 0; i < 10; i++) {
+        const state = await daw.getProjectState().catch(() => null);
+        if (state === null) {
+          await new Promise((resolve) => setTimeout(resolve, 500)); // still rendering
+          continue;
+        }
+        if (state.master.fx.length === 0 && state.tracks.length === trackIds.length) return;
+        await daw.undo().catch(() => {});
+      }
+    }
+
+    it("reads the master in the project state", async () => {
+      const state = await daw.getProjectState();
+      expect(state.master.id).toBeTruthy();
+      expect(state.master.fx).toEqual([]);
+      expect(Math.abs(state.master.volumeDb)).toBeLessThanOrEqual(0.1);
+      expect(state.tracks.some((t) => t.id === state.master.id)).toBe(false);
+    });
+
+    it("applyFxChain on the master adds ReaLimit and undo removes it", async () => {
+      const before = await daw.getProjectState();
+      try {
+        const applied = await daw.applyFxChain(before.master.id, LIMITER(-6, -1.5));
+        expect(applied.trackId).toBe(before.master.id);
+        expect(applied.fx.map((f) => f.plugin)).toEqual(["ReaLimit (Cockos)"]);
+        expect((await daw.getProjectState()).master.fx).toEqual(["VST: ReaLimit (Cockos)"]);
+        expect((await daw.undo()).undone).toBe("Copilot: apply_fx_chain");
+        expect((await daw.getProjectState()).master.fx).toEqual([]);
+      } finally {
+        await restoreMaster(before.tracks.map((t) => t.id));
+      }
+    });
+
+    it("applyMix sets two faders and the master chain in one step; undo restores everything", async () => {
+      const before = await daw.getProjectState();
+      try {
+        const a = await daw.createMidiClip({ name: "Mix A", bars: 1, notes: [{ beat: 0, length: 1, pitch: 48 }] });
+        const b = await daw.createMidiClip({ name: "Mix B", bars: 1, notes: [{ beat: 0, length: 1, pitch: 48 }] });
+        const result = await daw.applyMix(
+          [
+            { trackId: a.track.id, volumeDb: -6 },
+            { trackId: b.track.id, volumeDb: -12 },
+          ],
+          LIMITER(-6, -1.5),
+        );
+        expect(result.changed).toBe(2);
+        expect(result.master?.fx.map((f) => f.plugin)).toEqual(["ReaLimit (Cockos)"]);
+        const during = await daw.getProjectState();
+        expect(during.master.fx).toEqual(["VST: ReaLimit (Cockos)"]);
+        expect(Math.abs((during.tracks.find((t) => t.id === a.track.id)?.volumeDb ?? 99) + 6)).toBeLessThanOrEqual(0.1);
+        expect(Math.abs((during.tracks.find((t) => t.id === b.track.id)?.volumeDb ?? 99) + 12)).toBeLessThanOrEqual(0.1);
+
+        expect((await daw.undo()).undone).toBe("Copilot: apply_mix");
+        const after = await daw.getProjectState();
+        expect(after.master.fx).toEqual([]);
+        expect(Math.abs(after.tracks.find((t) => t.id === a.track.id)?.volumeDb ?? 99)).toBeLessThanOrEqual(0.1);
+        expect(Math.abs(after.tracks.find((t) => t.id === b.track.id)?.volumeDb ?? 99)).toBeLessThanOrEqual(0.1);
+      } finally {
+        await restoreMaster(before.tracks.map((t) => t.id));
+        await restore(before.tracks.map((t) => t.id));
+      }
+    });
+
+    it("a plugin outside the allowed list on the master changes nothing", async () => {
+      const before = await daw.getProjectState();
+      try {
+        const refused = await daw.applyFxChain(before.master.id, [{ plugin: "ReaGate (Cockos)", params: [] }]).catch((e: unknown) => e);
+        expect(refused).toMatchObject({ code: "daw_error" });
+        const a = await daw.createMidiClip({ name: "Mix C", bars: 1, notes: [{ beat: 0, length: 1, pitch: 48 }] });
+        const mixRefused = await daw
+          .applyMix([{ trackId: a.track.id, volumeDb: -6 }], [{ plugin: "ReaGate (Cockos)", params: [] }])
+          .catch((e: unknown) => e);
+        expect(mixRefused).toMatchObject({ code: "daw_error" });
+        expect(mixRefused).toBeInstanceOf(CopilotError);
+        const state = await daw.getProjectState();
+        expect(state.master.fx).toEqual([]);
+        expect(Math.abs(state.tracks.find((t) => t.id === a.track.id)?.volumeDb ?? 99)).toBeLessThanOrEqual(0.1);
+      } finally {
+        await restoreMaster(before.tracks.map((t) => t.id));
+        await restore(before.tracks.map((t) => t.id));
+      }
+    });
+
+    it("a render with the limiter on the master keeps its duration", async () => {
+      await mkdir(WORKSPACE, { recursive: true });
+      tmp ??= await mkdtemp(path.join(WORKSPACE, "test-reaper-"));
+      const output = path.join(tmp, "master-limiter.wav");
+      const before = await daw.getProjectState();
+      try {
+        await daw.setTempo(120);
+        const { track, item } = await daw.createMidiClip({ bars: 2, notes: [{ beat: 0, length: 4, pitch: 48 }] });
+        await daw.applyFxChain(track.id, [{ plugin: "ReaSynth (Cockos)", params: [{ name: "Saw mix", value: 0.5 }] }]);
+        await daw.applyFxChain(before.master.id, LIMITER(-6, -1.5));
+        const job = await waitForJob(await daw.render(item.id, asAssetPath(output)));
+        expect(job.status).toBe("done");
+        const header = await readWavDuration(output);
+        expect(Math.abs((header ?? 0) - 4)).toBeLessThanOrEqual(0.02);
+        if (job.status === "done") expect(Math.abs(job.output.durationSec - 4)).toBeLessThanOrEqual(0.02);
+      } finally {
+        await restoreMaster(before.tracks.map((t) => t.id));
+        await restore(before.tracks.map((t) => t.id));
+        await daw.setTempo(before.tempo).catch(() => {});
+        await rm(output, { force: true });
+      }
+    });
+  });
 });

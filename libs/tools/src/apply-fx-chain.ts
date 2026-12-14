@@ -21,7 +21,7 @@ export function presetChain(preset: Preset, knobs: Readonly<Record<string, numbe
 export const applyFxChain = defineTool({
   name: "apply_fx_chain",
   description:
-    "Add a preset's FX chain at the end of a track's FX list (existing FX are kept). trackId comes from get_project_state; " +
+    "Add a preset's FX chain at the end of a track's FX list (existing FX are kept). trackId comes from get_project_state (a track id, or master.id for the master track); " +
     "preset is an id from list_presets; knobs (optional) maps knob names to numbers within each knob's min and max; " +
     "omitted knobs use their default. An unknown knob or a value out of range fails with out_of_range and changes nothing. " +
     "Returns {trackId, preset, fx: [{plugin, params: [{name, text}], config: [{name, value}], state}]} where text is the value the plugin displays, config lists the plugin settings read back after setting them, and state is the Vital modulation connections and wavetables read back from the plugin (null for other plugins). " +

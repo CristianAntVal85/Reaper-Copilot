@@ -11,6 +11,7 @@ import {
   type DawItem,
   type DawPort,
   type FxChain,
+  type MixResult,
   type ItemId,
   type JobId,
   type JobStatus,
@@ -47,6 +48,7 @@ import {
   PingResultSchema,
   QuitResultSchema,
   ResponseSchema,
+  BridgeMixResultSchema,
   BridgeTrackVolumesResultSchema,
   SetTempoResultSchema,
   UndoResultSchema,
@@ -136,6 +138,7 @@ export class ReaperDaw implements DawPort {
         ...track,
         items: track.items.map((item) => this.toDawItem(item)),
       })),
+      master: raw.master,
     };
   }
 
@@ -150,6 +153,12 @@ export class ReaperDaw implements DawPort {
   async setTrackVolumes(specs: TrackVolumeSpec[]): Promise<TrackVolumesResult> {
     const tracks = TrackVolumeSpecsSchema.parse(specs);
     return this.call("set_track_volumes", { tracks }, BridgeTrackVolumesResultSchema);
+  }
+
+  async applyMix(specs: TrackVolumeSpec[], masterChain: FxChain | null): Promise<MixResult> {
+    const tracks = TrackVolumeSpecsSchema.parse(specs);
+    const chain = masterChain === null ? null : FxChainSchema.parse(masterChain);
+    return this.call("apply_mix", { tracks, masterChain: chain }, BridgeMixResultSchema);
   }
 
   async importAudio(file: AssetPath): Promise<{ track: TrackRef; item: DawItem }> {

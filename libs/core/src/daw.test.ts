@@ -8,6 +8,7 @@ import {
   MidiClipSpecSchema,
   MidiClipsSpecSchema,
   PresetSchema,
+  MixResultSchema,
   ProjectStateSchema,
   SliceSpecSchema,
   StretchSpecSchema,
@@ -55,6 +56,7 @@ describe("Reaper GUIDs", () => {
         lengthSec: 0,
         regions: [],
         tracks: [{ id: "x", name: "t", volumeDb: 0, fx: [], items: [] }],
+        master: { id: GUID, volumeDb: 0, fx: [] },
       }).success,
     ).toBe(false);
   });
@@ -302,8 +304,28 @@ describe("track volumes", () => {
 
   it("ProjectState requires volumeDb on each track", () => {
     const track = { id: id(1), name: "t", fx: [], items: [] };
-    const state = (t: object) => ({ tempo: 120, lengthSec: 0, regions: [], tracks: [t] });
+    const master = { id: id(2), volumeDb: 0, fx: [] };
+    const state = (t: object) => ({ tempo: 120, lengthSec: 0, regions: [], tracks: [t], master });
     expect(ProjectStateSchema.safeParse(state({ ...track, volumeDb: -150 })).success).toBe(true);
     expect(ProjectStateSchema.safeParse(state(track)).success).toBe(false);
+  });
+
+  it("ProjectState requires a strict master", () => {
+    const base = { tempo: 120, lengthSec: 0, regions: [], tracks: [] };
+    const master = { id: id(2), volumeDb: -3, fx: ["ReaLimit (Cockos)"] };
+    expect(ProjectStateSchema.safeParse({ ...base, master }).success).toBe(true);
+    expect(ProjectStateSchema.safeParse(base).success).toBe(false);
+    expect(ProjectStateSchema.safeParse({ ...base, master: { ...master, name: "x" } }).success).toBe(false);
+    expect(ProjectStateSchema.safeParse({ ...base, master: { ...master, id: "master" } }).success).toBe(false);
+  });
+
+  it("MixResult takes a nullable master chain and rejects extra fields", () => {
+    const tracks = [{ id: id(1), name: "t", volumeDb: -3 }];
+    const chain = { trackId: id(2), fx: [{ plugin: "ReaLimit (Cockos)", params: [], config: [], state: null }] };
+    expect(MixResultSchema.safeParse({ tracks, changed: 1, master: null }).success).toBe(true);
+    expect(MixResultSchema.safeParse({ tracks, changed: 1, master: chain }).success).toBe(true);
+    expect(MixResultSchema.safeParse({ tracks, changed: 1 }).success).toBe(false);
+    expect(MixResultSchema.safeParse({ tracks, changed: -1, master: null }).success).toBe(false);
+    expect(MixResultSchema.safeParse({ tracks, changed: 1, master: null, extra: 1 }).success).toBe(false);
   });
 });

@@ -6,7 +6,7 @@ export const setTrackVolume = defineTool({
   name: "set_track_volume",
   description:
     `Set the fader (track volume) of one Reaper track in dB, from ${TRACK_VOLUME_DB_MIN} to +${TRACK_VOLUME_DB_MAX} (0 is unity gain). ` +
-    "The fader comes after the track's effects, so it changes the level, not the sound. Use the track id from get_project_state. " +
+    "The fader comes after the track's effects, so it changes the level, not the sound. Use the track id from get_project_state (or master.id for the master track). " +
     "Returns {track: {id, name, volumeDb}, undoSteps}. undoSteps is 1 if the fader changed (undo_last restores it) and 0 if it already had that value: " +
     "undoSteps 0 means nothing changed: do not call undo_last for it.",
   risk: "write",

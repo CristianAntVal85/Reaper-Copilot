@@ -3,7 +3,7 @@
 -- answers outbox/<id>.json (both written as .tmp and renamed). See section 8.2 of the master document.
 -- Keep the logic here minimal: validate, execute, check. Everything else lives in TypeScript.
 
-local PROTOCOL = 6
+local PROTOCOL = 7
 local SEP = package.config:sub(1, 1)
 local HEARTBEAT_EVERY = 0.5
 local LOCK_MAX_AGE = 3
@@ -281,11 +281,22 @@ function methods.get_project_state()
     local vol = reaper.GetMediaTrackInfo_Value(track, "D_VOL")
     tracks[#tracks + 1] = { id = track_id, name = name, volumeDb = vol_to_db(vol), fx = fx, items = items }
   end
+  local master_track = reaper.GetMasterTrack(0)
+  local master_fx = array()
+  for f = 0, reaper.TrackFX_GetCount(master_track) - 1 do
+    local _, fx_name = reaper.TrackFX_GetFXName(master_track, f, "")
+    master_fx[#master_fx + 1] = fx_name
+  end
   return {
     tempo = reaper.Master_GetTempo(),
     lengthSec = reaper.GetProjectLength(0),
     regions = list_regions(),
     tracks = tracks,
+    master = {
+      id = reaper.GetTrackGUID(master_track),
+      volumeDb = vol_to_db(reaper.GetMediaTrackInfo_Value(master_track, "D_VOL")),
+      fx = master_fx,
+    },
   }
 end
 
@@ -702,23 +713,31 @@ local function find_track(id)
   fail("track_not_found", "no track with that id")
 end
 
+-- Like find_track, but the master track's GUID is accepted too. Only the fader and FX-chain commands
+-- (set_track_volumes, apply_fx_chain, apply_mix) use it; every other command still cannot see the master.
+local function find_track_or_master(id)
+  if type(id) ~= "string" or id == "" then fail("invalid_params", "trackId must be a non-empty string") end
+  local master = reaper.GetMasterTrack(0)
+  if master and reaper.GetTrackGUID(master) == id then return master end
+  return find_track(id)
+end
+
 -- Keep equal to TRACK_VOLUME_DB_MIN, TRACK_VOLUME_DB_MAX and TRACK_VOLUMES_MAX in libs/core/src/daw.ts.
 local TRACK_VOLUME_DB_MIN = -60
 local TRACK_VOLUME_DB_MAX = 6
 local TRACK_VOLUMES_MAX = 64
 
-function methods.set_track_volumes(params)
-  local specs = params.tracks
+-- Validates every spec before the first write; returns the targets and those whose fader would change.
+local function validate_volumes(specs)
   if type(specs) ~= "table" or #specs < 1 or #specs > TRACK_VOLUMES_MAX then
     fail("invalid_params", "tracks must hold 1 to " .. TRACK_VOLUMES_MAX .. " entries")
   end
-  -- Validate everything before the first write.
   local targets = {}
   local seen = {}
   for i = 1, #specs do
     local spec = specs[i]
     if type(spec) ~= "table" then fail("invalid_params", "each entry must be an object") end
-    local track = find_track(spec.trackId)
+    local track = find_track_or_master(spec.trackId)
     if seen[spec.trackId] then fail("invalid_params", "trackId repeated") end
     seen[spec.trackId] = true
     local db = spec.volumeDb
@@ -736,26 +755,36 @@ function methods.set_track_volumes(params)
     local current = vol_to_db(reaper.GetMediaTrackInfo_Value(targets[i].track, "D_VOL"))
     if math.abs(current - targets[i].db) > 1e-6 then changing[#changing + 1] = targets[i] end
   end
-  local function read_back()
-    local out = array()
-    for i = 1, #targets do
-      local track = targets[i].track
-      local _, name = reaper.GetTrackName(track)
-      out[#out + 1] = {
-        id = reaper.GetTrackGUID(track),
-        name = name,
-        volumeDb = vol_to_db(reaper.GetMediaTrackInfo_Value(track, "D_VOL")),
-      }
-    end
-    return out
+  return targets, changing
+end
+
+local function write_volumes(changing)
+  for i = 1, #changing do
+    reaper.SetMediaTrackInfo_Value(changing[i].track, "D_VOL", 10 ^ (changing[i].db / 20))
   end
-  if #changing == 0 then return { tracks = read_back(), changed = 0 } end
+  reaper.UpdateArrange()
+end
+
+local function read_back_volumes(targets)
+  local out = array()
+  for i = 1, #targets do
+    local track = targets[i].track
+    local _, name = reaper.GetTrackName(track)
+    out[#out + 1] = {
+      id = reaper.GetTrackGUID(track),
+      name = name,
+      volumeDb = vol_to_db(reaper.GetMediaTrackInfo_Value(track, "D_VOL")),
+    }
+  end
+  return out
+end
+
+function methods.set_track_volumes(params)
+  local targets, changing = validate_volumes(params.tracks)
+  if #changing == 0 then return { tracks = read_back_volumes(targets), changed = 0 } end
   return undoable("set_track_volumes", function()
-    for i = 1, #changing do
-      reaper.SetMediaTrackInfo_Value(changing[i].track, "D_VOL", 10 ^ (changing[i].db / 20))
-    end
-    reaper.UpdateArrange()
-    return { tracks = read_back(), changed = #changing }
+    write_volumes(changing)
+    return { tracks = read_back_volumes(targets), changed = #changing }
   end)
 end
 
@@ -1003,9 +1032,8 @@ local function validate_vital_state(entry)
   end
 end
 
-function methods.apply_fx_chain(params)
-  local track = find_track(params.trackId)
-  local chain = params.chain
+-- Validates a whole chain before anything is written.
+local function validate_chain(chain)
   if type(chain) ~= "table" or #chain == 0 then fail("invalid_params", "chain must be a non-empty array") end
   if #chain > FX_CHAIN_MAX then fail("invalid_params", "chain has too many entries") end
   for _, entry in ipairs(chain) do
@@ -1039,49 +1067,81 @@ function methods.apply_fx_chain(params)
       end
     end
   end
-  return undoable("apply_fx_chain", function()
-    local added = {}
-    local ok, result = pcall(function()
-      local applied = array()
-      for _, entry in ipairs(chain) do
-        local fx = reaper.TrackFX_AddByName(track, entry.plugin, false, -1)
-        if fx < 0 then fail("fx_not_found", "Reaper cannot load " .. entry.plugin) end
-        added[#added + 1] = fx
-        local is_js = entry.plugin:sub(1, 3) == "JS:"
-        -- The state goes first: writing vst_chunk resets the plugin parameters to the written state.
-        local state_out = NULL
-        if entry.state ~= nil then state_out = write_vital_state(track, fx, entry.state) end
-        local out = array()
-        for _, p in ipairs(entry.params) do
-          local index = find_param(track, fx, p.name)
-          if p.option ~= nil then
-            set_param_option(track, fx, index, p.option)
-          else
-            set_param_displayed(track, fx, index, p.value, is_js)
-          end
-          local _, text = reaper.TrackFX_GetFormattedParamValue(track, fx, index, "")
-          out[#out + 1] = { name = p.name, text = text }
+end
+
+-- Adds the chain to the track; if any plugin fails, what was added is removed and the error propagates.
+local function add_chain(track, track_id, chain)
+  local added = {}
+  local ok, result = pcall(function()
+    local applied = array()
+    for _, entry in ipairs(chain) do
+      local fx = reaper.TrackFX_AddByName(track, entry.plugin, false, -1)
+      if fx < 0 then fail("fx_not_found", "Reaper cannot load " .. entry.plugin) end
+      added[#added + 1] = fx
+      local is_js = entry.plugin:sub(1, 3) == "JS:"
+      -- The state goes first: writing vst_chunk resets the plugin parameters to the written state.
+      local state_out = NULL
+      if entry.state ~= nil then state_out = write_vital_state(track, fx, entry.state) end
+      local out = array()
+      for _, p in ipairs(entry.params) do
+        local index = find_param(track, fx, p.name)
+        if p.option ~= nil then
+          set_param_option(track, fx, index, p.option)
+        else
+          set_param_displayed(track, fx, index, p.value, is_js)
         end
-        local config_out = array()
-        for _, c in ipairs(entry.config or {}) do
-          -- ReaEQ returns false from Set even when it applies the value (checked on Reaper 7.86), so the
-          -- return value proves nothing: read the setting back and require what was asked.
-          reaper.TrackFX_SetNamedConfigParm(track, fx, c.name, c.value)
-          local known, value = reaper.TrackFX_GetNamedConfigParm(track, fx, c.name)
-          if not known or value ~= c.value then
-            fail("param_not_found", "the plugin did not take the setting " .. c.name)
-          end
-          config_out[#config_out + 1] = { name = c.name, value = value }
-        end
-        applied[#applied + 1] = { plugin = entry.plugin, params = out, config = config_out, state = state_out }
+        local _, text = reaper.TrackFX_GetFormattedParamValue(track, fx, index, "")
+        out[#out + 1] = { name = p.name, text = text }
       end
-      return { trackId = params.trackId, fx = applied }
-    end)
-    if not ok then
-      for i = #added, 1, -1 do reaper.TrackFX_Delete(track, added[i]) end
-      error(result, 0)
+      local config_out = array()
+      for _, c in ipairs(entry.config or {}) do
+        -- ReaEQ returns false from Set even when it applies the value (checked on Reaper 7.86), so the
+        -- return value proves nothing: read the setting back and require what was asked.
+        reaper.TrackFX_SetNamedConfigParm(track, fx, c.name, c.value)
+        local known, value = reaper.TrackFX_GetNamedConfigParm(track, fx, c.name)
+        if not known or value ~= c.value then
+          fail("param_not_found", "the plugin did not take the setting " .. c.name)
+        end
+        config_out[#config_out + 1] = { name = c.name, value = value }
+      end
+      applied[#applied + 1] = { plugin = entry.plugin, params = out, config = config_out, state = state_out }
     end
-    return result
+    return { trackId = track_id, fx = applied }
+  end)
+  if not ok then
+    for i = #added, 1, -1 do reaper.TrackFX_Delete(track, added[i]) end
+    error(result, 0)
+  end
+  return result
+end
+
+function methods.apply_fx_chain(params)
+  local track = find_track_or_master(params.trackId)
+  local chain = params.chain
+  validate_chain(chain)
+  return undoable("apply_fx_chain", function()
+    return add_chain(track, params.trackId, chain)
+  end)
+end
+
+-- Faders and the master's FX chain in one undo block. Everything is validated before the first write;
+-- the chain goes in before the faders so a plugin that fails to load leaves the project unchanged.
+function methods.apply_mix(params)
+  local targets, changing = validate_volumes(params.tracks)
+  local chain = params.masterChain
+  if chain == NULL then chain = nil end
+  if chain ~= nil then validate_chain(chain) end
+  if #changing == 0 and chain == nil then
+    return { tracks = read_back_volumes(targets), changed = 0, master = NULL }
+  end
+  return undoable("apply_mix", function()
+    local master_out = NULL
+    if chain ~= nil then
+      local master = reaper.GetMasterTrack(0)
+      master_out = add_chain(master, reaper.GetTrackGUID(master), chain)
+    end
+    write_volumes(changing)
+    return { tracks = read_back_volumes(targets), changed = #changing, master = master_out }
   end)
 end
 

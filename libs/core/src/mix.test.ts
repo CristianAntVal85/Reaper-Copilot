@@ -8,6 +8,15 @@ describe("MixSchema", () => {
     expect(MixSchema.safeParse(mix).success).toBe(true);
   });
 
+  it("accepts a mix with and without master, and rejects extra master fields", () => {
+    const master = { preset: "limiter_loud", knobs: { threshold: -6 } };
+    expect(MixSchema.safeParse({ ...mix, master }).success).toBe(true);
+    expect(MixSchema.safeParse({ ...mix, master: { preset: "limiter_loud" } }).success).toBe(true);
+    expect(MixSchema.safeParse({ ...mix, master: { knobs: {} } }).success).toBe(false);
+    expect(MixSchema.safeParse({ ...mix, master: { ...master, extra: 1 } }).success).toBe(false);
+    expect(MixSchema.safeParse({ ...mix, master: { preset: "p", knobs: { a: Infinity } } }).success).toBe(false);
+  });
+
   it("rejects an empty mix and more than 64 levels", () => {
     expect(MixSchema.safeParse({ ...mix, levels: {} }).success).toBe(false);
     const many = (n: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`t${i}`, 0]));

@@ -198,6 +198,8 @@ export const ProjectStateSchema = z.strictObject({
       items: z.array(DawItemSchema),
     }),
   ),
+  /** The master track: valid only as `trackId` for `apply_fx_chain` and `set_track_volume`. */
+  master: z.strictObject({ id: TrackIdSchema, volumeDb: finite, fx: z.array(z.string()) }),
 });
 export type ProjectState = z.infer<typeof ProjectStateSchema>;
 
@@ -261,6 +263,14 @@ export const AppliedFxChainSchema = z.strictObject({
   ),
 });
 export type AppliedFxChain = z.infer<typeof AppliedFxChainSchema>;
+
+/** Result of `applyMix`: faders as read back and the master chain, if one was added. */
+export const MixResultSchema = z.strictObject({
+  tracks: TrackVolumesResultSchema.shape.tracks,
+  changed: z.number().int().nonnegative(),
+  master: AppliedFxChainSchema.nullable(),
+});
+export type MixResult = z.infer<typeof MixResultSchema>;
 
 const JobOutputSchema = z.strictObject({ path: z.string().min(1), durationSec: finite.positive() });
 
