@@ -151,7 +151,7 @@ Total 116 compases (163,76 s a 170 BPM). Los cortes usan el rol `breakdown` (no 
 - [x] **T6. Bombo medido** (Reaper real, pestaña vacía).
   - `pnpm presets:measure vital_kick_newstyle` para el efecto de cada knob; después, en una sesión MCP: 170 BPM, `newstyle-1`, `newstyle-kick` en `G`, render del Drop 1, `analyze_audio`, `verify_task` y el script de T3; lo mismo con `vital_kick_tail` en el mismo clip (variante con `fill_structure` `trackName` o un clip aparte) para comparar la caída. Ajustar knobs hasta el criterio 3; descripción con lo medido. Dejar el proyecto lleno para la escucha (criterio 4).
   - Hecho cuando: criterio 3 en `pass`, descripción con medidas y `pnpm check` en verde.
-- [ ] **T7. Documentos.**
+- [x] **T7. Documentos.**
   - Documento maestro v2.25: 5.2 (ampliación: estilos y newstyle), 7 (filtros y `styles` en las tres herramientas; formatos de preset, arreglo y estructura) y 13 (criterio de F17); `CHANGELOG.md` y `estado.md` (≤ 30 líneas; corregir la línea vieja «Fusionar la pull request #24 y la de F16»).
   - Hecho cuando: `pnpm check` en verde.
 
@@ -214,3 +214,7 @@ Reaper real, 170 BPM, `newstyle-1`, `fill_structure` `newstyle-kick` en `G`; ren
 Efectos: `length` manda en la caída (a drive 8 y pitch 0,3: 0,15 s → 43 ms, 0,25 → 73, 0,4 → 119); `drive` sube nivel y armónicos de bajos y alarga algo la caída; bajar `pitch` pasa energía de bass a sub y alarga la caída. Rango de `length` ampliado a [0,05–0,6].
 
 Criterio 3 con los valores por defecto: sub es la banda más fuerte, peakDb −2,5 ≤ −1, `duration` pass, −12 dB en 146 ms (dentro de [100, 300] y de 130–150), más corto que `vital_kick_tail` (305 ms). El proyecto queda con tempo 170, regiones de `newstyle-1` y la pista `Kick` rellena para la escucha (criterio 4).
+
+## 9. Decisión del usuario sobre el criterio 4
+
+2026-12-14: el usuario escuchó el Drop 1 y aceptó el bombo como aproximación de partida («más o menos… se trata de partir de una aproximación, y esta nos vale»). Criterio 4 cumplido como aproximación; el usuario edita los sonidos después.
