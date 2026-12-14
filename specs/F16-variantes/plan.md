@@ -111,7 +111,7 @@ variantOf: z.strictObject({ name: z.string(), volumeDb: z.number() }).nullable()
 - [x] **T4. Demostración con Reaper real** (pestaña vacía).
   - Script de una sola sesión MCP con los pasos de la sección 6; deja el proyecto lleno con `Bass B` para la escucha (criterio 4). Resultado en la sección 7 de este plan.
   - Hecho cuando: criterios 1 a 3 en `pass` y `pnpm check` en verde.
-- [ ] **T5. Documentos.**
+- [x] **T5. Documentos.**
   - Documento maestro v2.24: 5.2 (ampliación: variantes), 7 (fila de `fill_structure`) y 13 (criterio de F16); `CHANGELOG.md` y `estado.md` (≤ 30 líneas).
   - Hecho cuando: `pnpm check` en verde.
 
@@ -135,4 +135,4 @@ Reaper 7.86 real, pestaña vacía, puente v7, una sola sesión MCP en `agent` (s
 - **Criterio 2 (pass):** la misma llamada da `track_exists`; `eq_lowcut` da `out_of_range` («the arrangement has no preset»); knob `nope` y `cutoff: 99` dan `out_of_range`; `variantOf` «Nada» da `out_of_range`. `get_project_state` igual (mismas pistas, faders y items).
 - **Criterio 3 (pass):** `undo_last` x3 (`set_track_volumes`, `apply_fx_chain`, `create_midi_clips`) deja el proyecto idéntico al de antes de la variante (sin `Bass B`, faders iguales, master con ReaLimit).
 - **Estado final:** `Bass B` recreada con la misma llamada (`undoSteps` 3), proyecto dejado lleno para la escucha.
-- **Criterio 4 (pendiente del usuario):** mutear `Bass` y luego `Bass B` en el Drop 1 y comparar de oído.
+- **Criterio 4 (pass, decisión del usuario):** el 2026-12-14 el usuario muteó `Bass` y `Bass B` en el Drop 1 y oyó la diferencia.
