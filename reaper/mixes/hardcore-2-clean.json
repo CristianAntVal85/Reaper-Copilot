@@ -1,15 +1,15 @@
 {
   "id": "hardcore-2-clean",
-  "description": "Clean-headroom track levels for the 9 parts of hardcore-2 (kick in 3 layers, bass, hat, snare, riser, lead, pad) filled in G# at 190 BPM. Measured on the master mix: Drop 1 -11.0 LUFS, peakDb -1.6; Build-up -10.2 LUFS, peakDb -1.4; Breakdown 1 -17.3 LUFS, peakDb -5.4; Intro -21.2 LUFS, peakDb -9.2. The kick layers hit together and their peaks add up, so the click and punch sit low and the tail carries the loudness; a master limiter would be the way to go louder.",
+  "description": "Clean-headroom track levels for the 9 parts of hardcore-2 (kick in 3 layers, bass, hat, snare, riser, lead, pad) filled in G# at 190 BPM. Measured on the master mix over three renders: Drop 1 -11.9 LUFS, peakDb -1.8 to -2.1; Build-up -11.2 LUFS, -1.7 to -2.1; Breakdown 1 -17.3 LUFS, -6.0 to -6.9 (noise layers move the peak about 0.6 dB between renders). The kick layers hit together and their peaks add up, so the click and punch sit low and the tail carries the loudness; a master limiter would be the way to go louder.",
   "structure": "hardcore-2",
   "levels": {
     "Kick Click": -14,
     "Kick Punch": -15,
-    "Kick Tail": -8,
-    "Bass": -12,
+    "Kick Tail": -9,
+    "Bass": -13,
     "Hat": -12,
-    "Snare": -14,
-    "Riser": -15,
+    "Snare": -16,
+    "Riser": -17,
     "Lead": -9,
     "Pad": -6
   }
