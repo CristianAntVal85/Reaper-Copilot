@@ -200,7 +200,7 @@ Avisos sobre estas medidas:
   - `vital_lead_hardstyle` y `vital_screech_rawstyle`, y `uptempo` en `vital_hard_lead`.
   - Pruebas de carga y de filtro por estilo.
   - Hecho cuando: `pnpm check` en verde.
-- [ ] **T3. Arreglos.**
+- [x] **T3. Arreglos.**
   - Los 3 arreglos.
   - Pruebas:
     - `list_patterns` por estilo;

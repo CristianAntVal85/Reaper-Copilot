@@ -1,0 +1,18 @@
+{
+  "id": "hardstyle-lead",
+  "styles": ["hardstyle"],
+  "description": "Approximate hardstyle lead: the melody in the breakdowns (lead-hardstyle-melody, octave 4) and the higher lead in the drops (lead-hardstyle-drop, octave 5), with vital_lead_hardstyle on a Lead track; silent in the other roles. Use root D#.",
+  "part": "lead",
+  "trackName": "Lead",
+  "presets": ["vital_lead_hardstyle"],
+  "roles": {
+    "drop": "lead-hardstyle-drop",
+    "breakdown": "lead-hardstyle-melody",
+    "groove": null,
+    "build": null,
+    "outro": null,
+    "intro": null,
+    "pre_drop": null,
+    "bridge": null
+  }
+}

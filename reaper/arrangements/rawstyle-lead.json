@@ -1,0 +1,18 @@
+{
+  "id": "rawstyle-lead",
+  "styles": ["rawstyle"],
+  "description": "Approximate rawstyle lead: the screech in the drops (lead-rawstyle-screech, octave 5) and the dark melody in the breakdowns (lead-rawstyle-melody, octave 3), with vital_screech_rawstyle on a Lead track; silent in the other roles. Use root F.",
+  "part": "lead",
+  "trackName": "Lead",
+  "presets": ["vital_screech_rawstyle"],
+  "roles": {
+    "drop": "lead-rawstyle-screech",
+    "breakdown": "lead-rawstyle-melody",
+    "groove": null,
+    "build": null,
+    "outro": null,
+    "intro": null,
+    "pre_drop": null,
+    "bridge": null
+  }
+}
