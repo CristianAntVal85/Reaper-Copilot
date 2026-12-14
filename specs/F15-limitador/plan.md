@@ -135,7 +135,7 @@ master: z.strictObject({
 - [x] **T3. Herramientas y cargador.**
   - `get_project_state` con `master`; `apply_mix` con master (negativa si ya tiene efectos, `undoSteps`); `loadMixes(dir, presets)` con la validación cruzada; descripciones de `apply_fx_chain` y `set_track_volume`. Pruebas con `FakeDaw`: master en el estado, limitador en el master, receta sin master igual que antes, master con efectos → `out_of_range` sin cambios, preset o knob inválido en la receta → la carga falla.
   - Hecho cuando: `pnpm check` en verde.
-- [ ] **T4. Pruebas con Reaper real.**
+- [x] **T4. Pruebas con Reaper real.**
   - En `reaper-daw.reaper.test.ts`: `getProjectState` da el master; `applyFxChain` sobre el master añade ReaLimit y `undo` lo quita; `applyMix` con dos pistas y cadena del master en un paso, `undo` lo devuelve todo; un plugin fuera de la lista no cambia nada; la duración de un render con el limitador puesto no cambia (±20 ms).
   - Hecho cuando: `pnpm test:reaper` en verde con el puente recargado.
 - [x] **T5. Receta provisional.**
