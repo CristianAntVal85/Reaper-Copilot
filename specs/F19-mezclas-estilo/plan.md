@@ -171,7 +171,7 @@ Las raíces y tempos de cada estilo son:
 
 ## 5. Tareas
 
-- [ ] **T1. Contrato de estilo en recetas.**
+- [x] **T1. Contrato de estilo en recetas.**
   - `styles` opcional en `MixSchema`.
   - `list_mixes { style? }`: devuelve lo que lleva ese estilo y lo genérico; la salida lleva `styles` (vacío si es genérico) y la descripción de la herramienta explica el filtro.
   - Etiqueta `hardcore` en las dos recetas de hardcore.

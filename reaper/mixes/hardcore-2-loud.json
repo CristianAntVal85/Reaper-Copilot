@@ -1,6 +1,7 @@
 {
   "id": "hardcore-2-loud",
   "description": "Loud version of hardcore-2-clean: kicks raised 6 dB (Click -8, Punch -9, Tail -3) plus a master limiter (limiter_loud, threshold -8, ceiling -2.4). Measured at 190 BPM in G#: Drop 1 -7.7 LUFS, peak -1.7 to -1.9 dB; Build-up -5.7 LUFS, peak -1.6 to -1.9; Breakdown 1 -11.7 LUFS, peak -2.4. Hot and flat; use hardcore-2-clean to listen without limiting.",
+  "styles": ["hardcore"],
   "structure": "hardcore-2",
   "levels": {
     "Kick Click": -8,

@@ -96,6 +96,21 @@ describe("list_mixes", () => {
     expect(listMixes.risk).toBe("read");
   });
 
+  it("filters by style: tagged plus generic; no filter returns all with their styles", async () => {
+    const mixes = await loadMixes(path.join(ROOT, "mixes"), presets);
+    const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), log: () => {}, mixes };
+    const all = listMixes.outputSchema.parse(await listMixes.handler({}, ctx));
+    expect(all.mixes.map((m) => m.id)).toEqual(mixes.map((m) => m.id));
+    expect(all.mixes.find((m) => m.id === "hardcore-2-loud")?.styles).toEqual(["hardcore"]);
+    const hardcore = listMixes.outputSchema.parse(await listMixes.handler({ style: "hardcore" }, ctx));
+    expect(hardcore.mixes.map((m) => m.id)).toEqual(["hardcore-2-clean", "hardcore-2-loud"]);
+    const generic = { ...mixes[0]!, id: "generic-mix" };
+    delete (generic as { styles?: unknown }).styles;
+    const withGeneric = listMixes.outputSchema.parse(await listMixes.handler({ style: "uptempo" }, { ...ctx, mixes: [...mixes, generic] }));
+    expect(withGeneric.mixes.map((m) => m.id)).toEqual(["generic-mix"]);
+    expect(withGeneric.mixes[0]?.styles).toEqual([]);
+  });
+
   it("is empty without mixes", async () => {
     const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), log: () => {} };
     expect(await listMixes.handler({}, ctx)).toEqual({ mixes: [] });
