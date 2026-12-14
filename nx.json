@@ -15,7 +15,10 @@
       "cache": true,
       "inputs": ["default", "{workspaceRoot}/eslint.config.mjs"]
     },
-    "test": { "cache": true, "inputs": ["default", "^production"] },
+    "test": {
+      "cache": true,
+      "inputs": ["default", "^production", "{workspaceRoot}/reaper/**/*.json"]
+    },
     "test:contract": { "cache": false },
     "test:reaper": { "cache": false }
   }
