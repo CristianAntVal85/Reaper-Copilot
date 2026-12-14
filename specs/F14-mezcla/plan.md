@@ -141,3 +141,18 @@ Con Reaper abierto en una pestaña vacía y `pnpm reaper:bridge`, en una sola se
 6. El usuario escucha; después, un `undo_last` y los faders vuelven a 0 dB (se rehace con `apply_mix` si quiere conservarla).
 
 Después: `pnpm check:full`, `pnpm test:reaper`, `reviewer` y **`reviewer-security`** (el diff toca `reaper/bridge/` y `libs/adapters/reaper/`).
+
+## 7. Resultado de la demostración (2026-12-14)
+
+En una pestaña vacía de Reaper, con un script de una sola sesión MCP en `agent` (scratchpad):
+1. `list_mixes` devuelve `hardcore-2-clean` (`hardcore-2`, 9 niveles).
+2. Pista de prueba: `set_track_volume` −6 da `undoSteps` 1 y `get_project_state` relee −6,0; `undo_last` deshace «Copilot: set_track_volumes» y el fader vuelve a 0.
+3. `hardcore-2` a 190 BPM llena en `G#` con las 9 partes; `apply_mix` pone los 9 faders (Kick Click −14, Kick Punch −15, Kick Tail −9, Bass −13, Hat −12, Snare −16, Riser −17, Lead −9, Pad −6), `missing` vacío, `undoSteps` 1.
+4. Mezcla maestra: Drop 1 −11,9 LUFS y pico −2,38 dB; Build-up −11,2 LUFS y −1,28 dB; Breakdown 1 −17,3 LUFS y −6,54 dB. Criterio 4 en `pass`.
+5. El usuario escuchó la mezcla (con la primera versión de la receta) y dio por bueno el equilibrio.
+6. Un `undo_last` devuelve los 9 faders a 0 dB; se vuelve a aplicar la receta para escuchar.
+
+**Hallazgos durante la fase.**
+- Reaper no crea punto de deshacer si un fader recibe el valor que ya tenía: arreglado (`changed` y `undoSteps` 0 o 1, commit 60bd688).
+- La primera receta medida (Kick Tail −8, Bass −12, Snare −14, Riser −15) llegó a −0,44 dB en el Build-up en la primera demostración: el ruido del riser, la caja y el hi-hat mueve el pico unos 0,6 dB entre renders. Se bajó la receta y se midió tres veces.
+- `pnpm check` no detectó una descripción de receta de más de 500 caracteres ni una prueba que fijaba los niveles provisionales: la caché de Nx no cuenta los JSON de `reaper/` como entrada de las pruebas (`--skip-nx-cache` lo destapa).
