@@ -181,6 +181,20 @@ describe("apply_mix", () => {
     expect((await daw.getProjectState()).master.fx).toEqual([]);
   });
 
+  it("applies the shipped newstyle-1-loud with Kick and Bass tracks: nothing missing", async () => {
+    const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../reaper");
+    const presets = await loadPresets(path.join(root, "presets"));
+    const mixes = await loadMixes(path.join(root, "mixes"), presets);
+    const daw = new FakeDaw();
+    const kick = await track(daw, "Kick");
+    const bass = await track(daw, "Bass");
+    const out = applyMix.outputSchema.parse(await applyMix.handler({ mix: "newstyle-1-loud" }, { ...context(daw), mixes, presets }));
+    expect(out.missing).toEqual([]);
+    const state = await daw.getProjectState();
+    expect(state.tracks.find((t) => t.id === kick)?.volumeDb).toBe(0);
+    expect(state.tracks.find((t) => t.id === bass)?.volumeDb).toBe(-6);
+  });
+
   it("refuses with out_of_range and changes nothing when the master already has FX", async () => {
     const daw = new FakeDaw();
     await track(daw, "Bass");

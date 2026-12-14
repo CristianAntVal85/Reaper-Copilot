@@ -65,7 +65,7 @@ describe("loadMixes", () => {
     const mix = mixes.find((m) => m.id === `${style}-1-loud`);
     expect(mix?.styles).toEqual([style]);
     expect(mix?.structure).toBe(`${style}-1`);
-    expect(mix?.levels).toEqual({ Kick: 0 });
+    expect(mix?.levels).toEqual(style === "newstyle" ? { Kick: 0, Bass: -6 } : { Kick: 0 });
     expect(mix?.master).toEqual({ preset: "master_loud", knobs: { drive, threshold: -12, ceiling } });
     expect(mix?.description).toContain("Measured at");
   });

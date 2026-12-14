@@ -169,7 +169,7 @@ Receta `newstyle-1-loud`:
   - Prueba de carga y filtro por `newstyle`.
   - Si T1 ya lo creó, esta tarea solo completa knobs y pruebas.
   - Hecho cuando: `pnpm check` en verde.
-- [ ] **T3. Receta con el bajo.**
+- [x] **T3. Receta con el bajo.**
   - `"Bass"` en `newstyle-1-loud` con un nivel de partida de −6 dB.
   - Pruebas de carga y de `apply_mix` en `FakeDaw` con `Kick` y `Bass`: `missing` vacío.
   - Actualizar las pruebas que fijan los niveles de la receta, en el mismo commit.
