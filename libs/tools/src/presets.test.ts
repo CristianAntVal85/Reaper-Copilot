@@ -37,6 +37,7 @@ describe("loadPresets", () => {
       "eq_lowcut",
       "eq_sub_boost",
       "limiter_loud",
+      "master_loud",
       "reasynth_basic",
       "vital_bass",
       "vital_hard_lead",
@@ -59,6 +60,14 @@ describe("loadPresets", () => {
       "vital_sub",
       "vital_wobble",
     ]);
+  });
+
+  it("loads master_loud: generic, waveshaper then limiter, three knobs", async () => {
+    const preset = (await loadPresets(PRESET_DIR)).find((p) => p.id === "master_loud");
+    expect(preset?.styles).toBeUndefined();
+    expect(preset?.fx.map((f) => f.plugin)).toEqual(["JS: Waveshaping Distortion", "ReaLimit (Cockos)"]);
+    expect(Object.keys(preset?.knobs ?? {})).toEqual(["drive", "threshold", "ceiling"]);
+    expect(preset?.description.startsWith("Provisional, not measured.")).toBe(true);
   });
 
   it("loads a valid file", async () => {

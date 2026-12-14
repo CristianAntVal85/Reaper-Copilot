@@ -177,7 +177,7 @@ Las raíces y tempos de cada estilo son:
   - Etiqueta `hardcore` en las dos recetas de hardcore.
   - Pruebas: estilo desconocido o repetido rechazado; el filtro `hardcore` devuelve las dos de hardcore; sin filtro, todas.
   - Hecho cuando: `pnpm check` en verde y `pnpm mcp:call list_mixes '{"style":"hardcore"}'` devuelve las dos.
-- [ ] **T2. Preset `master_loud`.**
+- [x] **T2. Preset `master_loud`.**
   - `reaper/presets/master_loud.json` según la sección 2, con la descripción «provisional, sin medir».
   - Prueba de carga; actualizar las pruebas que cuenten presets.
   - Hecho cuando: `pnpm check` en verde.

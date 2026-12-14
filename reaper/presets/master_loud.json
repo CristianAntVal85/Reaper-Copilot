@@ -1,0 +1,13 @@
+{
+  "id": "master_loud",
+  "description": "Provisional, not measured. Master chain for loud style mixes: JS waveshaping distortion (drive) clips the peaks, then ReaLimit (threshold, ceiling) limits them. Reaches the loudness of the reference tracks where a limiter alone stalls near -7 LUFS with only the kick. Put it on the master only; more drive is louder and flatter.",
+  "fx": [
+    { "plugin": "JS: Waveshaping Distortion", "params": { "Distortion (%)": { "knob": "drive" } } },
+    { "plugin": "ReaLimit (Cockos)", "params": { "Threshold": { "knob": "threshold" }, "Ceiling": { "knob": "ceiling" } } }
+  ],
+  "knobs": {
+    "drive": { "description": "Waveshaping before the limiter; more is louder and flatter", "unit": "%", "min": 0, "max": 90, "default": 60 },
+    "threshold": { "description": "Limiter threshold", "unit": "dB", "min": -12, "max": 0, "default": -12 },
+    "ceiling": { "description": "Maximum output level (ReaLimit lands 0.4-0.7 dB above it)", "unit": "dB", "min": -3, "max": 0, "default": -2.4 }
+  }
+}
