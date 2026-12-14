@@ -196,7 +196,7 @@ Avisos sobre estas medidas:
 - [x] **T1. Patrones.**
   - Los 4 patrones según la sección 2, con pruebas de carga: número de notas, octava, compases y que ninguna nota sale del patrón.
   - Hecho cuando: `pnpm check` en verde.
-- [ ] **T2. Presets provisionales.**
+- [x] **T2. Presets provisionales.**
   - `vital_lead_hardstyle` y `vital_screech_rawstyle`, y `uptempo` en `vital_hard_lead`.
   - Pruebas de carga y de filtro por estilo.
   - Hecho cuando: `pnpm check` en verde.

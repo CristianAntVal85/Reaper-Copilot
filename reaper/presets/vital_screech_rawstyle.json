@@ -1,0 +1,33 @@
+{
+  "id": "vital_screech_rawstyle",
+  "styles": ["rawstyle"],
+  "description": "Provisional, not measured. Vital synthesizer, rawstyle screech: a saw with heavy distortion through a resonant low-pass filter that a tempo-synced LFO sweeps at 1/16 (the rate is fixed and is not a knob), which gives the screeching movement on long notes. It is an instrument: put it first on a MIDI track, before any FX preset. It is meant for octave 5 (drop screech).",
+  "fx": [
+    {
+      "plugin": "Vital (Vital Audio)",
+      "state": {
+        "modulations": [{ "source": "lfo_1", "destination": "filter_1_cutoff" }],
+        "wavetables": { "osc1": "saw" }
+      },
+      "params": {
+        "Volume": { "value": -6 },
+        "Oscillator 1 Unison Voices": { "value": 4 },
+        "Oscillator 1 Unison Detune": { "value": 30 },
+        "Filter 1 Switch": { "option": "On" },
+        "Filter 1 Cutoff": { "knob": "cutoff" },
+        "Filter 1 Resonance": { "knob": "resonance" },
+        "Distortion Switch": { "option": "On" },
+        "Distortion Drive": { "knob": "drive" },
+        "LFO 1 Sync": { "option": "Tempo" },
+        "LFO 1 Tempo": { "option": "1/16" },
+        "Modulation 1 Amount": { "knob": "wobble" }
+      }
+    }
+  ],
+  "knobs": {
+    "drive": { "description": "Vital distortion drive; more is dirtier and louder", "unit": "dB", "min": 0, "max": 30, "default": 18 },
+    "cutoff": { "description": "Center of the low-pass sweep in semitones relative to C4 (261.6 Hz); higher is brighter", "unit": "semitones", "min": 0, "max": 60, "default": 36 },
+    "resonance": { "description": "Filter resonance; more gives a sharper screech peak", "unit": "%", "min": 0, "max": 90, "default": 60 },
+    "wobble": { "description": "Amount the LFO sweeps the filter cutoff; 0 is a static filter", "unit": "amount", "min": 0, "max": 1, "default": 0.4 }
+  }
+}

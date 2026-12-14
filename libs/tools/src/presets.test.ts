@@ -53,10 +53,12 @@ describe("loadPresets", () => {
       "vital_kick_tail",
       "vital_kick_uptempo",
       "vital_lead",
+      "vital_lead_hardstyle",
       "vital_pad",
       "vital_pluck",
       "vital_reese",
       "vital_riser",
+      "vital_screech_rawstyle",
       "vital_snare",
       "vital_sub",
       "vital_wobble",
@@ -69,6 +71,23 @@ describe("loadPresets", () => {
     expect(preset?.fx.map((f) => f.plugin)).toEqual(["JS: Waveshaping Distortion", "ReaLimit (Cockos)"]);
     expect(Object.keys(preset?.knobs ?? {})).toEqual(["drive", "threshold", "ceiling"]);
     expect(preset?.description).toContain("Measured on");
+  });
+
+  it("loads the style leads with their knobs and style filters; uptempo shares vital_hard_lead", async () => {
+    const presets = await loadPresets(PRESET_DIR);
+    const get = (id: string) => presets.find((p) => p.id === id);
+    expect(get("vital_lead_hardstyle")).toMatchObject({ styles: ["hardstyle"] });
+    expect(Object.keys(get("vital_lead_hardstyle")?.knobs ?? {})).toEqual(["detune", "cutoff", "drive", "release"]);
+    expect(get("vital_lead_hardstyle")?.description).toMatch(/^Provisional, not measured\./);
+    expect(get("vital_screech_rawstyle")).toMatchObject({ styles: ["rawstyle"] });
+    expect(Object.keys(get("vital_screech_rawstyle")?.knobs ?? {})).toEqual(["drive", "cutoff", "resonance", "wobble"]);
+    expect(get("vital_screech_rawstyle")?.fx[0]?.state?.modulations).toEqual([{ source: "lfo_1", destination: "filter_1_cutoff" }]);
+    expect(get("vital_hard_lead")?.styles).toEqual(["hardcore", "uptempo"]);
+    const forStyle = (style: string) => presets.filter((p) => p.styles?.includes(style as never)).map((p) => p.id);
+    expect(forStyle("hardstyle")).toContain("vital_lead_hardstyle");
+    expect(forStyle("rawstyle")).toContain("vital_screech_rawstyle");
+    expect(forStyle("uptempo")).toContain("vital_hard_lead");
+    expect(forStyle("newstyle")).not.toContain("vital_hard_lead");
   });
 
   it("loads a valid file", async () => {
