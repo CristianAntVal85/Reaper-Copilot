@@ -144,7 +144,7 @@ master: z.strictObject({
 - [x] **T6. Receta medida** (Reaper real).
   - Llenar `hardcore-2` con las 9 partes en `G#` a 190 BPM, aplicar `hardcore-2-loud`, renderizar Drop 1, Build-up y Breakdown 1 y ajustar umbral, techo y, si hace falta, niveles hasta cumplir el criterio 4; el usuario escucha el Drop 1 (criterio 5).
   - Hecho cuando: criterio 4 con la receta, descripción con lo medido y `pnpm check` en verde.
-- [ ] **T7. Documentos.**
+- [x] **T7. Documentos.**
   - Documento maestro v2.23: 5.2 (el master entra), 7 (`get_project_state`, `apply_mix`, recetas con `master`), 8.2 (protocolo v7, `apply_mix`, master en `apply_fx_chain` y `set_track_volumes`) y 13 (criterio de F15); `CHANGELOG.md` y `estado.md` (≤ 30 líneas).
   - Hecho cuando: `pnpm check` en verde.
 
@@ -179,3 +179,5 @@ Criterio 4 cumplido: picos ≤ −1,6 dB y Drop 1 en −7,7 LUFS.
 - Con el limitador a fondo la sonoridad del drop depende del techo y del peso del bombo, no del umbral (−8 y −12 dan lo mismo en el drop; el umbral solo cambia el Breakdown). Con los niveles de `clean` el drop no pasaba de −8,0 con pico válido; se subió el bombo 6 dB.
 - Pico entre renders: varía hasta 0,4 dB (Build-up, ruido del riser).
 - Mezcla muy plana y caliente (el Build-up a −5,7 LUFS): la escucha del Drop 1 (criterio 5) decide si se afloja.
+
+**Decisión del usuario (2026-12-14).** El usuario escuchó el Drop 1 y la transición del Build-up al Drop con `hardcore-2-loud` y dio por bueno el resultado («doy por bueno»): criterio 5 cumplido. El Build-up (−5,7 LUFS) más fuerte que el Drop 1 (−7,7) queda aceptado.
