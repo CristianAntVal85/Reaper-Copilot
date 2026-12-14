@@ -110,3 +110,13 @@ Con Reaper abierto en una pestaña vacía y `pnpm reaper:bridge`, en una sola se
 6. Se deja el proyecto como quiera el usuario.
 
 Después: `pnpm check:full` y `reviewer`. Sin `reviewer-security` salvo que el diff toque `reaper/bridge/` o `libs/adapters/reaper/`.
+
+## 7. Resultado de la demostración (2026-12-14)
+
+En una pestaña vacía de Reaper, con un script de una sola sesión MCP en `agent` (scratchpad):
+1. `list_patterns` devuelve `pad-chords` (4 compases, octava 3, 12 notas) y `hardcore-pad` (`Pad`, `vital_pad`).
+2. `hardcore-2` a 190 BPM y `fill_structure` `hardcore-pad` en `G#`: pista `Pad` con Vital y 5 items (Intro 24 notas, Break 24, Breakdown 1 60, Breakdown 2 24, Outro 21), con desfase de inicio y fin frente a su región de 0,000 ms; `undoSteps` 2.
+3. Intro: `verify_task` en `pass` (`duration` 10,1053 s, `tempo` 189,2, `peak` −2,63 ≤ −1); `analyze_audio`: −15,2 LUFS, `bass` −20,8 la banda más fuerte, `sub` −81,8 (61 dB por debajo), G# menor (confianza 0,89). El criterio derivado `tempo` pasó esta vez, pero no es fiable en un pad (en T3 dio 187,9).
+4. Outro: `verify_task` en `pass` (`duration` 8,8421 s, `tempo` 189,9, `peak` −3,51); G# menor.
+5. `undo_last` 2 veces: sin pistas, las 10 regiones y 190 BPM; se vuelve a llenar (5 items).
+6. Se llenaron en `G#` las demás partes: pistas `Pad` 5, `Kick Click` 6, `Kick Punch` 6, `Kick Tail` 6, `Bass` 6, `Hat` 3, `Snare` 1, `Riser` 1 y `Lead` 6 items. Falta la escucha del usuario.
