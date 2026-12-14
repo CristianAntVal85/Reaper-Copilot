@@ -1,7 +1,9 @@
-import { type Mix } from "@reaper-copilot/core";
-import { FakeAnalyzer, FakeDaw, FakeStorage } from "@reaper-copilot/testing";
+import { type Mix, type Preset } from "@reaper-copilot/core";
+import { FAKE_MASTER_ID, FakeAnalyzer, FakeDaw, FakeStorage } from "@reaper-copilot/testing";
 import { describe, expect, it } from "vitest";
+import { applyFxChain } from "./apply-fx-chain.ts";
 import { applyMix } from "./apply-mix.ts";
+import { getProjectState } from "./get-project-state.ts";
 import { setTrackVolume } from "./set-track-volume.ts";
 import type { ToolContext } from "./tool-definition.ts";
 
@@ -12,13 +14,22 @@ const mix: Mix = {
   levels: { Bass: -9, "Kick Click": -6, Pad: -12 },
 };
 
+const limiter: Preset = {
+  id: "limiter_loud",
+  description: "d",
+  knobs: { threshold: { min: -12, max: 0, default: -6 } },
+  fx: [{ plugin: "ReaLimit", params: { threshold: { knob: "threshold" } } }],
+} as unknown as Preset;
+const loudMix: Mix = { ...mix, id: "loud-mix", master: { preset: "limiter_loud", knobs: { threshold: -9 } } };
+
 function context(daw?: FakeDaw): ToolContext {
   return {
     workspaceRoot: "/nonexistent-workspace",
     analyzer: new FakeAnalyzer(),
     storage: new FakeStorage(),
     log: () => {},
-    mixes: [mix],
+    mixes: [mix, loudMix],
+    presets: [limiter],
     ...(daw ? { daw } : {}),
   };
 }
@@ -73,7 +84,7 @@ describe("apply_mix", () => {
     const first = applyMix.outputSchema.parse(await applyMix.handler({ mix: "demo-mix" }, context(daw)));
     const second = applyMix.outputSchema.parse(await applyMix.handler({ mix: "demo-mix" }, context(daw)));
     expect([first.undoSteps, second.undoSteps]).toEqual([1, 0]);
-    expect((await daw.undo()).undone).toBe("Copilot: set_track_volumes");
+    expect((await daw.undo()).undone).toBe("Copilot: apply_mix");
     expect((await daw.undo()).undone).toBe("Copilot: create_midi_clip");
   });
 
@@ -87,8 +98,8 @@ describe("apply_mix", () => {
     expect(out).toMatchObject({ mix: "demo-mix", missing: ["Pad"], undoSteps: 1 });
     expect(out.tracks.map((t) => t.id).sort()).toEqual([bass, click].sort());
     expect(await volumes(daw)).toEqual({ [bass]: -9, [click]: -6, [other]: 0 });
-    expect(daw.calls.slice(before).filter((c) => c.method === "setTrackVolumes")).toHaveLength(1);
-    expect((await daw.undo()).undone).toBe("Copilot: set_track_volumes");
+    expect(daw.calls.slice(before).filter((c) => c.method === "applyMix")).toHaveLength(1);
+    expect((await daw.undo()).undone).toBe("Copilot: apply_mix");
     expect(await volumes(daw)).toEqual({ [bass]: 0, [click]: 0, [other]: 0 });
   });
 
@@ -114,7 +125,7 @@ describe("apply_mix", () => {
     const id = await track(daw, "Vocals");
     await expect(applyMix.handler({ mix: "demo-mix" }, context(daw))).rejects.toMatchObject({ code: "out_of_range" });
     await expect(applyMix.handler({ mix: "nope" }, context(daw))).rejects.toMatchObject({ code: "out_of_range" });
-    expect(daw.calls.some((c) => c.method === "setTrackVolumes")).toBe(false);
+    expect(daw.calls.some((c) => c.method === "applyMix")).toBe(false);
     expect((await volumes(daw))[id]).toBe(0);
     await expect(daw.undo().then((r) => r.undone)).resolves.toBe("Copilot: create_midi_clip");
   });
@@ -123,11 +134,58 @@ describe("apply_mix", () => {
     const daw = new FakeDaw();
     for (let i = 0; i < 65; i++) await track(daw, "Bass");
     await expect(applyMix.handler({ mix: "demo-mix" }, context(daw))).rejects.toMatchObject({ code: "out_of_range" });
-    expect(daw.calls.some((c) => c.method === "setTrackVolumes")).toBe(false);
+    expect(daw.calls.some((c) => c.method === "applyMix")).toBe(false);
+  });
+
+  it("without a master in the recipe returns master null and leaves the master alone", async () => {
+    const daw = new FakeDaw();
+    await track(daw, "Bass");
+    const out = applyMix.outputSchema.parse(await applyMix.handler({ mix: "demo-mix" }, context(daw)));
+    expect(out.master).toBeNull();
+    expect((await daw.getProjectState()).master.fx).toEqual([]);
+  });
+
+  it("puts the master chain on the master, with the faders, in one undo step", async () => {
+    const daw = new FakeDaw();
+    const bass = await track(daw, "Bass");
+    const out = applyMix.outputSchema.parse(await applyMix.handler({ mix: "loud-mix" }, context(daw)));
+    expect(out.undoSteps).toBe(1);
+    expect(out.master?.preset).toBe("limiter_loud");
+    expect(out.master?.fx.map((f) => f.plugin)).toEqual(["ReaLimit"]);
+    const state = await daw.getProjectState();
+    expect(state.master.fx).toHaveLength(1);
+    expect(state.tracks.find((t) => t.id === bass)?.volumeDb).toBe(-9);
+    expect((await daw.undo()).undone).toBe("Copilot: apply_mix");
+    const after = await daw.getProjectState();
+    expect(after.master.fx).toEqual([]);
+    expect(after.tracks.find((t) => t.id === bass)?.volumeDb).toBe(0);
+  });
+
+  it("refuses with out_of_range and changes nothing when the master already has FX", async () => {
+    const daw = new FakeDaw();
+    await track(daw, "Bass");
+    await applyFxChain.handler({ trackId: FAKE_MASTER_ID, preset: "limiter_loud" }, context(daw));
+    const before = daw.calls.length;
+    await expect(applyMix.handler({ mix: "loud-mix" }, context(daw))).rejects.toMatchObject({ code: "out_of_range" });
+    expect(daw.calls.slice(before).some((c) => c.method === "applyMix")).toBe(false);
+    expect((await daw.getProjectState()).master.fx).toHaveLength(1);
   });
 
   it("needs a DAW", async () => {
     await expect(applyMix.handler({ mix: "demo-mix" }, context())).rejects.toMatchObject({ code: "daw_unavailable" });
     expect(applyMix.risk).toBe("write");
+  });
+});
+
+describe("master as a track", () => {
+  it("get_project_state returns the master and apply_fx_chain and set_track_volume accept its id", async () => {
+    const daw = new FakeDaw();
+    const state = getProjectState.outputSchema.parse(await getProjectState.handler({}, context(daw)));
+    expect(state.master).toEqual({ id: FAKE_MASTER_ID, volumeDb: 0, fx: [] });
+    const applied = await applyFxChain.handler({ trackId: FAKE_MASTER_ID, preset: "limiter_loud" }, context(daw));
+    expect(applied.trackId).toBe(FAKE_MASTER_ID);
+    expect((await daw.getProjectState()).master.fx).toHaveLength(1);
+    await setTrackVolume.handler({ trackId: FAKE_MASTER_ID, volumeDb: -2 }, context(daw));
+    expect((await daw.getProjectState()).master.volumeDb).toBe(-2);
   });
 });

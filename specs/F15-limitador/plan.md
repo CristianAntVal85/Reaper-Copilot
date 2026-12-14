@@ -132,7 +132,7 @@ master: z.strictObject({
 - [x] **T2. Puente, adaptador y doble.**
   - Protocolo v7, `find_track_or_master`, `master` en `get_project_state`, refactor de validación y escritura, `methods.apply_mix`; `applyMix` en `reaper-daw.ts`; `FakeDaw` con master. Pruebas del adaptador con respuestas simuladas, incluidas las de error.
   - Hecho cuando: `pnpm check` en verde.
-- [ ] **T3. Herramientas y cargador.**
+- [x] **T3. Herramientas y cargador.**
   - `get_project_state` con `master`; `apply_mix` con master (negativa si ya tiene efectos, `undoSteps`); `loadMixes(dir, presets)` con la validación cruzada; descripciones de `apply_fx_chain` y `set_track_volume`. Pruebas con `FakeDaw`: master en el estado, limitador en el master, receta sin master igual que antes, master con efectos → `out_of_range` sin cambios, preset o knob inválido en la receta → la carga falla.
   - Hecho cuando: `pnpm check` en verde.
 - [ ] **T4. Pruebas con Reaper real.**

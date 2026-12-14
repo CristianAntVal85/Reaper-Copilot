@@ -19,7 +19,7 @@ const presets = await loadPresets(config.presetsDir);
 const structures = await loadStructures(config.structuresDir);
 const patterns = await loadPatterns(config.patternsDir);
 const arrangements = await loadArrangements(config.arrangementsDir, patterns, presets);
-const mixes = await loadMixes(config.mixesDir);
+const mixes = await loadMixes(config.mixesDir, presets);
 const daw = new ReaperDaw({ ipcDir: config.reaperIpcDir, pathStyle: config.reaperPathStyle, log });
 if (path.resolve(config.workspaceRoot) !== path.resolve(DEFAULT_WORKSPACE)) {
   log(
