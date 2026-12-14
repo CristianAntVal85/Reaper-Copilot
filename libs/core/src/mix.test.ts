@@ -39,4 +39,11 @@ describe("MixSchema", () => {
     expect(MixSchema.safeParse({ ...mix, description: "" }).success).toBe(false);
     expect(MixSchema.safeParse({ ...mix, extra: 1 }).success).toBe(false);
   });
+
+  it("accepts optional styles and rejects unknown, repeated or empty ones", () => {
+    expect(MixSchema.safeParse({ ...mix, styles: ["hardcore", "uptempo"] }).success).toBe(true);
+    expect(MixSchema.safeParse({ ...mix, styles: ["techno"] }).success).toBe(false);
+    expect(MixSchema.safeParse({ ...mix, styles: ["hardcore", "hardcore"] }).success).toBe(false);
+    expect(MixSchema.safeParse({ ...mix, styles: [] }).success).toBe(false);
+  });
 });

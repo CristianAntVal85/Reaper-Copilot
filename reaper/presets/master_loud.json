@@ -1,0 +1,48 @@
+{
+  "id": "master_loud",
+  "description": "Master chain for loud style mixes: JS waveshaping distortion (drive) clips the peaks, then ReaLimit (threshold, ceiling) limits them. Reaches the loudness of the reference tracks where a limiter alone stalls near -7 LUFS with only the kick. Put it on the master only; more drive is louder and flatter. Measured on the kick-only Drop 1 of uptempo-1 at 175 BPM (threshold -12, ceiling -2.4): drive 30 -> -7.5 LUFS, crest 3.6 dB; 60 -> -6.7, 2.8 dB; 90 -> -5.1, 1.3 dB; peak -2.1 to -2.3 dB; limiter_loud alone with the same knobs: -7.9 LUFS. ReaLimit lands 0.4-0.9 dB above the ceiling: raising the ceiling from -2.4 to -1.5 adds about 0.9 LUFS. The style recipes (newstyle/hardstyle/rawstyle/uptempo-1-loud) use drive 80-90 and ceiling -2.4 to -1.5.",
+  "fx": [
+    {
+      "plugin": "JS: Waveshaping Distortion",
+      "params": {
+        "Distortion (%)": {
+          "knob": "drive"
+        }
+      }
+    },
+    {
+      "plugin": "ReaLimit (Cockos)",
+      "params": {
+        "Threshold": {
+          "knob": "threshold"
+        },
+        "Ceiling": {
+          "knob": "ceiling"
+        }
+      }
+    }
+  ],
+  "knobs": {
+    "drive": {
+      "description": "Waveshaping before the limiter; more is louder and flatter",
+      "unit": "%",
+      "min": 0,
+      "max": 90,
+      "default": 60
+    },
+    "threshold": {
+      "description": "Limiter threshold",
+      "unit": "dB",
+      "min": -12,
+      "max": 0,
+      "default": -12
+    },
+    "ceiling": {
+      "description": "Maximum output level (ReaLimit lands 0.4-0.9 dB above it)",
+      "unit": "dB",
+      "min": -3,
+      "max": 0,
+      "default": -2.4
+    }
+  }
+}

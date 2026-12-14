@@ -54,6 +54,22 @@ describe("loadMixes", () => {
     expect(loud?.master).toEqual({ preset: "limiter_loud", knobs: { threshold: -8, ceiling: -2.4 } });
   });
 
+  it.each([
+    ["newstyle", 90, -2.4],
+    ["hardstyle", 90, -2.1],
+    ["rawstyle", 80, -2.2],
+    ["uptempo", 90, -1.5],
+  ])("loads %s-1-loud: a Kick level and a master_loud master with knobs in range", async (style, drive, ceiling) => {
+    const mixes = await loadMixes(path.join(ROOT, "mixes"), presets);
+    expect(mixes).toHaveLength(6);
+    const mix = mixes.find((m) => m.id === `${style}-1-loud`);
+    expect(mix?.styles).toEqual([style]);
+    expect(mix?.structure).toBe(`${style}-1`);
+    expect(mix?.levels).toEqual({ Kick: 0 });
+    expect(mix?.master).toEqual({ preset: "master_loud", knobs: { drive, threshold: -12, ceiling } });
+    expect(mix?.description).toContain("Measured at");
+  });
+
   it("fails on an invalid file, malformed JSON, a level out of range or an id that differs from the file name", async () => {
     await expect(loadMixes(await dirWith({ "demo.json": { ...valid, levels: {} } }), presets)).rejects.toThrow(/demo\.json/);
     await expect(loadMixes(await dirWith({ "demo.json": { ...valid, levels: { Bass: 12 } } }), presets)).rejects.toThrow(/demo\.json/);
@@ -94,6 +110,28 @@ describe("list_mixes", () => {
       knobs: { threshold: -8, ceiling: -2.4 },
     });
     expect(listMixes.risk).toBe("read");
+  });
+
+  it("filters by style: tagged plus generic; no filter returns all with their styles", async () => {
+    const mixes = await loadMixes(path.join(ROOT, "mixes"), presets);
+    const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), log: () => {}, mixes };
+    const all = listMixes.outputSchema.parse(await listMixes.handler({}, ctx));
+    expect(all.mixes.map((m) => m.id)).toEqual(mixes.map((m) => m.id));
+    expect(all.mixes.find((m) => m.id === "hardcore-2-loud")?.styles).toEqual(["hardcore"]);
+    const hardcore = listMixes.outputSchema.parse(await listMixes.handler({ style: "hardcore" }, ctx));
+    expect(hardcore.mixes.map((m) => m.id)).toEqual(["hardcore-2-clean", "hardcore-2-loud"]);
+    const generic = { ...mixes[0]!, id: "generic-mix" };
+    delete (generic as { styles?: unknown }).styles;
+    const withGeneric = listMixes.outputSchema.parse(await listMixes.handler({ style: "uptempo" }, { ...ctx, mixes: [...mixes, generic] }));
+    expect(withGeneric.mixes.map((m) => m.id)).toEqual(["uptempo-1-loud", "generic-mix"]);
+    expect(withGeneric.mixes[1]?.styles).toEqual([]);
+  });
+
+  it("style uptempo returns uptempo-1-loud and not the hardcore recipes", async () => {
+    const mixes = await loadMixes(path.join(ROOT, "mixes"), presets);
+    const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), log: () => {}, mixes };
+    const ids = listMixes.outputSchema.parse(await listMixes.handler({ style: "uptempo" }, ctx)).mixes.map((m) => m.id);
+    expect(ids).toEqual(["uptempo-1-loud"]);
   });
 
   it("is empty without mixes", async () => {

@@ -1,9 +1,13 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { type Mix, type Preset } from "@reaper-copilot/core";
 import { FAKE_MASTER_ID, FakeAnalyzer, FakeDaw, FakeStorage } from "@reaper-copilot/testing";
 import { describe, expect, it } from "vitest";
 import { applyFxChain } from "./apply-fx-chain.ts";
 import { applyMix } from "./apply-mix.ts";
 import { getProjectState } from "./get-project-state.ts";
+import { loadMixes } from "./mixes.ts";
+import { loadPresets } from "./presets.ts";
 import { setTrackVolume } from "./set-track-volume.ts";
 import type { ToolContext } from "./tool-definition.ts";
 
@@ -159,6 +163,22 @@ describe("apply_mix", () => {
     const after = await daw.getProjectState();
     expect(after.master.fx).toEqual([]);
     expect(after.tracks.find((t) => t.id === bass)?.volumeDb).toBe(0);
+  });
+
+  it("applies the shipped uptempo-1-loud: Kick fader, a 2-FX master chain, one undo step, nothing missing", async () => {
+    const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../reaper");
+    const presets = await loadPresets(path.join(root, "presets"));
+    const mixes = await loadMixes(path.join(root, "mixes"), presets);
+    const daw = new FakeDaw();
+    const kick = await track(daw, "Kick");
+    const out = applyMix.outputSchema.parse(await applyMix.handler({ mix: "uptempo-1-loud" }, { ...context(daw), mixes, presets }));
+    expect(out).toMatchObject({ mix: "uptempo-1-loud", missing: [], undoSteps: 1 });
+    expect(out.master?.preset).toBe("master_loud");
+    const state = await daw.getProjectState();
+    expect(state.master.fx).toHaveLength(2);
+    expect(state.tracks.find((t) => t.id === kick)?.volumeDb).toBe(0);
+    expect((await daw.undo()).undone).toBe("Copilot: apply_mix");
+    expect((await daw.getProjectState()).master.fx).toEqual([]);
   });
 
   it("refuses with out_of_range and changes nothing when the master already has FX", async () => {
