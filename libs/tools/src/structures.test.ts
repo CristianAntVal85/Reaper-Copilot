@@ -25,6 +25,15 @@ async function dirWith(files: Record<string, unknown>): Promise<string> {
 }
 
 describe("loadStructures", () => {
+  it("loads newstyle-1 with 9 sections and 116 bars", async () => {
+    const structures = await loadStructures(DIR);
+    const ns = structures.find((s) => s.id === "newstyle-1");
+    expect(ns?.styles).toEqual(["newstyle"]);
+    expect(ns?.sections).toHaveLength(9);
+    expect(ns?.sections.reduce((n, s) => n + s.bars, 0)).toBe(116);
+    expect(ns?.suggestedBpm).toBe(170);
+  });
+
   it("loads hardcore-1 with 10 sections and 100 bars", async () => {
     const structures = await loadStructures(DIR);
     const hardcore = structures.find((s) => s.id === "hardcore-1");
@@ -74,8 +83,7 @@ describe("list_structures", () => {
     const hardcore = listStructures.outputSchema.parse(await listStructures.handler({ style: "hardcore" }, ctx));
     expect(hardcore.structures.map((s) => s.id)).toEqual(expect.arrayContaining(["hardcore-1", "hardcore-2"]));
     const other = listStructures.outputSchema.parse(await listStructures.handler({ style: "newstyle" }, ctx));
-    expect(other.structures.every((s) => s.styles.length === 0 || s.styles.includes("newstyle"))).toBe(true);
-    expect(other.structures.map((s) => s.id)).not.toContain("hardcore-1");
+    expect(other.structures.map((s) => s.id)).toEqual(["newstyle-1"]);
   });
 
   it("is empty without structures", async () => {

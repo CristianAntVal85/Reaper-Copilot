@@ -142,7 +142,7 @@ Total 116 compases (163,76 s a 170 BPM). Los cortes usan el rol `breakdown` (no 
 - [x] **T3. Medida de las referencias.**
   - Script de medida de bombos (sección 2) en el scratchpad; mide los primeros 8 compases de cada drop de las tres referencias (tiempos de `analyze_structure`). Resultado: tabla de caídas (−12 y −24 dB) y centroide por referencia y el rango común, en la sección 7 de este plan.
   - Hecho cuando: la tabla está en el plan y `pnpm check` en verde (solo cambia el plan).
-- [ ] **T4. Estructura `newstyle-1`.**
+- [x] **T4. Estructura `newstyle-1`.**
   - `reaper/structures/newstyle-1.json` según la sección 2 y su prueba de carga (116 compases, 9 secciones, `styles`).
   - Hecho cuando: `pnpm check` en verde y `pnpm mcp:call list_structures '{"style":"newstyle"}'` la devuelve sola.
 - [ ] **T5. Bombo y arreglo provisionales.**

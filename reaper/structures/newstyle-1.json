@@ -1,0 +1,18 @@
+{
+  "id": "newstyle-1",
+  "styles": ["newstyle"],
+  "description": "Newstyle (Spanish club style, about 170 BPM in clubs): four long drops separated by short sung sections without kick, with an intro and an outro. Derived from three reference tracks.",
+  "beatsPerBar": 4,
+  "suggestedBpm": 170,
+  "sections": [
+    { "name": "Intro", "bars": 8, "role": "intro" },
+    { "name": "Drop 1", "bars": 16, "role": "drop" },
+    { "name": "Vocal 1", "bars": 4, "role": "breakdown" },
+    { "name": "Drop 2", "bars": 20, "role": "drop" },
+    { "name": "Vocal 2", "bars": 4, "role": "breakdown" },
+    { "name": "Drop 3", "bars": 20, "role": "drop" },
+    { "name": "Vocal 3", "bars": 12, "role": "breakdown" },
+    { "name": "Drop 4", "bars": 24, "role": "drop" },
+    { "name": "Outro", "bars": 8, "role": "outro" }
+  ]
+}
