@@ -115,7 +115,7 @@ export const MixSchema = z.strictObject({
 - [x] **T3. Herramientas.**
   - `set_track_volume`, `list_mixes`, `apply_mix`, el cargador de `reaper/mixes/` y `COPILOT_MIXES`; recuentos de herramientas (22 en `agent`, 11 en `mentor`). Pruebas con `FakeDaw`: fader puesto, `missing`, ninguna coincidencia → `out_of_range` sin cambios, dos pistas con el mismo nombre, mayúsculas y espacios.
   - Hecho cuando: `pnpm check` en verde.
-- [ ] **T4. Pruebas con Reaper real.**
+- [x] **T4. Pruebas con Reaper real.**
   - En `reaper-daw.reaper.test.ts`: dos pistas, `setTrackVolumes` a −6 y −12, `getProjectState` los relee (±0,1 dB), `undo` los devuelve a 0; `out_of_range` y `track_not_found` no cambian nada.
   - Hecho cuando: `pnpm test:reaper` en verde con el puente recargado.
 - [x] **T5. Receta provisional.**
