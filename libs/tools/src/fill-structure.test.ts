@@ -4,6 +4,7 @@ import { CopilotError } from "@reaper-copilot/core";
 import { FakeAnalyzer, FakeDaw, FakeStorage } from "@reaper-copilot/testing";
 import { describe, expect, it } from "vitest";
 import { createSongStructure } from "./create-song-structure.ts";
+import { presetChain } from "./apply-fx-chain.ts";
 import { fillStructure } from "./fill-structure.ts";
 import { loadArrangements, loadPatterns } from "./patterns.ts";
 import { loadPresets } from "./presets.ts";
@@ -258,6 +259,115 @@ describe("fill_structure", () => {
       code: "structure_mismatch",
     });
     expect((await moved.daw.getProjectState()).tracks).toEqual([]);
+  });
+
+  it("names the track with trackName and checks track_exists against that name", async () => {
+    const { daw, ctx } = await laidOut();
+    await run({ structure: "hardcore-1", arrangement: "hardcore-bass" }, ctx);
+    const b = await run({ structure: "hardcore-1", arrangement: "hardcore-bass", trackName: "Bass B" }, ctx);
+    expect(b.track.name).toBe("Bass B");
+    await expect(run({ structure: "hardcore-1", arrangement: "hardcore-bass", trackName: " bass b " }, ctx)).rejects.toMatchObject({ code: "track_exists" });
+    expect((await daw.getProjectState()).tracks.map((t) => t.name)).toEqual(["Bass", "Bass B"]);
+  });
+
+  it("applies knobs per preset and reports them", async () => {
+    const { daw, ctx } = await laidOut();
+    const knobs = { vital_hardcore_bass: { cutoff: 0, decay: 0.3 } };
+    const out = await run({ structure: "hardcore-1", arrangement: "hardcore-bass", knobs }, ctx);
+    expect(out.knobs).toEqual(knobs);
+    const chain = daw.calls.find((c) => c.method === "applyFxChain")?.args[1] as { params: { name: string; value: number }[] }[];
+    const preset = (ctx.presets ?? []).find((p) => p.id === "vital_hardcore_bass");
+    expect(chain).toEqual(presetChain(preset as never, knobs.vital_hardcore_bass));
+    expect(chain).not.toEqual(presetChain(preset as never, {}));
+  });
+
+  it("rejects a foreign preset, an unknown knob and an out-of-range knob without changing anything", async () => {
+    const { daw, ctx } = await laidOut();
+    const bad = [
+      { eq_lowcut: { cutoff: 1 } },
+      { vital_hardcore_bass: { nope: 1 } },
+      { vital_hardcore_bass: { cutoff: 999 } },
+    ];
+    for (const knobs of bad) {
+      await expect(run({ structure: "hardcore-1", arrangement: "hardcore-bass", knobs }, ctx)).rejects.toMatchObject({ code: "out_of_range" });
+    }
+    await expect(run({ structure: "hardcore-1", arrangement: "hardcore-bass", knobs: { eq_lowcut: {} } }, ctx)).rejects.toMatchObject({
+      message: expect.stringContaining('the arrangement has no preset "eq_lowcut"'),
+    });
+    expect((await daw.getProjectState()).tracks).toEqual([]);
+    expect(daw.calls.filter((c) => c.method === "createMidiClips")).toHaveLength(0);
+  });
+
+  it("without options keeps today's behaviour", async () => {
+    const { ctx } = await laidOut();
+    const out = await run({ structure: "hardcore-1", arrangement: "hardcore-bass" }, ctx);
+    expect(out.track.name).toBe("Bass");
+    expect(out.knobs).toEqual({});
+    expect(out.undoSteps).toBe(2);
+  });
+
+  describe("variantOf", () => {
+    const bass = { structure: "hardcore-1", arrangement: "hardcore-bass" };
+    async function withOriginal(volumeDb: number) {
+      const s = await laidOut();
+      await run(bass, s.ctx);
+      await s.daw.setTrackVolumes([{ trackId: (await s.daw.getProjectState()).tracks[0]?.id ?? "", volumeDb }]);
+      return s;
+    }
+    const names = async (daw: FakeDaw) => (await daw.getProjectState()).tracks.map((t) => t.name);
+
+    it("copies the fader of the original and counts the step", async () => {
+      const { daw, ctx } = await withOriginal(-13);
+      const out = await run({ ...bass, trackName: "Bass B", variantOf: " bass " }, ctx);
+      expect(out.variantOf).toEqual({ name: "Bass", volumeDb: -13 });
+      expect(out.undoSteps).toBe(1 + out.presets.length + 1);
+      const tracks = (await daw.getProjectState()).tracks;
+      expect(tracks.find((t) => t.name === "Bass B")?.volumeDb).toBe(-13);
+      for (let i = 0; i < out.undoSteps; i += 1) await undoLast.handler({}, ctx);
+      expect(await names(daw)).toEqual(["Bass"]);
+      expect(tracks.find((t) => t.name === "Bass")?.volumeDb).toBe(-13);
+    });
+
+    it("adds no step when the original is at 0 dB", async () => {
+      const { ctx } = await withOriginal(0);
+      const out = await run({ ...bass, trackName: "Bass B", variantOf: "Bass" }, ctx);
+      expect(out.variantOf).toEqual({ name: "Bass", volumeDb: 0 });
+      expect(out.undoSteps).toBe(1 + out.presets.length);
+    });
+
+    it("clamps a fader at -inf to -60", async () => {
+      const { daw, ctx } = await withOriginal(0);
+      const real = daw.getProjectState.bind(daw);
+      daw.getProjectState = async () => {
+        const state = await real();
+        return { ...state, tracks: state.tracks.map((t) => (t.name === "Bass" ? { ...t, volumeDb: -150 } : t)) };
+      };
+      const out = await run({ ...bass, trackName: "Bass B", variantOf: "Bass" }, ctx);
+      expect(out.variantOf?.volumeDb).toBe(-60);
+      expect((await daw.getProjectState()).tracks.find((t) => t.name === "Bass B")?.volumeDb).toBe(-60);
+    });
+
+    it("fails with out_of_range for an unknown track and creates nothing", async () => {
+      const { daw, ctx } = await laidOut();
+      await expect(run({ ...bass, trackName: "Bass B", variantOf: "Nada" }, ctx)).rejects.toMatchObject({ code: "out_of_range" });
+      expect((await daw.getProjectState()).tracks).toEqual([]);
+      expect(daw.calls.filter((c) => c.method === "createMidiClips")).toHaveLength(0);
+    });
+
+    it("undoes everything when the fader fails", async () => {
+      const { daw, ctx } = await withOriginal(-13);
+      daw.failures.setTrackVolumes = new CopilotError("daw_error", "boom");
+      await expect(run({ ...bass, trackName: "Bass B", variantOf: "Bass" }, ctx)).rejects.toMatchObject({
+        code: "daw_error",
+        message: expect.stringContaining("boom"),
+      });
+      expect(await names(daw)).toEqual(["Bass"]);
+    });
+
+    it("is null without variantOf", async () => {
+      const { ctx } = await laidOut();
+      expect((await run(bass, ctx)).variantOf).toBeNull();
+    });
   });
 
   it("undoes its own steps when a preset fails", async () => {
