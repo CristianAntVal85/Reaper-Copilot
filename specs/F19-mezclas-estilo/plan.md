@@ -194,7 +194,7 @@ Las raíces y tempos de cada estilo son:
   - Tabla de medidas en la sección 7 de este plan.
   - Dejar un estilo montado con su receta para la escucha (criterio 4).
   - Hecho cuando: el criterio 3 da `pass` en los cuatro y `pnpm check` en verde.
-- [ ] **T5. Documentos.**
+- [x] **T5. Documentos.**
   - Documento maestro v2.27:
     - 5.2: ampliación con las mezclas por estilo;
     - 7: `list_mixes` con `style` y `styles`, recetas con `styles`, preset `master_loud`;
