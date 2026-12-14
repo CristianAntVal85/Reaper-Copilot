@@ -25,7 +25,7 @@ Decisión del usuario (2026-12-14): **solo bajo de newstyle.** En los otros tres
    - `verify_task` sin origen da `duration` en `pass`.
 4. **Medida de bombo y bajo juntos** (render del Drop 1 con las dos pistas):
    - en el perfil de energía por golpe, el sub en la segunda mitad del golpe (pasos 4–7 de 8) queda a ≤ 6 dB del máximo del golpe (en la referencia, de 0 a −2,4 dB);
-   - la banda 100–300 Hz tiene su máximo en la segunda mitad del golpe, igual que en la referencia (paso 3).
+   - (Retirado por decisión del usuario el 2026-12-14: «la banda 100–300 Hz tiene su máximo en la segunda mitad del golpe». Ver sección 8.)
 5. **Mezcla:**
    - `newstyle-1-loud` gana el nivel de `Bass`;
    - con bombo y bajo, `apply_mix` da `missing` vacío;
@@ -174,7 +174,7 @@ Receta `newstyle-1-loud`:
   - Pruebas de carga y de `apply_mix` en `FakeDaw` con `Kick` y `Bass`: `missing` vacío.
   - Actualizar las pruebas que fijan los niveles de la receta, en el mismo commit.
   - Hecho cuando: `pnpm check` en verde.
-- [ ] **T4. Medida y ajuste** (Reaper real, pestaña vacía; la hace el hilo principal).
+- [x] **T4. Medida y ajuste** (Reaper real, pestaña vacía; la hace el hilo principal).
   - Criterios 3, 4 y 5: ajustar los knobs del bajo, el nivel de `Bass` y el master de la receta.
   - Actualizar las pruebas que fijan valores en el mismo commit que los datos.
   - Descripciones con lo medido y tabla en la sección 7 de este plan.
@@ -201,4 +201,32 @@ Después: `pnpm check:full` y `reviewer`. No toca el puente, el adaptador ni rut
 
 ## 7. Medidas de T4
 
-(Pendiente.)
+Reaper real, 170 BPM, `newstyle-1` en `G`. Pasos:
+1. `fill_structure` `newstyle-bass`;
+2. render del item del Drop 1 con solo el bajo;
+3. `fill_structure` `newstyle-kick` y render del Drop 1 con los dos;
+4. `apply_mix` `newstyle-1-loud` y otro render.
+
+Script: `/tmp/claude-1000/s/111664695755/scratchpad/t20.mjs`, con `offspec.py` y `beatprof.py`. El llenado da 4 items alineados (desviación 0 ms) y `verify_task` da `duration` en `pass`.
+
+| Variante (bajo: length / cutoff / drive / Volume; Bass en la receta; drive del master) | Bajo solo: pico / LUFS | 3.er armónico | Bombo+bajo: sub en los pasos 4–7 | Bass (100–300) paso 3 / paso 0 | Mezcla: LUFS / pico |
+|---|---|---|---|---|---|
+| Provisional: 0,15 / −12 / 6 / −6; −6; 90 | −11,1 / −27,3 | −8,8 | −25,3 / −40,0 / −9,5 / 0,0 | −10,0 / −15,3 | −6,4 / −2,3 |
+| 0,3 / −12 / 12 / 0; 0; 90 | −1,0 / −13,4 | −9,1 | −1,6 / −3,5 / −6,9 / −4,1 | −3,0 / 0,0 | −4,4 / −2,2 |
+| 0,4 / −12 / 16 / 0; 0; 90 | −0,2 / −9,5 | −9,5 | −4,9 / −6,5 / −9,8 / −6,9 | −5,1 / 0,0 | −4,0 / −1,3 |
+| **0,3 / −6 / 12 / −2; 0; 30 (final)** | **−2,9 / −14,8** | **−6,7** | **0,0 / −1,8 / −5,2 / −4,2** | **−3,3 / 0,0** | **−7,5 / −2,2** |
+| 0,3 / 0 / 12 / −2; 0; 30 | −2,9 / −14,8 | −8,3 | 0,0 / −1,6 / −5,0 / −5,0 | −3,4 / 0,0 | −7,5 / −2,1 |
+| 0,3 / −6 / 20 / −2; 0; 30 | −2,0 / −10,3 | −7,4 | −3,6 / −5,6 / −9,0 / −5,1 | −5,3 / 0,0 | −6,6 / −2,2 |
+| 0,25 / 6 / 20 / −2; 0; 30 | −2,0 / −10,9 | −9,2 | −3,7 / −5,3 / −8,6 / −7,1 | −6,2 / 0,0 | −6,8 / −2,2 |
+
+**Criterios con la versión final:**
+- **Criterio 3:** se cumple. Con el bajo solo, `sub` es la banda más fuerte (−12,1 frente a bass −17,6), el pico es −2,9 y el tercer armónico queda a −6,7 dB.
+- **Criterio 4, el sub:** se cumple. En la segunda mitad del golpe queda a 0 / −1,8 / −5,2 / −4,2 dB del máximo.
+- **Criterio 4, la banda de 100–300 Hz:** no se cumple en ninguna variante. Su máximo cae en el golpe del bombo, porque el bombo newstyle (con drive 12) tiene más energía en esa banda que el de la referencia, y el bajo queda unos 3 dB por debajo. El usuario decidió retirar este punto (sección 8).
+- **Criterio 5:** se cumple. −7,5 LUFS (objetivo −7,1 ± 1), pico −2,2, `sub` como la banda más fuerte y `missing` vacío.
+
+## 8. Decisiones del usuario
+
+2026-12-14:
+- **Retira** la segunda parte del criterio 4: que la banda 100–300 Hz tenga su máximo en la segunda mitad del golpe. Basta con que el sub rellene el contratiempo.
+- **Criterio 6:** escuchó el Drop 1 con bombo, bajo y la receta `newstyle-1-loud` y lo aceptó como aproximación («sí, me vale»).
