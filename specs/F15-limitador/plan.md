@@ -138,7 +138,7 @@ master: z.strictObject({
 - [ ] **T4. Pruebas con Reaper real.**
   - En `reaper-daw.reaper.test.ts`: `getProjectState` da el master; `applyFxChain` sobre el master añade ReaLimit y `undo` lo quita; `applyMix` con dos pistas y cadena del master en un paso, `undo` lo devuelve todo; un plugin fuera de la lista no cambia nada; la duración de un render con el limitador puesto no cambia (±20 ms).
   - Hecho cuando: `pnpm test:reaper` en verde con el puente recargado.
-- [ ] **T5. Receta provisional.**
+- [x] **T5. Receta provisional.**
   - `reaper/mixes/hardcore-2-loud.json`: los niveles de `hardcore-2-clean` y `master: { preset: "limiter_loud", knobs: { threshold: -6, ceiling: -1.5 } }` (provisional, sin medir, y lo dice); prueba de carga.
   - Hecho cuando: `pnpm check` en verde y `pnpm mcp:call list_mixes '{}'` devuelve las dos recetas.
 - [ ] **T6. Receta medida** (Reaper real).
