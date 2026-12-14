@@ -238,4 +238,58 @@ Después: `pnpm check:full` y `reviewer`. No toca el puente, el adaptador ni rut
 
 ## 7. Medidas de T5
 
-(Pendiente.)
+Reaper real. Para cada estilo: tempo, estructura `<estilo>-1` y `fill_structure` `<estilo>-lead` en su raíz. Después:
+1. render del Drop 1 y de un breakdown con el lead solo, medidos con `analyze_audio`, `verify_task` y `leadsec.py`;
+2. `fill_structure` `<estilo>-kick`, `apply_mix` `<estilo>-1-loud` y render del Drop 1.
+
+Script: `/tmp/claude-1000/s/111664695755/scratchpad/t21.mjs`. Los items quedan alineados (desviación 0 ms) y `duration` da `pass` en todos los renders.
+
+**Valores finales:**
+- `vital_lead_hardstyle`: `cutoff` 60 y `drive` 6.
+- `vital_screech_rawstyle`: `cutoff` 60.
+- `vital_hard_lead`: sin cambios; es el preset del hardcore.
+- Recetas:
+
+| Receta | Lead (dB) | drive del master | threshold | ceiling |
+|---|---|---|---|---|
+| `hardstyle-1-loud` | 0 | 75 | −12 | −2,1 |
+| `rawstyle-1-loud` | −7 | 75 | −12 | −2,2 |
+| `uptempo-1-loud` | 0 | 80 | −12 | −2,0 |
+
+| Estilo, render | Banda más fuerte | Separación con el sub | Pico | Nota mediana (p10–p90) | Croma top 3 | Lead re total |
+|---|---|---|---|---|---|---|
+| Hardstyle, Drop 1 lead solo | mid | 39,3 | −5,8 | F#5 (D5–A#5) | F# D# G | |
+| Hardstyle, Breakdown 1 lead solo | lowMid | 35,7 | −6,3 | F#4 (D#4–A#4) | A# F# D# | |
+| Hardstyle, Drop 1 mezcla | sub | | −1,8 | | | −8,0 (ref −6,4) |
+| Rawstyle, Drop 1 lead solo | mid | 34,6 | −1,6 | F5 (F5–C6) | F F# E | |
+| Rawstyle, Breakdown lead solo | bass | 35,3 | −1,9 | G#3 (F3–C4) | C G# B | |
+| Rawstyle, Drop 1 mezcla | sub | | −1,3 | | | −11,0 (ref −9,3) |
+| Uptempo, Drop 1 lead solo | mid | 32,5 | −6,3 | F4 (C#4–A4) | F F# G# | |
+| Uptempo, Break lead solo | lowMid | 33,6 | −6,2 | E4 (C#4–F#4) | F E F# | |
+| Uptempo, Drop 1 mezcla | sub | | −1,4 | | | −8,2 (ref −8,3) |
+
+LUFS del Drop 1 con la mezcla:
+- hardstyle −4,6 (objetivo −4,7);
+- rawstyle −4,8 (−4,7);
+- uptempo −4,2 (−4,5).
+
+En los tres, `sub` es la banda más fuerte y `missing` sale vacío.
+
+**Ajustes:**
+- **Con los valores provisionales** (Lead −10, master de F19), el lead quedaba de 15 a 16 dB por debajo del total, y el pico del uptempo era −0,7.
+- **Con Lead a 0** se pasaba: la sonoridad subía hasta −1,4 LUFS. Se bajó la distorsión del master y se reajustó cada estilo.
+- **Hardstyle:** con `drive` 12, la separación con el sub en el breakdown bajaba a 29,3 dB (por debajo de 30). Con `drive` 6 y el Lead a 0 dB cumple.
+- **Subir `cutoff` a 60** aclara el lead, pero no cambia la banda más fuerte en los breakdowns.
+
+**Criterio 3:**
+- se cumple en los drops;
+- en los breakdowns, la banda más fuerte es `lowMid` o `bass`, porque las melodías van en el registro de la referencia (F3–A#4) y su fundamental cae en esas bandas. El usuario cambió el criterio (sección 8).
+
+**Criterio 4:** se cumple en los tres estilos.
+
+## 8. Decisiones del usuario
+
+2026-12-14:
+- **Cambio del criterio 3 en los breakdowns.** En lugar de «la banda más fuerte es `mid` o `highMid`», basta con que `bands.sub` quede al menos 30 dB por debajo de la banda más fuerte y que el registro coincida con el de la referencia. En los drops se mantiene el criterio original.
+- **Criterio 5, hardstyle:** escuchó el Drop 1 y el Breakdown 1 con lead, bombo y receta, y lo aceptó («está bien»).
+- **Pendiente:** la escucha de rawstyle y uptempo.
