@@ -131,7 +131,7 @@ Separación de stems, composición MIDI, mezcla y master completos, RAG, varios 
 
 ### 5.3 Después
 
-Comparación con pista de referencia, patrones MIDI de hardstyle, búsqueda en la documentación de Reaper (sección 5.4), recetas por género sobre la misma infraestructura (la primera, desde v2.15, son las estructuras de canción: secciones con nombre, compases y rol como datos en `reaper/structures/`, que una herramienta convierte en regiones de Reaper y otra propone a partir de un audio; qué suena en cada sección entra desde v2.16 con los patrones de bombo, desde v2.17 con los de bajo, desde v2.18 con la percusión desde v2.19 con el riser y desde v2.20 con el lead, sección 5.2), experimento con un LLM local (Ollama), soporte probado de otros clientes MCP.
+Comparación con pista de referencia, patrones MIDI de hardstyle, búsqueda en la documentación de Reaper (sección 5.4), recetas por género sobre la misma infraestructura (la primera, desde v2.15, son las estructuras de canción: secciones con nombre, compases y rol como datos en `reaper/structures/`, que una herramienta convierte en regiones de Reaper y otra propone a partir de un audio; qué suena en cada sección entra desde v2.16 con los patrones de bombo, desde v2.17 con los de bajo, desde v2.18 con la percusión, desde v2.19 con el riser y desde v2.20 con el lead, sección 5.2), experimento con un LLM local (Ollama), soporte probado de otros clientes MCP.
 
 ### 5.4 Ampliación prevista: búsqueda en la documentación de Reaper (RAG)
 

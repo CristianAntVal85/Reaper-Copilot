@@ -139,4 +139,4 @@ En una pestaña vacía de Reaper, con un script de una sola sesión MCP en `agen
 3. Drop 1: `verify_task` en `pass` (`duration` 20,2105 s, `tempo` 190,05, `peak` −6,26 ≤ −1); `analyze_audio`: −11,5 LUFS, `mid` −16,3 la banda más fuerte, `sub` −48,9 (32,6 dB por debajo), G# menor.
 4. Breakdown 1: `verify_task` en `pass` (`duration` 25,2632 s, `tempo` 190,05, `peak` −6,29); −10,6 LUFS, `lowMid` −15,6 la más fuerte, G# menor.
 5. `undo_last` 2 veces: sin pistas, las 10 regiones y 190 BPM; se vuelve a llenar (6 items).
-6. Se llenaron en `G#` las capas del bombo, el bajo, el hi-hat, la caja y el riser: pistas `Lead` 6, `Kick Click` 6, `Kick Punch` 6, `Kick Tail` 6, `Bass` 6, `Hat` 3, `Snare` 1 y `Riser` 1 items. Falta la escucha del usuario.
+6. Se llenaron en `G#` las capas del bombo, el bajo, el hi-hat, la caja y el riser: pistas `Lead` 6, `Kick Click` 6, `Kick Punch` 6, `Kick Tail` 6, `Bass` 6, `Hat` 3, `Snare` 1 y `Riser` 1 items. El usuario lo escuchó y dice que suena bien.
