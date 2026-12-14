@@ -1,0 +1,195 @@
+{
+  "id": "lead-hardstyle-melody",
+  "description": "Hardstyle lead melody for the breakdowns: 8 bars in octave 4 (D#4 = 63 in D#), minor-scale notes over the i-VI-III-VII progression, 2 bars per chord, about 1.3 attacks per beat. Measured register: median F#3 to A#4 in the reference breakdowns. Velocity 100.",
+  "part": "lead",
+  "bars": 8,
+  "octave": 4,
+  "notes": [
+    {
+      "beat": 0,
+      "length": 1,
+      "semitones": 7,
+      "velocity": 100
+    },
+    {
+      "beat": 1,
+      "length": 0.5,
+      "semitones": 5,
+      "velocity": 100
+    },
+    {
+      "beat": 1.5,
+      "length": 0.5,
+      "semitones": 3,
+      "velocity": 100
+    },
+    {
+      "beat": 2,
+      "length": 1,
+      "semitones": 5,
+      "velocity": 100
+    },
+    {
+      "beat": 3,
+      "length": 1,
+      "semitones": 3,
+      "velocity": 100
+    },
+    {
+      "beat": 4,
+      "length": 2,
+      "semitones": 0,
+      "velocity": 100
+    },
+    {
+      "beat": 6,
+      "length": 1,
+      "semitones": 3,
+      "velocity": 100
+    },
+    {
+      "beat": 7,
+      "length": 1,
+      "semitones": 5,
+      "velocity": 100
+    },
+    {
+      "beat": 8,
+      "length": 1,
+      "semitones": 3,
+      "velocity": 100
+    },
+    {
+      "beat": 9,
+      "length": 0.5,
+      "semitones": 0,
+      "velocity": 100
+    },
+    {
+      "beat": 9.5,
+      "length": 0.5,
+      "semitones": -2,
+      "velocity": 100
+    },
+    {
+      "beat": 10,
+      "length": 1,
+      "semitones": 0,
+      "velocity": 100
+    },
+    {
+      "beat": 11,
+      "length": 1,
+      "semitones": -4,
+      "velocity": 100
+    },
+    {
+      "beat": 12,
+      "length": 2,
+      "semitones": 0,
+      "velocity": 100
+    },
+    {
+      "beat": 14,
+      "length": 1,
+      "semitones": -2,
+      "velocity": 100
+    },
+    {
+      "beat": 15,
+      "length": 1,
+      "semitones": 0,
+      "velocity": 100
+    },
+    {
+      "beat": 16,
+      "length": 1,
+      "semitones": 10,
+      "velocity": 100
+    },
+    {
+      "beat": 17,
+      "length": 0.5,
+      "semitones": 7,
+      "velocity": 100
+    },
+    {
+      "beat": 17.5,
+      "length": 0.5,
+      "semitones": 5,
+      "velocity": 100
+    },
+    {
+      "beat": 18,
+      "length": 1,
+      "semitones": 7,
+      "velocity": 100
+    },
+    {
+      "beat": 19,
+      "length": 1,
+      "semitones": 3,
+      "velocity": 100
+    },
+    {
+      "beat": 20,
+      "length": 2,
+      "semitones": 7,
+      "velocity": 100
+    },
+    {
+      "beat": 22,
+      "length": 1,
+      "semitones": 5,
+      "velocity": 100
+    },
+    {
+      "beat": 23,
+      "length": 1,
+      "semitones": 3,
+      "velocity": 100
+    },
+    {
+      "beat": 24,
+      "length": 1,
+      "semitones": 5,
+      "velocity": 100
+    },
+    {
+      "beat": 25,
+      "length": 0.5,
+      "semitones": 2,
+      "velocity": 100
+    },
+    {
+      "beat": 25.5,
+      "length": 0.5,
+      "semitones": 3,
+      "velocity": 100
+    },
+    {
+      "beat": 26,
+      "length": 1,
+      "semitones": 5,
+      "velocity": 100
+    },
+    {
+      "beat": 27,
+      "length": 1,
+      "semitones": 7,
+      "velocity": 100
+    },
+    {
+      "beat": 28,
+      "length": 2,
+      "semitones": 3,
+      "velocity": 100
+    },
+    {
+      "beat": 30,
+      "length": 2,
+      "semitones": 0,
+      "velocity": 100
+    }
+  ]
+}

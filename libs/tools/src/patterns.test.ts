@@ -32,7 +32,7 @@ async function dirWith(files: Record<string, unknown>): Promise<string> {
 describe("loadPatterns", () => {
   it("loads the kick and bass patterns", async () => {
     const patterns = await loadPatterns(path.join(ROOT, "patterns"));
-    expect(patterns.map((p) => p.id)).toEqual(["bass-long", "bass-offbeat-root", "bass-offbeat", "bass-rolling", "hat-offbeat-fill", "hat-offbeat", "kick-4x4-fill", "kick-4x4", "kick-8ths", "lead-chromatic-breakdown", "lead-chromatic-drop", "pad-chords", "riser-16", "snare-roll"]);
+    expect(patterns.map((p) => p.id)).toEqual(["bass-long", "bass-offbeat-root", "bass-offbeat", "bass-rolling", "hat-offbeat-fill", "hat-offbeat", "kick-4x4-fill", "kick-4x4", "kick-8ths", "lead-chromatic-breakdown", "lead-chromatic-drop", "lead-hardstyle-drop", "lead-hardstyle-melody", "lead-rawstyle-melody", "lead-rawstyle-screech", "pad-chords", "riser-16", "snare-roll"]);
     const byId = (id: string) => patterns.find((p) => p.id === id);
     expect(byId("kick-4x4")?.notes).toHaveLength(4);
     expect(byId("kick-8ths")?.notes).toHaveLength(8);
@@ -61,6 +61,33 @@ describe("loadPatterns", () => {
     expect(breakdown?.notes).toHaveLength(22);
     if (!drop) throw new Error("missing lead-chromatic-drop");
     expect(expandPattern(drop, 8, "G#")[0]?.pitch).toBe(68);
+  });
+
+  it("loads the style leads: hardstyle melody and drop share the notes, rawstyle melody repeats bars 1-3 in bars 5-7, all inside their bars", async () => {
+    const patterns = await loadPatterns(path.join(ROOT, "patterns"));
+    const get = (id: string) => {
+      const p = patterns.find((x) => x.id === id);
+      if (!p) throw new Error(`missing ${id}`);
+      return p;
+    };
+    const melody = get("lead-hardstyle-melody");
+    const drop = get("lead-hardstyle-drop");
+    expect(melody).toMatchObject({ part: "lead", bars: 8, octave: 4 });
+    expect(drop).toMatchObject({ part: "lead", bars: 8, octave: 5 });
+    expect(drop.notes.map((n) => [n.beat, n.length, n.semitones])).toEqual(melody.notes.map((n) => [n.beat, n.length, n.semitones]));
+    expect(new Set(melody.notes.map((n) => n.velocity))).toEqual(new Set([100]));
+    expect(new Set(drop.notes.map((n) => n.velocity))).toEqual(new Set([110]));
+    const screech = get("lead-rawstyle-screech");
+    expect(screech).toMatchObject({ part: "lead", bars: 4, octave: 5 });
+    expect(new Set(screech.notes.map((n) => n.velocity))).toEqual(new Set([120]));
+    const raw = get("lead-rawstyle-melody");
+    expect(raw).toMatchObject({ part: "lead", bars: 8, octave: 3 });
+    const triple = (n: { beat: number; length: number; semitones: number }) => [n.beat, n.length, n.semitones];
+    expect(raw.notes.filter((n) => n.beat >= 16 && n.beat < 28).map(triple)).toEqual(raw.notes.filter((n) => n.beat < 12).map((n) => triple({ ...n, beat: n.beat + 16 })));
+    expect(raw.notes.at(-1)).toMatchObject({ beat: 28, length: 4, semitones: 0 });
+    for (const p of [melody, drop, screech, raw]) {
+      for (const n of p.notes) expect(n.beat + n.length).toBeLessThanOrEqual(p.bars * 4);
+    }
   });
 
   it("loads pad-chords: 12 notes, 3 per bar on the same beat, first chord in G# is 56, 59, 63", async () => {
@@ -225,6 +252,10 @@ describe("list_patterns", () => {
       expect.objectContaining({ id: "kick-8ths", notes: 8 }),
       expect.objectContaining({ id: "lead-chromatic-breakdown", part: "lead", bars: 8, octave: 4, notes: 22 }),
       expect.objectContaining({ id: "lead-chromatic-drop", part: "lead", bars: 8, octave: 4, notes: 49 }),
+      expect.objectContaining({ id: "lead-hardstyle-drop", part: "lead", bars: 8, octave: 5, notes: 31 }),
+      expect.objectContaining({ id: "lead-hardstyle-melody", part: "lead", bars: 8, octave: 4, notes: 31 }),
+      expect.objectContaining({ id: "lead-rawstyle-melody", part: "lead", bars: 8, octave: 3, notes: 24 }),
+      expect.objectContaining({ id: "lead-rawstyle-screech", part: "lead", bars: 4, octave: 5, notes: 14 }),
       expect.objectContaining({ id: "pad-chords", part: "pad", bars: 4, octave: 3, notes: 12 }),
       expect.objectContaining({ id: "riser-16", part: "fx", bars: 16, octave: 3, notes: 1 }),
       expect.objectContaining({ id: "snare-roll", part: "snare", bars: 4, octave: 3, notes: 60 }),

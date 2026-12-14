@@ -1,0 +1,195 @@
+{
+  "id": "lead-hardstyle-drop",
+  "description": "Hardstyle lead for the drops: the same notes as lead-hardstyle-melody one octave higher (octave 5, D#5 = 75 in D#), velocity 110. Measured register: median F5 in the reference drops.",
+  "part": "lead",
+  "bars": 8,
+  "octave": 5,
+  "notes": [
+    {
+      "beat": 0,
+      "length": 1,
+      "semitones": 7,
+      "velocity": 110
+    },
+    {
+      "beat": 1,
+      "length": 0.5,
+      "semitones": 5,
+      "velocity": 110
+    },
+    {
+      "beat": 1.5,
+      "length": 0.5,
+      "semitones": 3,
+      "velocity": 110
+    },
+    {
+      "beat": 2,
+      "length": 1,
+      "semitones": 5,
+      "velocity": 110
+    },
+    {
+      "beat": 3,
+      "length": 1,
+      "semitones": 3,
+      "velocity": 110
+    },
+    {
+      "beat": 4,
+      "length": 2,
+      "semitones": 0,
+      "velocity": 110
+    },
+    {
+      "beat": 6,
+      "length": 1,
+      "semitones": 3,
+      "velocity": 110
+    },
+    {
+      "beat": 7,
+      "length": 1,
+      "semitones": 5,
+      "velocity": 110
+    },
+    {
+      "beat": 8,
+      "length": 1,
+      "semitones": 3,
+      "velocity": 110
+    },
+    {
+      "beat": 9,
+      "length": 0.5,
+      "semitones": 0,
+      "velocity": 110
+    },
+    {
+      "beat": 9.5,
+      "length": 0.5,
+      "semitones": -2,
+      "velocity": 110
+    },
+    {
+      "beat": 10,
+      "length": 1,
+      "semitones": 0,
+      "velocity": 110
+    },
+    {
+      "beat": 11,
+      "length": 1,
+      "semitones": -4,
+      "velocity": 110
+    },
+    {
+      "beat": 12,
+      "length": 2,
+      "semitones": 0,
+      "velocity": 110
+    },
+    {
+      "beat": 14,
+      "length": 1,
+      "semitones": -2,
+      "velocity": 110
+    },
+    {
+      "beat": 15,
+      "length": 1,
+      "semitones": 0,
+      "velocity": 110
+    },
+    {
+      "beat": 16,
+      "length": 1,
+      "semitones": 10,
+      "velocity": 110
+    },
+    {
+      "beat": 17,
+      "length": 0.5,
+      "semitones": 7,
+      "velocity": 110
+    },
+    {
+      "beat": 17.5,
+      "length": 0.5,
+      "semitones": 5,
+      "velocity": 110
+    },
+    {
+      "beat": 18,
+      "length": 1,
+      "semitones": 7,
+      "velocity": 110
+    },
+    {
+      "beat": 19,
+      "length": 1,
+      "semitones": 3,
+      "velocity": 110
+    },
+    {
+      "beat": 20,
+      "length": 2,
+      "semitones": 7,
+      "velocity": 110
+    },
+    {
+      "beat": 22,
+      "length": 1,
+      "semitones": 5,
+      "velocity": 110
+    },
+    {
+      "beat": 23,
+      "length": 1,
+      "semitones": 3,
+      "velocity": 110
+    },
+    {
+      "beat": 24,
+      "length": 1,
+      "semitones": 5,
+      "velocity": 110
+    },
+    {
+      "beat": 25,
+      "length": 0.5,
+      "semitones": 2,
+      "velocity": 110
+    },
+    {
+      "beat": 25.5,
+      "length": 0.5,
+      "semitones": 3,
+      "velocity": 110
+    },
+    {
+      "beat": 26,
+      "length": 1,
+      "semitones": 5,
+      "velocity": 110
+    },
+    {
+      "beat": 27,
+      "length": 1,
+      "semitones": 7,
+      "velocity": 110
+    },
+    {
+      "beat": 28,
+      "length": 2,
+      "semitones": 3,
+      "velocity": 110
+    },
+    {
+      "beat": 30,
+      "length": 2,
+      "semitones": 0,
+      "velocity": 110
+    }
+  ]
+}
