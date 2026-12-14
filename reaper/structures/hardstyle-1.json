@@ -1,0 +1,18 @@
+{
+  "id": "hardstyle-1",
+  "styles": ["hardstyle"],
+  "description": "Hardstyle (about 155 BPM): long intro, melodic breakdown, build-up and pre-drop into two drops with a short breakdown between them, then an outro. Form derived from one reference track (measured at 160 BPM) and regularized to blocks of 4 or 8 bars.",
+  "beatsPerBar": 4,
+  "suggestedBpm": 155,
+  "sections": [
+    { "name": "Intro", "bars": 16, "role": "intro" },
+    { "name": "Breakdown 1", "bars": 16, "role": "breakdown" },
+    { "name": "Build-up", "bars": 16, "role": "build" },
+    { "name": "Pre-drop 1", "bars": 4, "role": "pre_drop" },
+    { "name": "Drop 1", "bars": 16, "role": "drop" },
+    { "name": "Breakdown 2", "bars": 8, "role": "breakdown" },
+    { "name": "Pre-drop 2", "bars": 4, "role": "pre_drop" },
+    { "name": "Drop 2", "bars": 24, "role": "drop" },
+    { "name": "Outro", "bars": 8, "role": "outro" }
+  ]
+}

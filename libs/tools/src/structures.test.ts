@@ -34,6 +34,19 @@ describe("loadStructures", () => {
     expect(ns?.suggestedBpm).toBe(170);
   });
 
+  it.each([
+    ["hardstyle-1", "hardstyle", 155, 9, 112],
+    ["rawstyle-1", "rawstyle", 165, 9, 128],
+    ["uptempo-1", "uptempo", 175, 8, 112],
+  ])("loads %s for %s at %i BPM with %i sections and %i bars", async (id, style, bpm, sections, bars) => {
+    const structures = await loadStructures(DIR);
+    const found = structures.find((s) => s.id === id);
+    expect(found?.styles).toEqual([style]);
+    expect(found?.suggestedBpm).toBe(bpm);
+    expect(found?.sections).toHaveLength(sections);
+    expect(found?.sections.reduce((n, s) => n + s.bars, 0)).toBe(bars);
+  });
+
   it("loads hardcore-1 with 10 sections and 100 bars", async () => {
     const structures = await loadStructures(DIR);
     const hardcore = structures.find((s) => s.id === "hardcore-1");

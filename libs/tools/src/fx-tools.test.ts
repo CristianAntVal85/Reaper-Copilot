@@ -55,6 +55,13 @@ describe("list_presets", () => {
     expect(newstyle.presets.map((p) => p.id)).not.toContain("vital_kick");
   });
 
+  it("style uptempo excludes the other styles' kicks and includes its own", async () => {
+    const uptempo = listPresets.outputSchema.parse(await listPresets.handler({ style: "uptempo" }, context()));
+    const ids = uptempo.presets.map((p) => p.id);
+    for (const other of ["vital_kick_hardstyle", "vital_kick_rawstyle", "vital_kick_newstyle", "vital_kick_tail"]) expect(ids).not.toContain(other);
+    expect(ids).toContain("vital_kick_uptempo");
+  });
+
   it("is empty without presets", async () => {
     expect(await listPresets.handler({}, context(undefined, false))).toEqual({ presets: [] });
   });
