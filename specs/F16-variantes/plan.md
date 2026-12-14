@@ -102,7 +102,7 @@ variantOf: z.strictObject({ name: z.string(), volumeDb: z.number() }).nullable()
 - [x] **T1. Validación de knobs compartida.**
   - `validateKnobs(preset, knobs)` exportada desde `apply-fx-chain.ts` (o un módulo propio en `libs/tools`) y usada por `apply_fx_chain`, sin cambiar sus mensajes.
   - Hecho cuando: `pnpm check` en verde con las pruebas de `apply_fx_chain` intactas.
-- [ ] **T2. `trackName` y `knobs` en `fill_structure`.**
+- [x] **T2. `trackName` y `knobs` en `fill_structure`.**
   - Contrato, validación y aplicación; salida con `knobs`. Pruebas con `FakeDaw`: nombre propio, `track_exists` con el nombre propio, knobs aplicados (el `FakeDaw` registra la cadena), preset ajeno, knob desconocido y fuera de rango sin cambios, sin opciones igual que hoy.
   - Hecho cuando: `pnpm check` en verde.
 - [ ] **T3. `variantOf` en `fill_structure`.**

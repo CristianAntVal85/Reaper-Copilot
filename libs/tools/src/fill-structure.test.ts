@@ -4,6 +4,7 @@ import { CopilotError } from "@reaper-copilot/core";
 import { FakeAnalyzer, FakeDaw, FakeStorage } from "@reaper-copilot/testing";
 import { describe, expect, it } from "vitest";
 import { createSongStructure } from "./create-song-structure.ts";
+import { presetChain } from "./apply-fx-chain.ts";
 import { fillStructure } from "./fill-structure.ts";
 import { loadArrangements, loadPatterns } from "./patterns.ts";
 import { loadPresets } from "./presets.ts";
@@ -258,6 +259,51 @@ describe("fill_structure", () => {
       code: "structure_mismatch",
     });
     expect((await moved.daw.getProjectState()).tracks).toEqual([]);
+  });
+
+  it("names the track with trackName and checks track_exists against that name", async () => {
+    const { daw, ctx } = await laidOut();
+    await run({ structure: "hardcore-1", arrangement: "hardcore-bass" }, ctx);
+    const b = await run({ structure: "hardcore-1", arrangement: "hardcore-bass", trackName: "Bass B" }, ctx);
+    expect(b.track.name).toBe("Bass B");
+    await expect(run({ structure: "hardcore-1", arrangement: "hardcore-bass", trackName: " bass b " }, ctx)).rejects.toMatchObject({ code: "track_exists" });
+    expect((await daw.getProjectState()).tracks.map((t) => t.name)).toEqual(["Bass", "Bass B"]);
+  });
+
+  it("applies knobs per preset and reports them", async () => {
+    const { daw, ctx } = await laidOut();
+    const knobs = { vital_hardcore_bass: { cutoff: 0, decay: 0.3 } };
+    const out = await run({ structure: "hardcore-1", arrangement: "hardcore-bass", knobs }, ctx);
+    expect(out.knobs).toEqual(knobs);
+    const chain = daw.calls.find((c) => c.method === "applyFxChain")?.args[1] as { params: { name: string; value: number }[] }[];
+    const preset = (ctx.presets ?? []).find((p) => p.id === "vital_hardcore_bass");
+    expect(chain).toEqual(presetChain(preset as never, knobs.vital_hardcore_bass));
+    expect(chain).not.toEqual(presetChain(preset as never, {}));
+  });
+
+  it("rejects a foreign preset, an unknown knob and an out-of-range knob without changing anything", async () => {
+    const { daw, ctx } = await laidOut();
+    const bad = [
+      { eq_lowcut: { cutoff: 1 } },
+      { vital_hardcore_bass: { nope: 1 } },
+      { vital_hardcore_bass: { cutoff: 999 } },
+    ];
+    for (const knobs of bad) {
+      await expect(run({ structure: "hardcore-1", arrangement: "hardcore-bass", knobs }, ctx)).rejects.toMatchObject({ code: "out_of_range" });
+    }
+    await expect(run({ structure: "hardcore-1", arrangement: "hardcore-bass", knobs: { eq_lowcut: {} } }, ctx)).rejects.toMatchObject({
+      message: expect.stringContaining('the arrangement has no preset "eq_lowcut"'),
+    });
+    expect((await daw.getProjectState()).tracks).toEqual([]);
+    expect(daw.calls.filter((c) => c.method === "createMidiClips")).toHaveLength(0);
+  });
+
+  it("without options keeps today's behaviour", async () => {
+    const { ctx } = await laidOut();
+    const out = await run({ structure: "hardcore-1", arrangement: "hardcore-bass" }, ctx);
+    expect(out.track.name).toBe("Bass");
+    expect(out.knobs).toEqual({});
+    expect(out.undoSteps).toBe(2);
   });
 
   it("undoes its own steps when a preset fails", async () => {
