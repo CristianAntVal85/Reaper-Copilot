@@ -38,6 +38,7 @@ describe("set_track_volume", () => {
     const input = setTrackVolume.inputSchema.parse({ trackId: id, volumeDb: -6 });
     const out = setTrackVolume.outputSchema.parse(await setTrackVolume.handler(input, context(daw)));
     expect(out.track).toEqual({ id, name: "Bass", volumeDb: -6 });
+    expect(out.undoSteps).toBe(1);
     expect((await volumes(daw))[id]).toBe(-6);
     expect((await daw.undo()).undone).toBe("Copilot: set_track_volumes");
     expect((await volumes(daw))[id]).toBe(0);
@@ -53,7 +54,29 @@ describe("set_track_volume", () => {
   });
 });
 
+describe("set_track_volume without a change", () => {
+  it("reports undoSteps 0 and adds no undo step when the fader already has the value", async () => {
+    const daw = new FakeDaw();
+    const id = await track(daw, "Bass");
+    const input = setTrackVolume.inputSchema.parse({ trackId: id, volumeDb: 0 });
+    const out = setTrackVolume.outputSchema.parse(await setTrackVolume.handler(input, context(daw)));
+    expect(out.undoSteps).toBe(0);
+    expect((await daw.undo()).undone).toBe("Copilot: create_midi_clip");
+  });
+});
+
 describe("apply_mix", () => {
+  it("applying the same recipe twice gives undoSteps 0 the second time and adds no step", async () => {
+    const daw = new FakeDaw();
+    await track(daw, "Bass");
+    await track(daw, "Kick Click");
+    const first = applyMix.outputSchema.parse(await applyMix.handler({ mix: "demo-mix" }, context(daw)));
+    const second = applyMix.outputSchema.parse(await applyMix.handler({ mix: "demo-mix" }, context(daw)));
+    expect([first.undoSteps, second.undoSteps]).toEqual([1, 0]);
+    expect((await daw.undo()).undone).toBe("Copilot: set_track_volumes");
+    expect((await daw.undo()).undone).toBe("Copilot: create_midi_clip");
+  });
+
   it("sets every matching track in one call and one undo step, and lists the missing names", async () => {
     const daw = new FakeDaw();
     const bass = await track(daw, "Bass");

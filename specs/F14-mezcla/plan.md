@@ -102,6 +102,7 @@ export const MixSchema = z.strictObject({
 **Riesgos:**
 - **Saturación dentro de las pistas.** El fader va después de los efectos: si un Vital ya recorta en su salida, bajar el fader baja el nivel pero no quita esa distorsión. T6 lo comprueba escuchando; si pasa, se anota y va a otra fase.
 - **Seguridad del puente.** Entrada nueva desde el LLM hasta Reaper: validación completa en zod y en Lua, tope de 64, sin repetidos. Revisa `reviewer-security`.
+- **Escribir el valor que ya tenía (hallado en Reaper real en T4).** Reaper no crea punto de deshacer si el fader no cambia, así que `undoSteps: 1` podía ser falso y un `undo_last` posterior deshacía otra cosa. Arreglo: `TrackVolumesResult.changed`; el puente solo abre bloque si algún fader cambia y las herramientas devuelven `undoSteps` 0 o 1.
 - **Gusto.** Los niveles se fijan midiendo y escuchando; cambiarlos es cambiar datos.
 
 ## 5. Tareas
@@ -113,7 +114,7 @@ export const MixSchema = z.strictObject({
   - Protocolo v6, `set_track_volumes` y `volumeDb` en `bridge.lua`; `setTrackVolumes` en `reaper-daw.ts`; `FakeDaw` con `setTrackVolumes` y `volumeDb` (0 por defecto). Pruebas del adaptador con respuestas simuladas, incluidas las de error.
   - Hecho cuando: `pnpm check` en verde.
 - [x] **T3. Herramientas.**
-  - `set_track_volume`, `list_mixes`, `apply_mix`, el cargador de `reaper/mixes/` y `COPILOT_MIXES`; recuentos de herramientas (22 en `agent`, 11 en `mentor`). Pruebas con `FakeDaw`: fader puesto, `missing`, ninguna coincidencia → `out_of_range` sin cambios, dos pistas con el mismo nombre, mayúsculas y espacios.
+  - `set_track_volume`, `list_mixes`, `apply_mix`, el cargador de `reaper/mixes/` y `COPILOT_MIXES`; recuentos de herramientas (23 en `agent`, 11 en `mentor`). Pruebas con `FakeDaw`: fader puesto, `missing`, ninguna coincidencia → `out_of_range` sin cambios, dos pistas con el mismo nombre, mayúsculas y espacios.
   - Hecho cuando: `pnpm check` en verde.
 - [x] **T4. Pruebas con Reaper real.**
   - En `reaper-daw.reaper.test.ts`: dos pistas, `setTrackVolumes` a −6 y −12, `getProjectState` los relee (±0,1 dB), `undo` los devuelve a 0; `out_of_range` y `track_not_found` no cambian nada.

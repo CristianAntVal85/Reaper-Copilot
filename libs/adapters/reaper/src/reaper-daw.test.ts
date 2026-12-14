@@ -458,11 +458,11 @@ describe("ReaperDaw", () => {
     const seen: { method: string; params: unknown }[] = [];
     handler = (method, params) => {
       seen.push({ method, params });
-      return { ok: true, result: { tracks: [{ id: TRACK, name: "Loop", volumeDb: -6.02 }] } };
+      return { ok: true, result: { tracks: [{ id: TRACK, name: "Loop", volumeDb: -6.02 }], changed: 1 } };
     };
     await bridge.start();
     const specs = [{ trackId: TRACK, volumeDb: -6 }];
-    expect(await daw().setTrackVolumes(specs)).toEqual({ tracks: [{ id: TRACK, name: "Loop", volumeDb: -6.02 }] });
+    expect(await daw().setTrackVolumes(specs)).toEqual({ tracks: [{ id: TRACK, name: "Loop", volumeDb: -6.02 }], changed: 1 });
     expect(seen).toEqual([{ method: "set_track_volumes", params: { tracks: specs } }]);
   });
 

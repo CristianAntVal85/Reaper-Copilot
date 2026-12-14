@@ -1000,6 +1000,20 @@ describe("Reaper bridge (real)", () => {
     }
   });
 
+  it("adds no undo step when the fader already has the value", async () => {
+    const before = await daw.getProjectState();
+    try {
+      const a = await daw.createMidiClip({ name: "Vol Same", bars: 1, notes: [{ beat: 0, length: 1, pitch: 48 }] });
+      const result = await daw.setTrackVolumes([{ trackId: a.track.id, volumeDb: 0 }]);
+      expect(result.changed).toBe(0);
+      expect(Math.abs(result.tracks[0]?.volumeDb ?? 99)).toBeLessThanOrEqual(0.1);
+      // The unchanged write left no volume step: the next undo is the clip creation.
+      expect((await daw.undo()).undone).toBe("Copilot: create_midi_clip");
+    } finally {
+      await restore(before.tracks.map((t) => t.id));
+    }
+  });
+
   it("sets two track volumes in one undo step; out_of_range and track_not_found change nothing and add no step", async () => {
     const before = await daw.getProjectState();
     try {
@@ -1015,6 +1029,7 @@ describe("Reaper bridge (real)", () => {
         { trackId: a.track.id, volumeDb: -6 },
         { trackId: b.track.id, volumeDb: -12 },
       ]);
+      expect(result.changed).toBe(2);
       expect(result.tracks.map((t) => t.id)).toEqual([a.track.id, b.track.id]);
       expect(Math.abs((result.tracks[0]?.volumeDb ?? 99) + 6)).toBeLessThanOrEqual(0.1);
       expect(Math.abs((result.tracks[1]?.volumeDb ?? 99) + 12)).toBeLessThanOrEqual(0.1);

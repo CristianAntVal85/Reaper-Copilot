@@ -117,9 +117,14 @@ export class FakeDaw implements DawPort {
       if (!track) throw new CopilotError("track_not_found", "no track with that id");
       return { track, volumeDb: spec.volumeDb };
     });
-    this.begin("set_track_volumes");
-    for (const { track, volumeDb } of tracks) track.volumeDb = volumeDb;
-    return { tracks: tracks.map(({ track }) => ({ id: track.id, name: track.name, volumeDb: track.volumeDb })) };
+    const changing = tracks.filter(({ track, volumeDb }) => Math.abs(track.volumeDb - volumeDb) > 1e-6);
+    // Like Reaper, an unchanged fader opens no undo step.
+    if (changing.length > 0) this.begin("set_track_volumes");
+    for (const { track, volumeDb } of changing) track.volumeDb = volumeDb;
+    return {
+      tracks: tracks.map(({ track }) => ({ id: track.id, name: track.name, volumeDb: track.volumeDb })),
+      changed: changing.length,
+    };
   }
 
   async importAudio(path: AssetPath): Promise<{ track: TrackRef; item: DawItem }> {

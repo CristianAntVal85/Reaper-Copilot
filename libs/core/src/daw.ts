@@ -178,6 +178,8 @@ export const TrackVolumeSpecsSchema = z
 
 export const TrackVolumesResultSchema = z.strictObject({
   tracks: z.array(z.strictObject({ id: TrackIdSchema, name: z.string(), volumeDb: finite })),
+  // How many tracks really changed value; 0 means no undo step was created.
+  changed: z.number().int().nonnegative(),
 });
 export type TrackVolumesResult = z.infer<typeof TrackVolumesResultSchema>;
 

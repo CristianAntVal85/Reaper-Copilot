@@ -730,11 +730,13 @@ function methods.set_track_volumes(params)
     end
     targets[i] = { track = track, db = db }
   end
-  return undoable("set_track_volumes", function()
-    for i = 1, #targets do
-      reaper.SetMediaTrackInfo_Value(targets[i].track, "D_VOL", 10 ^ (targets[i].db / 20))
-    end
-    reaper.UpdateArrange()
+  -- Reaper creates no undo point when a value is written unchanged, so only changing faders open a block.
+  local changing = {}
+  for i = 1, #targets do
+    local current = vol_to_db(reaper.GetMediaTrackInfo_Value(targets[i].track, "D_VOL"))
+    if math.abs(current - targets[i].db) > 1e-6 then changing[#changing + 1] = targets[i] end
+  end
+  local function read_back()
     local out = array()
     for i = 1, #targets do
       local track = targets[i].track
@@ -745,7 +747,15 @@ function methods.set_track_volumes(params)
         volumeDb = vol_to_db(reaper.GetMediaTrackInfo_Value(track, "D_VOL")),
       }
     end
-    return { tracks = out }
+    return out
+  end
+  if #changing == 0 then return { tracks = read_back(), changed = 0 } end
+  return undoable("set_track_volumes", function()
+    for i = 1, #changing do
+      reaper.SetMediaTrackInfo_Value(changing[i].track, "D_VOL", 10 ^ (changing[i].db / 20))
+    end
+    reaper.UpdateArrange()
+    return { tracks = read_back(), changed = #changing }
   end)
 end
 

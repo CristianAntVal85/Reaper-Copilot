@@ -171,6 +171,16 @@ describe("FakeDaw", () => {
     expect((await daw.getProjectState()).tracks.map((t) => t.volumeDb)).toEqual([0, 0]);
   });
 
+  it("adds no undo step when no fader changes", async () => {
+    const daw = new FakeDaw();
+    const { track: a } = await daw.createMidiClip({ name: "A", bars: 1, beatsPerBar: 4, notes: [{ beat: 0, length: 1, pitch: 60 }] });
+    expect((await daw.setTrackVolumes([{ trackId: a.id, volumeDb: 0 }])).changed).toBe(0);
+    expect((await daw.setTrackVolumes([{ trackId: a.id, volumeDb: -6 }])).changed).toBe(1);
+    expect((await daw.setTrackVolumes([{ trackId: a.id, volumeDb: -6 }])).changed).toBe(0);
+    await expect(daw.undo()).resolves.toEqual({ undone: "Copilot: set_track_volumes" });
+    await expect(daw.undo()).resolves.toEqual({ undone: "Copilot: create_midi_clip" });
+  });
+
   it("validates volumes before changing anything", async () => {
     const daw = new FakeDaw();
     const a = daw.seedMidiItem().track;
