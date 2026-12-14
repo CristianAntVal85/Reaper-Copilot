@@ -1,0 +1,81 @@
+{
+  "id": "pad-chords",
+  "description": "Pad chords on the bass progression i-i-VI-VII: one triad per bar, whole notes, velocity 90 (in G#: G#m, G#m, E, F#). 4 bars, octave 3 (G#3 = 56).",
+  "part": "pad",
+  "bars": 4,
+  "octave": 3,
+  "notes": [
+    {
+      "beat": 0,
+      "length": 4,
+      "semitones": 0,
+      "velocity": 90
+    },
+    {
+      "beat": 0,
+      "length": 4,
+      "semitones": 3,
+      "velocity": 90
+    },
+    {
+      "beat": 0,
+      "length": 4,
+      "semitones": 7,
+      "velocity": 90
+    },
+    {
+      "beat": 4,
+      "length": 4,
+      "semitones": 0,
+      "velocity": 90
+    },
+    {
+      "beat": 4,
+      "length": 4,
+      "semitones": 3,
+      "velocity": 90
+    },
+    {
+      "beat": 4,
+      "length": 4,
+      "semitones": 7,
+      "velocity": 90
+    },
+    {
+      "beat": 8,
+      "length": 4,
+      "semitones": -4,
+      "velocity": 90
+    },
+    {
+      "beat": 8,
+      "length": 4,
+      "semitones": 0,
+      "velocity": 90
+    },
+    {
+      "beat": 8,
+      "length": 4,
+      "semitones": 3,
+      "velocity": 90
+    },
+    {
+      "beat": 12,
+      "length": 4,
+      "semitones": -2,
+      "velocity": 90
+    },
+    {
+      "beat": 12,
+      "length": 4,
+      "semitones": 2,
+      "velocity": 90
+    },
+    {
+      "beat": 12,
+      "length": 4,
+      "semitones": 5,
+      "velocity": 90
+    }
+  ]
+}

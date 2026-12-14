@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { SECTION_ROLES } from "./structure.ts";
 
-export const PATTERN_PARTS = ["kick", "bass", "hat", "snare", "fx", "lead"] as const;
+export const PATTERN_PARTS = ["kick", "bass", "hat", "snare", "fx", "lead", "pad"] as const;
 export type PatternPart = (typeof PATTERN_PARTS)[number];
 
 export const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"] as const;
