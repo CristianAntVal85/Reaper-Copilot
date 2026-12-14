@@ -7,12 +7,12 @@
   "structure": "newstyle-1",
   "levels": {
     "Kick": 0,
-    "Bass": -6
+    "Bass": 0
   },
   "master": {
     "preset": "master_loud",
     "knobs": {
-      "drive": 90,
+      "drive": 30,
       "threshold": -12,
       "ceiling": -2.4
     }

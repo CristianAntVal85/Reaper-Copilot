@@ -192,7 +192,7 @@ describe("apply_mix", () => {
     expect(out.missing).toEqual([]);
     const state = await daw.getProjectState();
     expect(state.tracks.find((t) => t.id === kick)?.volumeDb).toBe(0);
-    expect(state.tracks.find((t) => t.id === bass)?.volumeDb).toBe(-6);
+    expect(state.tracks.find((t) => t.id === bass)?.volumeDb).toBe(0);
   });
 
   it("refuses with out_of_range and changes nothing when the master already has FX", async () => {
