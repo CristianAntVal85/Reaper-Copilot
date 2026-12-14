@@ -86,7 +86,7 @@ Sexta parte del llenado de estructuras (secciones 5.2, 5.3, 7 y 13 del documento
 - [x] **T1. Parte `pad`.**
   - `PATTERN_PARTS` con `pad`; las pruebas que usaban `"pad"` como parte inválida pasan a otra. Pruebas: se acepta un patrón y un arreglo `pad`; un arreglo `pad` que cita un patrón `lead` falla al cargar.
   - Hecho cuando: `pnpm check` en verde.
-- [ ] **T2. Datos.**
+- [x] **T2. Datos.**
   - `pad-chords` y `hardcore-pad`, tal como la sección 2.
   - Pruebas con los archivos reales: `pad-chords` tiene 12 notas, 3 por compás con el mismo `beat`, y en G# el primer acorde es 56, 59, 63; `hardcore-2` con `hardcore-pad` en `G#`, con `FakeDaw`, da 5 clips (Intro, Break, Breakdown 1, Breakdown 2, Outro) en el orden de las regiones; el Outro (7 compases) recorta en la negra 28; `hardcore-1` da 4 clips.
   - Hecho cuando: `pnpm check` en verde y `pnpm mcp:call list_patterns '{}'` devuelve los datos nuevos.

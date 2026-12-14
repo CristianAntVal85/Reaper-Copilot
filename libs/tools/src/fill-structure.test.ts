@@ -161,6 +161,31 @@ describe("fill_structure", () => {
     expect(call.clips).toHaveLength(3);
   });
 
+  it("fills hardcore-2 with the pad in G#: 5 clips in region order, the 7-bar Outro trims at beat 28", async () => {
+    const { daw, ctx } = await setup();
+    await createSongStructure.handler({ structure: "hardcore-2" }, ctx);
+    const out = await run({ structure: "hardcore-2", arrangement: "hardcore-pad", root: "G#" }, ctx);
+    expect(out.sections.filter((s) => s.source !== "silent").map((s) => s.name)).toEqual(["Intro", "Break", "Breakdown 1", "Breakdown 2", "Outro"]);
+    expect(out.presets).toEqual(["vital_pad"]);
+    const call = daw.calls.find((c) => c.method === "createMidiClips")?.args[0] as {
+      name: string;
+      clips: { notes: { pitch: number; beat: number; length: number }[] }[];
+    };
+    expect(call.name).toBe("Pad");
+    expect(call.clips).toHaveLength(5);
+    expect(call.clips[0]?.notes.slice(0, 3).map((n) => n.pitch)).toEqual([56, 59, 63]);
+    const outro = call.clips[4]?.notes ?? [];
+    expect(Math.max(...outro.map((n) => n.beat + n.length))).toBeLessThanOrEqual(28);
+  });
+
+  it("fills hardcore-1 with the pad: 4 clips (2 intros, breakdown and outro)", async () => {
+    const { daw, ctx } = await laidOut();
+    const out = await run({ structure: "hardcore-1", arrangement: "hardcore-pad", root: "G#" }, ctx);
+    expect(out.sections.filter((s) => s.source !== "silent")).toHaveLength(4);
+    const call = daw.calls.find((c) => c.method === "createMidiClips")?.args[0] as { clips: unknown[] };
+    expect(call.clips).toHaveLength(4);
+  });
+
   it("fills hardcore-2 and hardcore-1 with the riser: one clip in the build-up with a 64-beat note", async () => {
     for (const structure of ["hardcore-2", "hardcore-1"]) {
       const { daw, ctx } = await setup();
