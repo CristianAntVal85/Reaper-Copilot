@@ -59,13 +59,13 @@ describe("loadMixes", () => {
     ["hardstyle", 90, -2.1],
     ["rawstyle", 80, -2.2],
     ["uptempo", 90, -1.5],
-  ])("loads %s-1-loud: a Kick level and a master_loud master with knobs in range", async (style, drive, ceiling) => {
+  ])("loads %s-1-loud: Kick (and Lead, except newstyle) levels and a master_loud master with knobs in range", async (style, drive, ceiling) => {
     const mixes = await loadMixes(path.join(ROOT, "mixes"), presets);
     expect(mixes).toHaveLength(6);
     const mix = mixes.find((m) => m.id === `${style}-1-loud`);
     expect(mix?.styles).toEqual([style]);
     expect(mix?.structure).toBe(`${style}-1`);
-    expect(mix?.levels).toEqual(style === "newstyle" ? { Kick: 0, Bass: 0 } : { Kick: 0 });
+    expect(mix?.levels).toEqual(style === "newstyle" ? { Kick: 0, Bass: 0 } : { Kick: 0, Lead: -10 });
     expect(mix?.master).toEqual({ preset: "master_loud", knobs: { drive, threshold: -12, ceiling } });
     expect(mix?.description).toContain("Measured at");
   });

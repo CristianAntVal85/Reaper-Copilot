@@ -6,7 +6,8 @@
   ],
   "structure": "rawstyle-1",
   "levels": {
-    "Kick": 0
+    "Kick": 0,
+    "Lead": -10
   },
   "master": {
     "preset": "master_loud",

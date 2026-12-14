@@ -207,7 +207,7 @@ Avisos sobre estas medidas:
     - `fill_structure` en `FakeDaw` por estilo: número de items de la tabla y alineación;
     - actualizar los recuentos.
   - Hecho cuando: `pnpm check` en verde.
-- [ ] **T4. Recetas con el lead.**
+- [x] **T4. Recetas con el lead.**
   - `"Lead": -10` en las 3 recetas.
   - Pruebas de carga y de `apply_mix` con `Kick` y `Lead`: `missing` vacío.
   - Hecho cuando: `pnpm check` en verde.
