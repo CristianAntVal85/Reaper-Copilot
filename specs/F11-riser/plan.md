@@ -134,3 +134,7 @@ En una pestaña vacía de Reaper, en una sesión MCP en `agent`:
 4. Script de tramos: A (2 primeros compases) −61,0 dB y centroide 2094 Hz; B (2 últimos) −17,6 dB y 10 048 Hz; B−A +43,3 dB y B/A 4,80 (criterios ≥ 12 dB y ≥ 2).
 5. `analyze_audio`: `peakDb` −4,5 (≤ −1); −13,6 LUFS; `high` −23,8 y `highMid` −24,6 las bandas más fuertes.
 6. Después se llenaron las capas del bombo, el hi-hat y la caja en `G#` para escuchar: pistas `Riser`, `Kick Click`, `Kick Punch`, `Kick Tail`, `Hat` y `Snare`.
+
+**Añadido tras la demostración (decisión del usuario).** Patrón `hat-offbeat-fill` y `hardcore-hat` con él en los drops (commit `9ac21d7`). Es trabajo de la parte `hat` (F10), fuera de las secciones 1 y 3; se acepta en la fase como cambio pequeño. Cubierto por pruebas de datos (`patterns.test.ts`, `fill-structure.test.ts`), sin medir ni escuchar en Reaper.
+
+**Cifras.** Las de esta sección son del render de la demostración; las del documento maestro y del CHANGELOG (`peakDb` −4,1, −13,7 LUFS, centroide x4,9) son de la medición de T3.
