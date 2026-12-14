@@ -264,3 +264,7 @@ Reaper real, cada estilo con su tempo, su estructura y `fill_structure` `<estilo
 - Los arreglos se quedan con solo el sinte, como dice la sección 2.
 
 **Limitación:** los centroides de los renders (70–90 Hz) quedan muy por debajo de los de las referencias (4–6 kHz). En las referencias el bombo suena con screeches, leads y un procesado más duro. Los bombos son una aproximación de cuerpo y cola; el brillo se añade a mano o con otras capas (decisión del usuario: los presets son puntos de partida).
+
+## 8. Decisión del usuario sobre el criterio 4
+
+2026-12-14: el usuario escuchó el Drop 1 del hardstyle, del rawstyle y del uptempo y los aceptó como aproximación de partida («sí, está bien»). Los acercará a mano a las referencias; cuando lo haga, se miden los valores nuevos con el mismo método (sección 7) y se apuntan en las descripciones de los presets y aquí.
