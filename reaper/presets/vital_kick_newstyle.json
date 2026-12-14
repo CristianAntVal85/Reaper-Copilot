@@ -1,0 +1,87 @@
+{
+  "id": "vital_kick_newstyle",
+  "styles": [
+    "newstyle"
+  ],
+  "description": "Vital synthesizer, single-layer newstyle kick: a sine with a short, bouncing pitch drop (Envelope 2 decay 0.07 s; about 7 semitones at the default) and a 0.45 s amplitude envelope, then Vital distortion, so the sub dominates and the tail is short. It is an instrument: put it first on its own MIDI track, before any FX preset, with notes around G1. Measured at 170 BPM with notes on G1 in a 16-bar drop (length 0.45, pitch 0.15, drive 12): sub is the strongest band (-11.9 dB vs bass -13.6), peak -2.5 dB, -12 dB decay of the sub 146 ms, -24 dB 158 ms (vital_kick_tail with its chain on the same clip: 305 ms). Knob effects: length is the main control of the decay (at drive 8, pitch 0.3: 0.15 s -> 43 ms, 0.25 -> 73, 0.4 -> 119); drive raises level and bass harmonics (drive 6 -> 18 at length 0.4, pitch 0.2/0.15: peak -4.5 -> -2.1 dB, sub +9 dB) and lengthens the decay slightly; pitch moves energy from bass to sub as it goes down (0.3 -> 0.15 at drive 14: sub -12.3 -> -11.3 dB, bass -12.0 -> -13.0) and lengthens the decay (129 -> 143 ms).",
+  "fx": [
+    {
+      "plugin": "Vital (Vital Audio)",
+      "state": {
+        "wavetables": {
+          "osc1": "sine"
+        },
+        "modulations": [
+          {
+            "source": "env_2",
+            "destination": "osc_1_transpose"
+          }
+        ]
+      },
+      "params": {
+        "Volume": {
+          "value": -4
+        },
+        "Oscillator 1 Unison Voices": {
+          "value": 1
+        },
+        "Filter 1 Switch": {
+          "option": "Off"
+        },
+        "Distortion Switch": {
+          "option": "On"
+        },
+        "Distortion Drive": {
+          "knob": "drive"
+        },
+        "Envelope 1 Attack": {
+          "value": 0
+        },
+        "Envelope 1 Decay": {
+          "knob": "length"
+        },
+        "Envelope 1 Sustain": {
+          "value": 0
+        },
+        "Envelope 1 Release": {
+          "value": 0.03
+        },
+        "Envelope 2 Attack": {
+          "value": 0
+        },
+        "Envelope 2 Decay": {
+          "value": 0.07
+        },
+        "Envelope 2 Sustain": {
+          "value": 0
+        },
+        "Modulation 1 Amount": {
+          "knob": "pitch"
+        }
+      }
+    }
+  ],
+  "knobs": {
+    "length": {
+      "description": "Length of the kick: Envelope 1 decay",
+      "unit": "s",
+      "min": 0.05,
+      "max": 0.6,
+      "default": 0.45
+    },
+    "pitch": {
+      "description": "Pitch drop at the start of the kick (1 is +48 semitones); it sets the bounce before it settles on the note",
+      "unit": "amount",
+      "min": 0.1,
+      "max": 0.6,
+      "default": 0.15
+    },
+    "drive": {
+      "description": "Vital distortion drive; more is harder and louder",
+      "unit": "dB",
+      "min": 0,
+      "max": 20,
+      "default": 12
+    }
+  }
+}

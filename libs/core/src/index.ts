@@ -14,5 +14,6 @@ export * from "./replay.ts";
 export * from "./structure.ts";
 export * from "./structure-analysis.ts";
 export * from "./storage.ts";
+export * from "./style.ts";
 export * from "./task.ts";
 export * from "./vital.ts";

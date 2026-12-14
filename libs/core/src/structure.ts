@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { StylesSchema } from "./style.ts";
 
 export const SECTION_ROLES = ["intro", "groove", "build", "pre_drop", "drop", "breakdown", "bridge", "outro"] as const;
 export type SectionRole = (typeof SECTION_ROLES)[number];
@@ -42,6 +43,8 @@ export const StructureSchema = z
     /** Informative only: the tools use the project tempo. */
     suggestedBpm: z.number().min(40).max(320).optional(),
     sections: z.array(StructureSectionSchema).min(1).max(32),
+    /** Missing means generic. */
+    styles: StylesSchema.optional(),
   })
   .superRefine((structure, ctx) => {
     const total = structure.sections.reduce((sum, section) => sum + section.bars, 0);

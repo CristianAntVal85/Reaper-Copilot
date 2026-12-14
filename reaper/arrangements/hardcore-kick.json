@@ -1,5 +1,6 @@
 {
   "id": "hardcore-kick",
+  "styles": ["hardcore"],
   "description": "Kick for the hardcore-1 structure: four-on-the-floor in groove, drop and outro, eighth notes in build, silent in the other roles.",
   "part": "kick",
   "trackName": "Kick",

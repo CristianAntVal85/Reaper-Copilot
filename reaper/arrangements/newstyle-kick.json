@@ -1,0 +1,20 @@
+{
+  "id": "newstyle-kick",
+  "styles": ["newstyle"],
+  "description": "Provisional newstyle kick: one layer (vital_kick_newstyle) playing four on the floor in the drops, silent elsewhere. Use root G (notes around G1).",
+  "part": "kick",
+  "trackName": "Kick",
+  "presets": [
+    "vital_kick_newstyle"
+  ],
+  "roles": {
+    "drop": "kick-4x4",
+    "groove": null,
+    "build": null,
+    "outro": null,
+    "intro": null,
+    "pre_drop": null,
+    "breakdown": null,
+    "bridge": null
+  }
+}

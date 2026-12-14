@@ -1,5 +1,6 @@
 {
   "id": "hardcore-kick-punch",
+  "styles": ["hardcore"],
   "description": "Punch layer for the hardcore-kick: the short low-mid body of the kick on its own track, with a low cut so the sub stays with hardcore-kick-tail. Use the same section overrides as the click and the tail so the three layers hit together.",
   "part": "kick",
   "trackName": "Kick Punch",

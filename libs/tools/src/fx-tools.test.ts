@@ -39,6 +39,29 @@ describe("list_presets", () => {
     expect(out.presets.find((p) => p.id === "distortion_hard")?.knobs["drive"]).toMatchObject({ min: 0, max: 90, default: 60 });
   });
 
+  it("filters by style: tagged plus generic, nothing else", async () => {
+    const all = listPresets.outputSchema.parse(await listPresets.handler({}, context()));
+    expect(all.presets.length).toBe(presets.length);
+    expect(all.presets.find((p) => p.id === "vital_kick")?.styles).toEqual(["hardcore"]);
+    expect(all.presets.find((p) => p.id === "eq_lowcut")?.styles).toEqual([]);
+    const hardcore = listPresets.outputSchema.parse(await listPresets.handler({ style: "hardcore" }, context()));
+    expect(hardcore.presets.every((p) => p.styles.length === 0 || p.styles.includes("hardcore"))).toBe(true);
+    expect(hardcore.presets.map((p) => p.id)).not.toContain("vital_kick_newstyle");
+    const newstyle = listPresets.outputSchema.parse(await listPresets.handler({ style: "newstyle" }, context()));
+    expect(newstyle.presets.length).toBeGreaterThan(0);
+    expect(newstyle.presets.every((p) => p.styles.length === 0 || p.styles.includes("newstyle"))).toBe(true);
+    expect(newstyle.presets.map((p) => p.id)).toContain("eq_lowcut");
+    expect(newstyle.presets.map((p) => p.id)).toContain("vital_kick_newstyle");
+    expect(newstyle.presets.map((p) => p.id)).not.toContain("vital_kick");
+  });
+
+  it("style uptempo excludes the other styles' kicks and includes its own", async () => {
+    const uptempo = listPresets.outputSchema.parse(await listPresets.handler({ style: "uptempo" }, context()));
+    const ids = uptempo.presets.map((p) => p.id);
+    for (const other of ["vital_kick_hardstyle", "vital_kick_rawstyle", "vital_kick_newstyle", "vital_kick_tail"]) expect(ids).not.toContain(other);
+    expect(ids).toContain("vital_kick_uptempo");
+  });
+
   it("is empty without presets", async () => {
     expect(await listPresets.handler({}, context(undefined, false))).toEqual({ presets: [] });
   });

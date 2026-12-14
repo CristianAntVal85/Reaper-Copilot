@@ -25,6 +25,28 @@ async function dirWith(files: Record<string, unknown>): Promise<string> {
 }
 
 describe("loadStructures", () => {
+  it("loads newstyle-1 with 9 sections and 116 bars", async () => {
+    const structures = await loadStructures(DIR);
+    const ns = structures.find((s) => s.id === "newstyle-1");
+    expect(ns?.styles).toEqual(["newstyle"]);
+    expect(ns?.sections).toHaveLength(9);
+    expect(ns?.sections.reduce((n, s) => n + s.bars, 0)).toBe(116);
+    expect(ns?.suggestedBpm).toBe(170);
+  });
+
+  it.each([
+    ["hardstyle-1", "hardstyle", 155, 9, 112],
+    ["rawstyle-1", "rawstyle", 165, 9, 128],
+    ["uptempo-1", "uptempo", 175, 8, 112],
+  ])("loads %s for %s at %i BPM with %i sections and %i bars", async (id, style, bpm, sections, bars) => {
+    const structures = await loadStructures(DIR);
+    const found = structures.find((s) => s.id === id);
+    expect(found?.styles).toEqual([style]);
+    expect(found?.suggestedBpm).toBe(bpm);
+    expect(found?.sections).toHaveLength(sections);
+    expect(found?.sections.reduce((n, s) => n + s.bars, 0)).toBe(bars);
+  });
+
   it("loads hardcore-1 with 10 sections and 100 bars", async () => {
     const structures = await loadStructures(DIR);
     const hardcore = structures.find((s) => s.id === "hardcore-1");
@@ -63,6 +85,18 @@ describe("list_structures", () => {
     const hardcore = out.structures.find((s) => s.id === "hardcore-1");
     expect(hardcore).toMatchObject({ totalBars: 100, beatsPerBar: 4, suggestedBpm: 190 });
     expect(hardcore?.sections[4]).toEqual({ name: "Drop 1", bars: 16, role: "drop" });
+  });
+
+  it("filters by style and reports styles", async () => {
+    const structures = await loadStructures(DIR);
+    const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), log: () => {}, structures };
+    const all = listStructures.outputSchema.parse(await listStructures.handler({}, ctx));
+    expect(all.structures.length).toBe(structures.length);
+    expect(all.structures.find((s) => s.id === "hardcore-1")?.styles).toEqual(["hardcore"]);
+    const hardcore = listStructures.outputSchema.parse(await listStructures.handler({ style: "hardcore" }, ctx));
+    expect(hardcore.structures.map((s) => s.id)).toEqual(expect.arrayContaining(["hardcore-1", "hardcore-2"]));
+    const other = listStructures.outputSchema.parse(await listStructures.handler({ style: "newstyle" }, ctx));
+    expect(other.structures.map((s) => s.id)).toEqual(["newstyle-1"]);
   });
 
   it("is empty without structures", async () => {

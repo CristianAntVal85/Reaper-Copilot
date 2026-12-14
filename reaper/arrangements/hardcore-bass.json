@@ -1,5 +1,6 @@
 {
   "id": "hardcore-bass",
+  "styles": ["hardcore"],
   "description": "Bass for the hardcore-1 structure, in the same sections as hardcore-kick: off-beat in groove and outro, long notes in build, rolling in drop, silent in the other roles.",
   "part": "bass",
   "trackName": "Bass",

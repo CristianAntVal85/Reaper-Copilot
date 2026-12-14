@@ -1,5 +1,6 @@
 {
   "id": "hardcore-kick-tail",
+  "styles": ["hardcore"],
   "description": "Tail layer for the hardcore-kick: the tuned, distorted body of the kick on its own track (sub boost, then hard distortion), to pair with hardcore-kick-click. Use the same section overrides as the click so both layers hit together.",
   "part": "kick",
   "trackName": "Kick Tail",

@@ -1,5 +1,6 @@
 {
   "id": "hardcore-kick-click",
+  "styles": ["hardcore"],
   "description": "Click layer for the hardcore-kick: the same hits on a separate track, so the click and the tail can be tuned apart. Use the same section overrides as the kick so both layers hit together.",
   "part": "kick",
   "trackName": "Kick Click",
