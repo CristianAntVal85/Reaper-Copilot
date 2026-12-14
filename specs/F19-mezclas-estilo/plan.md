@@ -244,3 +244,7 @@ Reaper real. Para cada estilo: tempo, estructura `<estilo>-1`, `fill_structure` 
 - ReaLimit queda de 0,4 a 0,9 dB por encima de su techo.
 - El bombo newstyle, corto, conserva más crest (3,9 dB) que los de cola larga (1,2 a 1,7 dB).
 - Queda montado el rawstyle con su receta para la escucha (criterio 4).
+
+## 8. Decisión del usuario sobre el criterio 4
+
+2026-12-14: el usuario escuchó el Drop 1 del rawstyle con `rawstyle-1-loud` y lo aceptó como aproximación («sí, me vale»).
