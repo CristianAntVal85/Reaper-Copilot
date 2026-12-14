@@ -141,7 +141,7 @@ master: z.strictObject({
 - [x] **T5. Receta provisional.**
   - `reaper/mixes/hardcore-2-loud.json`: los niveles de `hardcore-2-clean` y `master: { preset: "limiter_loud", knobs: { threshold: -6, ceiling: -1.5 } }` (provisional, sin medir, y lo dice); prueba de carga.
   - Hecho cuando: `pnpm check` en verde y `pnpm mcp:call list_mixes '{}'` devuelve las dos recetas.
-- [ ] **T6. Receta medida** (Reaper real).
+- [x] **T6. Receta medida** (Reaper real).
   - Llenar `hardcore-2` con las 9 partes en `G#` a 190 BPM, aplicar `hardcore-2-loud`, renderizar Drop 1, Build-up y Breakdown 1 y ajustar umbral, techo y, si hace falta, niveles hasta cumplir el criterio 4; el usuario escucha el Drop 1 (criterio 5).
   - Hecho cuando: criterio 4 con la receta, descripción con lo medido y `pnpm check` en verde.
 - [ ] **T7. Documentos.**
@@ -159,3 +159,23 @@ Con Reaper abierto en una pestaña vacía y `pnpm reaper:bridge`, en una sola se
 6. El usuario escucha el Drop 1; después, un `undo_last` y el master queda sin efectos y los faders a 0 dB.
 
 Después: `pnpm check:full`, `pnpm test:reaper`, `reviewer` y **`reviewer-security`** (el diff toca `reaper/bridge/` y `libs/adapters/reaper/`).
+
+## 7. Medidas de T6
+
+Script de una sola sesión MCP en `agent` (scratchpad), pestaña vacía, 190 BPM, `hardcore-2` llena en `G#` con las 9 partes, receta `hardcore-2-loud` aplicada con `apply_mix` (un paso de deshacer). Mezcla maestra, tres renders con la receta final:
+
+| Región | LUFS | Pico (dB) |
+|---|---|---|
+| Drop 1 | −7,71 / −7,70 / −7,69 | −1,87 / −1,86 / −1,71 |
+| Build-up | −5,73 / −5,71 / −5,74 | −1,61 / −1,76 / −1,88 |
+| Breakdown 1 | −11,65 / −11,68 / −11,68 | −2,37 / −2,41 / −2,40 |
+
+Criterio 4 cumplido: picos ≤ −1,6 dB y Drop 1 en −7,7 LUFS.
+
+**Receta final.** Umbral −8, techo −2,4; Kick Click −8, Kick Punch −9, Kick Tail −3 (+6 dB sobre `clean`), el resto igual.
+
+**Hallazgos.**
+- El pico medido queda 0,4 a 0,7 dB por encima del techo de ReaLimit (muestra frente a lo que mide el análisis): con techo −1,5 el pico era −0,7 a −1,1, fuera del criterio.
+- Con el limitador a fondo la sonoridad del drop depende del techo y del peso del bombo, no del umbral (−8 y −12 dan lo mismo en el drop; el umbral solo cambia el Breakdown). Con los niveles de `clean` el drop no pasaba de −8,0 con pico válido; se subió el bombo 6 dB.
+- Pico entre renders: varía hasta 0,4 dB (Build-up, ruido del riser).
+- Mezcla muy plana y caliente (el Build-up a −5,7 LUFS): la escucha del Drop 1 (criterio 5) decide si se afloja.

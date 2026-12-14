@@ -1,11 +1,11 @@
 {
   "id": "hardcore-2-loud",
-  "description": "PROVISIONAL, not yet measured. Same levels as hardcore-2-clean plus a master limiter (limiter_loud, threshold -6, ceiling -1.5). Target: Drop 1 between -8 and -6 LUFS with peak at or below -1 dB. To be tuned with real renders.",
+  "description": "Loud version of hardcore-2-clean: kicks raised 6 dB (Click -8, Punch -9, Tail -3) plus a master limiter (limiter_loud, threshold -8, ceiling -2.4). Measured at 190 BPM in G#: Drop 1 -7.7 LUFS, peak -1.7 to -1.9 dB; Build-up -5.7 LUFS, peak -1.6 to -1.9; Breakdown 1 -11.7 LUFS, peak -2.4. Hot and flat; use hardcore-2-clean to listen without limiting.",
   "structure": "hardcore-2",
   "levels": {
-    "Kick Click": -14,
-    "Kick Punch": -15,
-    "Kick Tail": -9,
+    "Kick Click": -8,
+    "Kick Punch": -9,
+    "Kick Tail": -3,
     "Bass": -13,
     "Hat": -12,
     "Snare": -16,
@@ -16,8 +16,8 @@
   "master": {
     "preset": "limiter_loud",
     "knobs": {
-      "threshold": -6,
-      "ceiling": -1.5
+      "threshold": -8,
+      "ceiling": -2.4
     }
   }
 }

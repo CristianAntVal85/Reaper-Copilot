@@ -40,13 +40,18 @@ describe("loadMixes", () => {
     for (const name of Object.keys(mix?.levels ?? {})) expect(trackNames.has(name), name).toBe(true);
   });
 
-  it("loads hardcore-2-loud: same levels as clean plus the provisional limiter_loud master", async () => {
+  it("loads hardcore-2-loud: louder kicks, same other levels as clean, plus the limiter_loud master", async () => {
     const mixes = await loadMixes(path.join(ROOT, "mixes"), presets);
     const clean = mixes.find((m) => m.id === "hardcore-2-clean");
     const loud = mixes.find((m) => m.id === "hardcore-2-loud");
     expect(loud?.structure).toBe("hardcore-2");
-    expect(loud?.levels).toEqual(clean?.levels);
-    expect(loud?.master).toEqual({ preset: "limiter_loud", knobs: { threshold: -6, ceiling: -1.5 } });
+    expect(loud?.levels).toEqual({
+      ...clean?.levels,
+      "Kick Click": -8,
+      "Kick Punch": -9,
+      "Kick Tail": -3,
+    });
+    expect(loud?.master).toEqual({ preset: "limiter_loud", knobs: { threshold: -8, ceiling: -2.4 } });
   });
 
   it("fails on an invalid file, malformed JSON, a level out of range or an id that differs from the file name", async () => {
@@ -86,7 +91,7 @@ describe("list_mixes", () => {
     expect(out.mixes.find((m) => m.id === "hardcore-2-clean")?.master).toBeNull();
     expect(out.mixes.find((m) => m.id === "hardcore-2-loud")?.master).toEqual({
       preset: "limiter_loud",
-      knobs: { threshold: -6, ceiling: -1.5 },
+      knobs: { threshold: -8, ceiling: -2.4 },
     });
     expect(listMixes.risk).toBe("read");
   });
