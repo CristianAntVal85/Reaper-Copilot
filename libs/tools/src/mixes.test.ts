@@ -55,9 +55,9 @@ describe("loadMixes", () => {
   });
 
   it.each([
-    ["newstyle", 20, -2.4],
-    ["hardstyle", 90, -1.6],
-    ["rawstyle", 90, -1.6],
+    ["newstyle", 90, -2.4],
+    ["hardstyle", 90, -2.1],
+    ["rawstyle", 80, -2.2],
     ["uptempo", 90, -1.5],
   ])("loads %s-1-loud: a Kick level and a master_loud master with knobs in range", async (style, drive, ceiling) => {
     const mixes = await loadMixes(path.join(ROOT, "mixes"), presets);
@@ -67,7 +67,7 @@ describe("loadMixes", () => {
     expect(mix?.structure).toBe(`${style}-1`);
     expect(mix?.levels).toEqual({ Kick: 0 });
     expect(mix?.master).toEqual({ preset: "master_loud", knobs: { drive, threshold: -12, ceiling } });
-    expect(mix?.description.startsWith("Provisional, not measured.")).toBe(true);
+    expect(mix?.description).toContain("Measured at");
   });
 
   it("fails on an invalid file, malformed JSON, a level out of range or an id that differs from the file name", async () => {

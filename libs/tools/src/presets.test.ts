@@ -67,7 +67,7 @@ describe("loadPresets", () => {
     expect(preset?.styles).toBeUndefined();
     expect(preset?.fx.map((f) => f.plugin)).toEqual(["JS: Waveshaping Distortion", "ReaLimit (Cockos)"]);
     expect(Object.keys(preset?.knobs ?? {})).toEqual(["drive", "threshold", "ceiling"]);
-    expect(preset?.description.startsWith("Provisional, not measured.")).toBe(true);
+    expect(preset?.description).toContain("Measured on");
   });
 
   it("loads a valid file", async () => {
