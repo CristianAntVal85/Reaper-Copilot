@@ -148,7 +148,7 @@ En una pestaña vacía de Reaper, con un script de una sola sesión MCP en `agen
 1. `list_mixes` devuelve `hardcore-2-clean` (`hardcore-2`, 9 niveles).
 2. Pista de prueba: `set_track_volume` −6 da `undoSteps` 1 y `get_project_state` relee −6,0; `undo_last` deshace «Copilot: set_track_volumes» y el fader vuelve a 0.
 3. `hardcore-2` a 190 BPM llena en `G#` con las 9 partes; `apply_mix` pone los 9 faders (Kick Click −14, Kick Punch −15, Kick Tail −9, Bass −13, Hat −12, Snare −16, Riser −17, Lead −9, Pad −6), `missing` vacío, `undoSteps` 1.
-4. Mezcla maestra: Drop 1 −11,9 LUFS y pico −2,38 dB; Build-up −11,2 LUFS y −1,28 dB; Breakdown 1 −17,3 LUFS y −6,54 dB. Criterio 4 en `pass`.
+4. Mezcla maestra: Drop 1 −11,9 LUFS y pico −2,38 dB; Build-up −11,2 LUFS y −1,28 dB; Breakdown 1 −17,3 LUFS y −6,54 dB. Criterio 4 en `pass`. (Las cifras de la receta y del CHANGELOG, pico de −1,8 a −2,1 dB en el drop y de −1,7 a −2,1 en el Build-up, son de tres renders de medida con la misma receta; estas, del render de la demostración: el ruido mueve el pico unos 0,6 dB.)
 5. El usuario escuchó la mezcla (con la primera versión de la receta) y dio por bueno el equilibrio.
 6. Un `undo_last` devuelve los 9 faders a 0 dB; se vuelve a aplicar la receta para escuchar.
 

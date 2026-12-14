@@ -216,7 +216,7 @@ interface DawPort {
   setTempo(bpm: number): Promise<{ tempo: number }>;
   importAudio(path: AssetPath): Promise<{ track: TrackRef; item: DawItem }>;
   createRegions(regions: RegionSpec[]): Promise<{ regions: Region[] }>; // posiciones en negras desde el inicio del proyecto; regions_exist si ya hay alguna
-  setTrackVolumes(specs: TrackVolumeSpec[]): Promise<{ tracks: { id: TrackId; name: string; volumeDb: number }[]; changed: boolean }>; // 1-64 pistas sin repetir, volumeDb en [−60, 6] (v2.22); changed es false si ningún fader cambió
+  setTrackVolumes(specs: TrackVolumeSpec[]): Promise<{ tracks: { id: TrackId; name: string; volumeDb: number }[]; changed: number }>; // 1-64 pistas sin repetir, volumeDb en [−60, 6] (v2.22); `changed` es 0 si ningún fader cambió
   createMidiClip(spec: MidiClipSpec): Promise<{ track: TrackRef; item: DawItem }>; // name?, bars, beatsPerBar, notes
   createMidiClips(spec: MidiClipsSpec): Promise<{ track: TrackRef; items: DawItem[] }>; // name, clips: [{ startQn, beats, notes }]; una pista, varios clips (v2.16)
   sliceByBars(item: ItemId, spec: SliceSpec): Promise<DawItem>;      // sourceBpm, startBar, bars, beatsPerBar, offsetSec
