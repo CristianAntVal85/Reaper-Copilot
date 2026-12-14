@@ -1,5 +1,6 @@
 {
   "id": "hardcore-1",
+  "styles": ["hardcore"],
   "description": "Hardcore at about 190 BPM, two drops",
   "beatsPerBar": 4,
   "suggestedBpm": 190,

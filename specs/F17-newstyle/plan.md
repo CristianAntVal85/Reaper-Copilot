@@ -136,7 +136,7 @@ Total 116 compases (163,76 s a 170 BPM). Los cortes usan el rol `breakdown` (no 
 - [x] **T1. Contratos de estilo.**
   - `style.ts` con `MUSIC_STYLES` y `StylesSchema`; `styles` opcional en `PresetSchema`, `ArrangementSchema` y `StructureSchema`. Pruebas: estilo desconocido, repetido, lista vacía, sin `styles`.
   - Hecho cuando: `pnpm check` en verde.
-- [ ] **T2. Filtros y etiquetado.**
+- [x] **T2. Filtros y etiquetado.**
   - `style`/`part` en `list_presets`, `list_patterns` y `list_structures`, `styles` en las salidas, descripciones; `hardcore` en lo existente según la sección 2. Pruebas con los datos reales: el filtro `hardcore` incluye los genéricos y excluye nada más; sin filtros, todo.
   - Hecho cuando: `pnpm check` en verde y `pnpm mcp:call list_presets '{"style":"hardcore"}'` muestra los etiquetados y los genéricos.
 - [ ] **T3. Medida de las referencias.**

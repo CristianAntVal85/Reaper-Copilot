@@ -1,5 +1,6 @@
 {
   "id": "hardcore-pad",
+  "styles": ["hardcore"],
   "description": "Pad for the hardcore structures: the bass triads, one per bar, in the intros, breakdowns and outro, with vital_pad on a Pad track; silent in the other roles.",
   "part": "pad",
   "trackName": "Pad",

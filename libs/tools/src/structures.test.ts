@@ -65,6 +65,19 @@ describe("list_structures", () => {
     expect(hardcore?.sections[4]).toEqual({ name: "Drop 1", bars: 16, role: "drop" });
   });
 
+  it("filters by style and reports styles", async () => {
+    const structures = await loadStructures(DIR);
+    const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), log: () => {}, structures };
+    const all = listStructures.outputSchema.parse(await listStructures.handler({}, ctx));
+    expect(all.structures.length).toBe(structures.length);
+    expect(all.structures.find((s) => s.id === "hardcore-1")?.styles).toEqual(["hardcore"]);
+    const hardcore = listStructures.outputSchema.parse(await listStructures.handler({ style: "hardcore" }, ctx));
+    expect(hardcore.structures.map((s) => s.id)).toEqual(expect.arrayContaining(["hardcore-1", "hardcore-2"]));
+    const other = listStructures.outputSchema.parse(await listStructures.handler({ style: "newstyle" }, ctx));
+    expect(other.structures.every((s) => s.styles.length === 0 || s.styles.includes("newstyle"))).toBe(true);
+    expect(other.structures.map((s) => s.id)).not.toContain("hardcore-1");
+  });
+
   it("is empty without structures", async () => {
     const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), log: () => {} };
     expect(await listStructures.handler({}, ctx)).toEqual({ structures: [] });

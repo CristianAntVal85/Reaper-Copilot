@@ -240,6 +240,28 @@ describe("list_patterns", () => {
     ]);
   });
 
+  it("filters by part and style", async () => {
+    const patterns = await loadPatterns(path.join(ROOT, "patterns"));
+    const presets = await loadPresets(path.join(ROOT, "presets"));
+    const arrangements = await loadArrangements(path.join(ROOT, "arrangements"), patterns, presets);
+    const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), log: () => {}, patterns, arrangements };
+    const run = async (input: object) => listPatterns.outputSchema.parse(await listPatterns.handler(input, ctx));
+    const all = await run({});
+    expect(all.patterns).toHaveLength(patterns.length);
+    expect(all.arrangements.every((a) => a.styles.includes("hardcore"))).toBe(true);
+    const hardcore = await run({ style: "hardcore" });
+    expect(hardcore.arrangements).toHaveLength(arrangements.length);
+    expect(hardcore.patterns).toHaveLength(patterns.length);
+    const newstyle = await run({ style: "newstyle" });
+    expect(newstyle.arrangements).toEqual([]);
+    expect(newstyle.patterns).toHaveLength(patterns.length);
+    const kicks = await run({ part: "kick" });
+    expect(kicks.patterns.map((p) => p.id)).toEqual(["kick-4x4-fill", "kick-4x4", "kick-8ths"]);
+    expect(kicks.arrangements.every((a) => a.part === "kick")).toBe(true);
+    expect(kicks.arrangements.length).toBeGreaterThan(0);
+    expect((await run({ part: "kick", style: "newstyle" })).arrangements).toEqual([]);
+  });
+
   it("is empty without patterns", async () => {
     const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), log: () => {} };
     expect(await listPatterns.handler({}, ctx)).toEqual({ patterns: [], arrangements: [] });

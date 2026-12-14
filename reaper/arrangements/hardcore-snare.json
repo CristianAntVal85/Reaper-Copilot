@@ -1,5 +1,6 @@
 {
   "id": "hardcore-snare",
+  "styles": ["hardcore"],
   "description": "Snare for the hardcore structures: an accelerating roll in the build-up, repeated every four bars. Use the same root as the other layers.",
   "part": "snare",
   "trackName": "Snare",
