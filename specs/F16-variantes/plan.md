@@ -108,7 +108,7 @@ variantOf: z.strictObject({ name: z.string(), volumeDb: z.number() }).nullable()
 - [x] **T3. `variantOf` en `fill_structure`.**
   - Copia del fader con su paso de deshacer solo si cambia, acotado a [−60, 6]; rollback incluido; salida `variantOf`. Pruebas: fader copiado, original a 0 dB (sin paso extra), original a −inf (−60), pista inexistente sin cambios, fallo del fader deshace todo, `undoSteps` correcto.
   - Hecho cuando: `pnpm check` en verde.
-- [ ] **T4. Demostración con Reaper real** (pestaña vacía).
+- [x] **T4. Demostración con Reaper real** (pestaña vacía).
   - Script de una sola sesión MCP con los pasos de la sección 6; deja el proyecto lleno con `Bass B` para la escucha (criterio 4). Resultado en la sección 7 de este plan.
   - Hecho cuando: criterios 1 a 3 en `pass` y `pnpm check` en verde.
 - [ ] **T5. Documentos.**
@@ -125,3 +125,14 @@ Con Reaper abierto en una pestaña vacía y el puente cargado, en una sola sesi�
 5. El usuario mutea `Bass` y después `Bass B` en el Drop 1 y compara.
 
 Después: `pnpm check:full` y `reviewer` (el diff no toca el puente, el adaptador ni rutas: sin `reviewer-security`).
+
+## 7. Resultado de la demostración (2026-12-14)
+
+Reaper 7.86 real, pestaña vacía, puente v7, una sola sesión MCP en `agent` (script en el scratchpad).
+
+- **Paso 1:** `set_tempo` 190, `hardcore-2`, 9 partes en `G#` y `apply_mix` `hardcore-2-loud` (`Bass` −13 dB).
+- **Criterio 1 (pass):** `Bass B` con `knobs` `{ cutoff: 0, decay: 0.3 }` y `variantOf` «Bass»: 6 items, todos con inicio y duración idénticos a su región (desviación 0 ms, tolerancia ±1 ms); fader −13,00 dB; salida `knobs` `{ vital_hardcore_bass: { cutoff: 0, decay: 0.3 } }`, `variantOf` `{ name: "Bass", volumeDb: -13 }`, `undoSteps` 3. Textos de Vital leídos con `apply_fx_chain` sobre `Bass B` y deshecho después (`fill_structure` no devuelve los textos): por defecto Filter 1 Cutoff «15 semitones», Envelope 1/2 Decay «0.12 secs»; con los knobs, «0 semitones» y «0.3 secs». Distintos.
+- **Criterio 2 (pass):** la misma llamada da `track_exists`; `eq_lowcut` da `out_of_range` («the arrangement has no preset»); knob `nope` y `cutoff: 99` dan `out_of_range`; `variantOf` «Nada» da `out_of_range`. `get_project_state` igual (mismas pistas, faders y items).
+- **Criterio 3 (pass):** `undo_last` x3 (`set_track_volumes`, `apply_fx_chain`, `create_midi_clips`) deja el proyecto idéntico al de antes de la variante (sin `Bass B`, faders iguales, master con ReaLimit).
+- **Estado final:** `Bass B` recreada con la misma llamada (`undoSteps` 3), proyecto dejado lleno para la escucha.
+- **Criterio 4 (pendiente del usuario):** mutear `Bass` y luego `Bass B` en el Drop 1 y comparar de oído.
