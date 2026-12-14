@@ -148,7 +148,7 @@ Total 116 compases (163,76 s a 170 BPM). Los cortes usan el rol `breakdown` (no 
 - [x] **T5. Bombo y arreglo provisionales.**
   - `vital_kick_newstyle.json` (valores de partida razonables, descripción «provisional, sin medir») y `newstyle-kick.json`; pruebas de carga y de que `fill_structure` con `newstyle-1` + `newstyle-kick` en `FakeDaw` crea 4 items (los drops) alineados.
   - Hecho cuando: `pnpm check` en verde.
-- [ ] **T6. Bombo medido** (Reaper real, pestaña vacía).
+- [x] **T6. Bombo medido** (Reaper real, pestaña vacía).
   - `pnpm presets:measure vital_kick_newstyle` para el efecto de cada knob; después, en una sesión MCP: 170 BPM, `newstyle-1`, `newstyle-kick` en `G`, render del Drop 1, `analyze_audio`, `verify_task` y el script de T3; lo mismo con `vital_kick_tail` en el mismo clip (variante con `fill_structure` `trackName` o un clip aparte) para comparar la caída. Ajustar knobs hasta el criterio 3; descripción con lo medido. Dejar el proyecto lleno para la escucha (criterio 4).
   - Hecho cuando: criterio 3 en `pass`, descripción con medidas y `pnpm check` en verde.
 - [ ] **T7. Documentos.**
@@ -194,3 +194,23 @@ Caveats:
 - **Poca separación con hardcore.** Las referencias hardcore dan 271–327 ms: el rango [100, 300] se solapa con ellas. Por eso el criterio exige la comparación con `vital_kick_tail` en el mismo clip aislado, donde no hay bajo.
 - Dispersión alta entre golpes (IQR amplios) y entre drops del mismo tema (Drogotest 30, 249 y 128 ms; el primer drop, de 8 compases, apenas tiene bajo y su centroide es bajo, 1774 Hz). Los −24 dB suelen quedar capados por el siguiente golpe.
 - Las medidas son relativas y de una sola banda; la decisión final sigue siendo la escucha (criterio 4).
+
+## 8. Medidas de T6
+
+Reaper real, 170 BPM, `newstyle-1`, `fill_structure` `newstyle-kick` en `G`; render del item del Drop 1 (16 compases, 22,588 s) con solo la pista de bombo sonando. Decaimiento con el script de T3 (banda < 100 Hz, 32 golpes, mediana). `verify_task` (`target` 170 BPM, 16 compases): `duration` y `tempo` en `pass` en todos los renders.
+
+| Variante | length (s) | pitch | drive (dB) | sub / bass / lowMid (dB) | peakDb | LUFS | −12 dB (ms) | −24 dB (ms) |
+|---|---|---|---|---|---|---|---|---|
+| Provisional (T5) | 0,15 | 0,3 | 8 | −29,9 / −17,5 / −30,1 | −3,6 | −18,5 | 43 | 72 |
+| | 0,4 | 0,3 | 14 | −12,3 / −12,0 / −26,1 | −2,3 | −11,9 | 129 | 142 |
+| | 0,4 | 0,2 | 14 | −11,6 / −12,6 / −28,8 | −2,2 | −12,3 | 137 | 150 |
+| | 0,4 | 0,2 | 10 | −14,6 / −14,2 / −33,0 | −2,9 | −14,4 | 127 | 152 |
+| | 0,4 | 0,15 | 14 | −11,3 / −13,0 / −29,9 | −2,2 | −12,5 | 143 | 157 |
+| | 0,4 | 0,15 | 18 | −9,1 / −12,1 / −26,6 | −2,1 | −11,0 | 147 | 156 |
+| | 0,5 | 0,15 | 14 | −10,1 / −12,9 / −30,0 | −2,2 | −11,9 | 150 | 159 |
+| **Final (por defecto)** | **0,45** | **0,15** | **12** | **−11,9 / −13,6 / −31,8** | **−2,5** | **−13,2** | **146** | **158** |
+| `vital_kick_tail` (cadena de `hardcore-kick-tail`: tail + `eq_sub_boost` + `distortion_hard`) | | | | −0,8 / −10,8 / −23,0 | −0,3 | −4,7 | 305 | 305 |
+
+Efectos: `length` manda en la caída (a drive 8 y pitch 0,3: 0,15 s → 43 ms, 0,25 → 73, 0,4 → 119); `drive` sube nivel y armónicos de bajos y alarga algo la caída; bajar `pitch` pasa energía de bass a sub y alarga la caída. Rango de `length` ampliado a [0,05–0,6].
+
+Criterio 3 con los valores por defecto: sub es la banda más fuerte, peakDb −2,5 ≤ −1, `duration` pass, −12 dB en 146 ms (dentro de [100, 300] y de 130–150), más corto que `vital_kick_tail` (305 ms). El proyecto queda con tempo 170, regiones de `newstyle-1` y la pista `Kick` rellena para la escucha (criterio 4).
