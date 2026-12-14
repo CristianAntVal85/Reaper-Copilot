@@ -180,7 +180,7 @@ Receta `newstyle-1-loud`:
   - Descripciones con lo medido y tabla en la sección 7 de este plan.
   - Dejar montado el Drop 1 con bombo, bajo y receta para la escucha (criterio 6).
   - Hecho cuando: criterios 3, 4 y 5 en `pass` y `pnpm check` en verde.
-- [ ] **T5. Documentos.**
+- [x] **T5. Documentos.**
   - Documento maestro v2.28:
     - 5.2: ampliación con el bajo de newstyle, y que en hardstyle, rawstyle y uptempo la cola del bombo hace de bajo, según la medida;
     - 13: criterio de F20.
