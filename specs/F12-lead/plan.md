@@ -110,7 +110,7 @@ Quinta parte del llenado de estructuras (secciones 5.2, 5.3, 7 y 13 del document
   - `lead-chromatic-drop`, `lead-chromatic-breakdown` y `hardcore-lead`, tal como la sección 2.
   - Pruebas con los archivos reales: el drop tiene 8 compases y su primera nota en G# es 68; `hardcore-2` con `hardcore-lead` en `G#`, con `FakeDaw`, da 6 clips (3 breakdowns y 3 drops) en el orden de las regiones; el Drop 3 (20 compases) repite el patrón y recorta en la negra 80; lo mismo con `hardcore-1` da 3 clips.
   - Hecho cuando: `pnpm check` en verde y `list_patterns` devuelve los datos nuevos.
-- [ ] **T3. `vital_hard_lead` medido en su registro** (Reaper real).
+- [x] **T3. `vital_hard_lead` medido en su registro** (Reaper real).
   - Mide un clip de `lead-chromatic-drop` en G#4 a 190 BPM (8 compases) y uno de `lead-chromatic-breakdown`, con el proyecto vacío. Si no se cumplen los criterios 3 y 4 (banda más fuerte `mid` o `highMid`, `bands.sub` 30 dB por debajo, `peakDb` ≤ −1), ajusta `Volume` y los valores por defecto y vuelve a medir.
   - Actualiza la descripción: lo medido en G#4 con el patrón, y la nota de que los deltas de los knobs son del clip grave de `presets:measure` (o vuelve a medirlos con el clip propio si cambian los valores por defecto).
   - Hecho cuando: criterios 3 y 4 en los clips, el proyecto como estaba y `pnpm check` en verde.
