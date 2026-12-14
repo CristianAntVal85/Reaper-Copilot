@@ -1,7 +1,7 @@
 {
   "id": "newstyle-bass",
   "styles": ["newstyle"],
-  "description": "Provisional newstyle bass: vital_bass_newstyle playing the root off-beat (bass-offbeat-root) between the newstyle-kick hits, in the drops only, silent elsewhere. Use root G (notes around G1), the same as newstyle-kick.",
+  "description": "Approximate newstyle bass: vital_bass_newstyle playing the root off-beat (bass-offbeat-root) between the newstyle-kick hits, in the drops only, silent elsewhere. Use root G (notes around G1), the same as newstyle-kick.",
   "part": "bass",
   "trackName": "Bass",
   "presets": [
