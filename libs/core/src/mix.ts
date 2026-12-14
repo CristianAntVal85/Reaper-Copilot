@@ -18,5 +18,12 @@ export const MixSchema = z.strictObject({
       const count = Object.keys(levels).length;
       return count >= 1 && count <= TRACK_VOLUMES_MAX;
     }, `between 1 and ${TRACK_VOLUMES_MAX} levels`),
+  /** Limiter (or other chain) for the master track, from a preset. */
+  master: z
+    .strictObject({
+      preset: z.string().min(1).max(40),
+      knobs: z.record(z.string(), z.number().finite()).optional(),
+    })
+    .optional(),
 });
 export type Mix = z.infer<typeof MixSchema>;

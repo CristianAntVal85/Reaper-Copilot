@@ -96,6 +96,7 @@ export const BridgeProjectStateSchema = z.object({
       ),
     }),
   ),
+  master: ProjectStateSchema.shape.master,
 });
 export type BridgeProjectState = z.infer<typeof BridgeProjectStateSchema>;
 

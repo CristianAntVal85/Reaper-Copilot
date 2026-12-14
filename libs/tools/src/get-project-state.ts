@@ -16,6 +16,7 @@ export const ProjectStateOutputSchema = z.strictObject({
       items: z.array(ItemInfoSchema),
     }),
   ),
+  master: z.strictObject({ id: z.string(), volumeDb: z.number(), fx: z.array(z.string()) }),
 });
 
 export const getProjectState = defineTool({

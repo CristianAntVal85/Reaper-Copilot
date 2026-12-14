@@ -11,6 +11,7 @@ import {
   type DawItem,
   type DawPort,
   type FxChain,
+  type MixResult,
   type ItemId,
   type JobId,
   type JobStatus,
@@ -136,6 +137,7 @@ export class ReaperDaw implements DawPort {
         ...track,
         items: track.items.map((item) => this.toDawItem(item)),
       })),
+      master: raw.master,
     };
   }
 
@@ -150,6 +152,10 @@ export class ReaperDaw implements DawPort {
   async setTrackVolumes(specs: TrackVolumeSpec[]): Promise<TrackVolumesResult> {
     const tracks = TrackVolumeSpecsSchema.parse(specs);
     return this.call("set_track_volumes", { tracks }, BridgeTrackVolumesResultSchema);
+  }
+
+  async applyMix(): Promise<MixResult> {
+    throw new CopilotError("daw_error", "apply_mix is not wired to the bridge yet");
   }
 
   async importAudio(file: AssetPath): Promise<{ track: TrackRef; item: DawItem }> {

@@ -9,6 +9,7 @@ import type {
   MidiClipSpec,
   MidiClipsResult,
   MidiClipsSpec,
+  MixResult,
   ProjectState,
   Region,
   RegionSpec,
@@ -71,5 +72,7 @@ export interface DawPort {
   createRegions(regions: RegionSpec[]): Promise<{ regions: Region[] }>;
   /** 1..64 specs without repeated trackId, in a single undo step; returns the faders as read back. */
   setTrackVolumes(specs: TrackVolumeSpec[]): Promise<TrackVolumesResult>;
+  /** Faders (1..64 specs) and the master chain in a single undo step; no step if nothing changes and the chain is null. */
+  applyMix(specs: TrackVolumeSpec[], masterChain: FxChain | null): Promise<MixResult>;
   undo(): Promise<{ undone: string }>;
 }

@@ -29,6 +29,8 @@ const stateResult = {
   ],
 };
 
+(stateResult as Record<string, unknown>).master = { id: "{00000000-0000-0000-0000-0000000000FF}", volumeDb: 0, fx: [] };
+
 let dir: string;
 let bridge: FakeBridge;
 let handler: FakeBridgeHandler;

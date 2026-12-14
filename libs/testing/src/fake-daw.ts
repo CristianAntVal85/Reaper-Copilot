@@ -13,6 +13,7 @@ import {
   type MidiClipsSpec,
   MidiClipsSpecSchema,
   MidiClipSpecSchema,
+  type MixResult,
   type ProjectState,
   type Region,
   type RegionSpec,
@@ -30,6 +31,7 @@ export type FakeDawMethod =
   | "getProjectState"
   | "setTempo"
   | "setTrackVolumes"
+  | "applyMix"
   | "importAudio"
   | "createMidiClip"
   | "createMidiClips"
@@ -66,6 +68,8 @@ interface FakeJob {
   output: string;
 }
 
+/** Fixed id of the fake master track. */
+export const FAKE_MASTER_ID = "{00000000-0000-0000-0000-0000000000FF}";
 const MIN_RATE = 0.5;
 const MAX_RATE = 2;
 
@@ -125,6 +129,11 @@ export class FakeDaw implements DawPort {
       tracks: tracks.map(({ track }) => ({ id: track.id, name: track.name, volumeDb: track.volumeDb })),
       changed: changing.length,
     };
+  }
+
+  async applyMix(): Promise<MixResult> {
+    this.enter("applyMix", []);
+    throw new Error("applyMix is not implemented in FakeDaw yet");
   }
 
   async importAudio(path: AssetPath): Promise<{ track: TrackRef; item: DawItem }> {
@@ -361,6 +370,12 @@ export class FakeDaw implements DawPort {
       0,
       ...copy.tracks.flatMap((t) => t.items.map((i) => i.positionSec + i.lengthSec)),
     );
-    return { tempo: copy.tempo, lengthSec, regions: copy.regions, tracks: copy.tracks };
+    return {
+      tempo: copy.tempo,
+      lengthSec,
+      regions: copy.regions,
+      tracks: copy.tracks,
+      master: { id: FAKE_MASTER_ID, volumeDb: 0, fx: [] },
+    };
   }
 }

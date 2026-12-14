@@ -126,7 +126,7 @@ master: z.strictObject({
 
 ## 5. Tareas
 
-- [ ] **T1. Contratos.**
+- [x] **T1. Contratos.**
   - `master` en `ProjectStateSchema`, `MixResultSchema`, `DawPort.applyMix`, `master` en `MixSchema`, y sus pruebas (master obligatorio en el estado, receta con y sin `master`, campos extra rechazados).
   - Hecho cuando: `pnpm check` en verde.
 - [ ] **T2. Puente, adaptador y doble.**
