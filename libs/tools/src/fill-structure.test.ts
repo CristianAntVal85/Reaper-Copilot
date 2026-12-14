@@ -132,6 +132,35 @@ describe("fill_structure", () => {
     expect(clips).toEqual([3, 1]);
   });
 
+  it("fills hardcore-2 with the lead in G#: 6 clips in region order, Drop 3 repeats and trims at beat 80", async () => {
+    const { daw, ctx } = await setup();
+    await createSongStructure.handler({ structure: "hardcore-2" }, ctx);
+    const out = await run({ structure: "hardcore-2", arrangement: "hardcore-lead", root: "G#" }, ctx);
+    const names = ["Break", "Drop 1", "Breakdown 1", "Drop 2", "Breakdown 2", "Drop 3"];
+    expect(out.sections.filter((s) => s.source !== "silent").map((s) => s.name)).toEqual(names);
+    expect(out.presets).toEqual(["vital_hard_lead"]);
+    const call = daw.calls.find((c) => c.method === "createMidiClips")?.args[0] as {
+      name: string;
+      clips: { notes: { pitch: number; beat: number; length: number }[] }[];
+    };
+    expect(call.name).toBe("Lead");
+    expect(call.clips).toHaveLength(6);
+    expect(call.clips[1]?.notes[0]?.pitch).toBe(68);
+    const drop3 = call.clips[5]?.notes ?? [];
+    // 20 bars = 80 beats: 8 bars twice, then 4 bars of the third turn; nothing may end after beat 80.
+    expect(drop3.at(-1)).toBeDefined();
+    expect(Math.max(...drop3.map((n) => n.beat + n.length))).toBeLessThanOrEqual(80);
+    expect(drop3.some((n) => n.beat >= 64)).toBe(true);
+  });
+
+  it("fills hardcore-1 with the lead: 3 clips (2 drops and the breakdown)", async () => {
+    const { daw, ctx } = await laidOut();
+    const out = await run({ structure: "hardcore-1", arrangement: "hardcore-lead", root: "G#" }, ctx);
+    expect(out.sections.filter((s) => s.source !== "silent")).toHaveLength(3);
+    const call = daw.calls.find((c) => c.method === "createMidiClips")?.args[0] as { clips: unknown[] };
+    expect(call.clips).toHaveLength(3);
+  });
+
   it("fills hardcore-2 and hardcore-1 with the riser: one clip in the build-up with a 64-beat note", async () => {
     for (const structure of ["hardcore-2", "hardcore-1"]) {
       const { daw, ctx } = await setup();

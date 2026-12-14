@@ -32,7 +32,7 @@ async function dirWith(files: Record<string, unknown>): Promise<string> {
 describe("loadPatterns", () => {
   it("loads the kick and bass patterns", async () => {
     const patterns = await loadPatterns(path.join(ROOT, "patterns"));
-    expect(patterns.map((p) => p.id)).toEqual(["bass-long", "bass-offbeat", "bass-rolling", "hat-offbeat-fill", "hat-offbeat", "kick-4x4-fill", "kick-4x4", "kick-8ths", "riser-16", "snare-roll"]);
+    expect(patterns.map((p) => p.id)).toEqual(["bass-long", "bass-offbeat", "bass-rolling", "hat-offbeat-fill", "hat-offbeat", "kick-4x4-fill", "kick-4x4", "kick-8ths", "lead-chromatic-breakdown", "lead-chromatic-drop", "riser-16", "snare-roll"]);
     const byId = (id: string) => patterns.find((p) => p.id === id);
     expect(byId("kick-4x4")?.notes).toHaveLength(4);
     expect(byId("kick-8ths")?.notes).toHaveLength(8);
@@ -47,6 +47,18 @@ describe("loadPatterns", () => {
     expect(byId("riser-16")?.notes).toHaveLength(1);
     expect(byId("riser-16")).toMatchObject({ part: "fx", bars: 16, octave: 3 });
     expect(byId("riser-16")?.notes[0]).toMatchObject({ beat: 0, length: 64, semitones: 0 });
+  });
+
+  it("loads the lead patterns: the drop riff in G# starts on G#4 = 68 and the breakdown has 22 notes", async () => {
+    const patterns = await loadPatterns(path.join(ROOT, "patterns"));
+    const drop = patterns.find((p) => p.id === "lead-chromatic-drop");
+    const breakdown = patterns.find((p) => p.id === "lead-chromatic-breakdown");
+    expect(drop).toMatchObject({ part: "lead", bars: 8, octave: 4 });
+    expect(drop?.notes).toHaveLength(49);
+    expect(breakdown).toMatchObject({ part: "lead", bars: 8, octave: 4 });
+    expect(breakdown?.notes).toHaveLength(22);
+    if (!drop) throw new Error("missing lead-chromatic-drop");
+    expect(expandPattern(drop, 8, "G#")[0]?.pitch).toBe(68);
   });
 
   it("snare-roll ends within its 16 beats and hat-offbeat has no note on a whole beat", async () => {
@@ -91,7 +103,7 @@ describe("loadArrangements", () => {
     const patterns = await loadPatterns(path.join(ROOT, "patterns"));
     const presets = await loadPresets(path.join(ROOT, "presets"));
     const arrangements = await loadArrangements(path.join(ROOT, "arrangements"), patterns, presets);
-    expect(arrangements.map((a) => a.id)).toEqual(["hardcore-bass", "hardcore-hat", "hardcore-kick-click", "hardcore-kick-punch", "hardcore-kick-tail", "hardcore-kick", "hardcore-riser", "hardcore-snare"]);
+    expect(arrangements.map((a) => a.id)).toEqual(["hardcore-bass", "hardcore-hat", "hardcore-kick-click", "hardcore-kick-punch", "hardcore-kick-tail", "hardcore-kick", "hardcore-lead", "hardcore-riser", "hardcore-snare"]);
     const kick = arrangements.find((a) => a.id === "hardcore-kick");
     expect(kick).toMatchObject({ trackName: "Kick", presets: ["vital_kick"] });
     expect(kick?.roles.build).toBe("kick-8ths");
@@ -99,6 +111,14 @@ describe("loadArrangements", () => {
     const bass = arrangements.find((a) => a.id === "hardcore-bass");
     expect(bass).toMatchObject({ part: "bass", trackName: "Bass", presets: ["vital_hardcore_bass"] });
     expect(bass?.roles).toMatchObject({ groove: "bass-offbeat", build: "bass-long", drop: "bass-rolling", outro: "bass-offbeat", intro: null });
+  });
+
+  it("loads hardcore-lead: drops and breakdowns, silent elsewhere", async () => {
+    const patterns = await loadPatterns(path.join(ROOT, "patterns"));
+    const presets = await loadPresets(path.join(ROOT, "presets"));
+    const lead = (await loadArrangements(path.join(ROOT, "arrangements"), patterns, presets)).find((a) => a.id === "hardcore-lead");
+    expect(lead).toMatchObject({ part: "lead", trackName: "Lead", presets: ["vital_hard_lead"] });
+    expect(lead?.roles).toMatchObject({ drop: "lead-chromatic-drop", breakdown: "lead-chromatic-breakdown", groove: null, build: null, intro: null, outro: null });
   });
 
   it("fails when it cites an unknown pattern or preset, or its first preset is not an instrument", async () => {
@@ -125,6 +145,18 @@ describe("loadArrangements", () => {
     await expect(
       loadArrangements(await dirWith({ "bass-demo.json": { ...bassArrangement, roles: { drop: "demo" } } }), [pattern as never], presets),
     ).rejects.toMatchObject({ message: "invalid arrangement file bass-demo.json" });
+  });
+
+  it("accepts a lead pattern and arrangement, and rejects a lead arrangement citing a bass pattern", async () => {
+    const presets = await loadPresets(path.join(ROOT, "presets"));
+    const leadPattern = { ...pattern, id: "lead-demo", part: "lead" };
+    const bassPattern = { ...pattern, id: "bass-demo", part: "bass" };
+    const leadArrangement = { ...arrangement, id: "lead-demo", part: "lead", trackName: "Lead", presets: ["vital_hard_lead"], roles: { drop: "lead-demo" } };
+    await expect(loadPatterns(await dirWith({ "lead-demo.json": leadPattern }))).resolves.toHaveLength(1);
+    await expect(loadArrangements(await dirWith({ "lead-demo.json": leadArrangement }), [leadPattern as never, bassPattern as never], presets)).resolves.toHaveLength(1);
+    await expect(
+      loadArrangements(await dirWith({ "lead-demo.json": { ...leadArrangement, roles: { drop: "bass-demo" } } }), [leadPattern as never, bassPattern as never], presets),
+    ).rejects.toMatchObject({ message: "invalid arrangement file lead-demo.json" });
   });
 
   it("accepts hat and snare, and rejects a hat arrangement citing a snare pattern", async () => {
@@ -156,6 +188,8 @@ describe("list_patterns", () => {
       expect.objectContaining({ id: "kick-4x4-fill", part: "kick", bars: 2, octave: 1, notes: 9 }),
       expect.objectContaining({ id: "kick-4x4", part: "kick", bars: 1, octave: 1, notes: 4 }),
       expect.objectContaining({ id: "kick-8ths", notes: 8 }),
+      expect.objectContaining({ id: "lead-chromatic-breakdown", part: "lead", bars: 8, octave: 4, notes: 22 }),
+      expect.objectContaining({ id: "lead-chromatic-drop", part: "lead", bars: 8, octave: 4, notes: 49 }),
       expect.objectContaining({ id: "riser-16", part: "fx", bars: 16, octave: 3, notes: 1 }),
       expect.objectContaining({ id: "snare-roll", part: "snare", bars: 4, octave: 3, notes: 60 }),
     ]);
@@ -166,6 +200,7 @@ describe("list_patterns", () => {
       expect.objectContaining({ id: "hardcore-kick-punch", trackName: "Kick Punch", presets: ["vital_kick_punch", "eq_lowcut"] }),
       expect.objectContaining({ id: "hardcore-kick-tail", trackName: "Kick Tail", presets: ["vital_kick_tail", "eq_sub_boost", "distortion_hard"] }),
       expect.objectContaining({ id: "hardcore-kick", presets: ["vital_kick"] }),
+      expect.objectContaining({ id: "hardcore-lead", trackName: "Lead", presets: ["vital_hard_lead"] }),
       expect.objectContaining({ id: "hardcore-riser", trackName: "Riser", presets: ["vital_riser"] }),
       expect.objectContaining({ id: "hardcore-snare", trackName: "Snare", presets: ["vital_snare"] }),
     ]);
