@@ -127,6 +127,18 @@ describe("loadArrangements", () => {
     ).rejects.toMatchObject({ message: "invalid arrangement file bass-demo.json" });
   });
 
+  it("accepts a lead pattern and arrangement, and rejects a lead arrangement citing a bass pattern", async () => {
+    const presets = await loadPresets(path.join(ROOT, "presets"));
+    const leadPattern = { ...pattern, id: "lead-demo", part: "lead" };
+    const bassPattern = { ...pattern, id: "bass-demo", part: "bass" };
+    const leadArrangement = { ...arrangement, id: "lead-demo", part: "lead", trackName: "Lead", presets: ["vital_hard_lead"], roles: { drop: "lead-demo" } };
+    await expect(loadPatterns(await dirWith({ "lead-demo.json": leadPattern }))).resolves.toHaveLength(1);
+    await expect(loadArrangements(await dirWith({ "lead-demo.json": leadArrangement }), [leadPattern as never, bassPattern as never], presets)).resolves.toHaveLength(1);
+    await expect(
+      loadArrangements(await dirWith({ "lead-demo.json": { ...leadArrangement, roles: { drop: "bass-demo" } } }), [leadPattern as never, bassPattern as never], presets),
+    ).rejects.toMatchObject({ message: "invalid arrangement file lead-demo.json" });
+  });
+
   it("accepts hat and snare, and rejects a hat arrangement citing a snare pattern", async () => {
     const presets = await loadPresets(path.join(ROOT, "presets"));
     const hatPattern = { ...pattern, id: "hat-demo", part: "hat" };
