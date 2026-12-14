@@ -99,7 +99,7 @@ variantOf: z.strictObject({ name: z.string(), volumeDb: z.number() }).nullable()
 
 ## 5. Tareas
 
-- [ ] **T1. Validación de knobs compartida.**
+- [x] **T1. Validación de knobs compartida.**
   - `validateKnobs(preset, knobs)` exportada desde `apply-fx-chain.ts` (o un módulo propio en `libs/tools`) y usada por `apply_fx_chain`, sin cambiar sus mensajes.
   - Hecho cuando: `pnpm check` en verde con las pruebas de `apply_fx_chain` intactas.
 - [ ] **T2. `trackName` y `knobs` en `fill_structure`.**

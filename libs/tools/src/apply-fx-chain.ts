@@ -18,6 +18,17 @@ export function presetChain(preset: Preset, knobs: Readonly<Record<string, numbe
   }));
 }
 
+/** Rejects unknown knobs and values outside each knob's range, with out_of_range. */
+export function validateKnobs(preset: Preset, knobs: Readonly<Record<string, number>>): void {
+  for (const [name, value] of Object.entries(knobs)) {
+    const knob = Object.hasOwn(preset.knobs, name) ? preset.knobs[name] : undefined;
+    if (!knob) throw new CopilotError("out_of_range", `the preset has no knob "${name}"`);
+    if (value < knob.min || value > knob.max) {
+      throw new CopilotError("out_of_range", `knob "${name}" must lie within [${knob.min}, ${knob.max}]`);
+    }
+  }
+}
+
 export const applyFxChain = defineTool({
   name: "apply_fx_chain",
   description:
@@ -49,13 +60,7 @@ export const applyFxChain = defineTool({
     const preset = (ctx.presets ?? []).find((p) => p.id === presetId);
     if (!preset) throw new CopilotError("preset_not_found", "no preset with that id");
 
-    for (const [name, value] of Object.entries(knobs)) {
-      const knob = Object.hasOwn(preset.knobs, name) ? preset.knobs[name] : undefined;
-      if (!knob) throw new CopilotError("out_of_range", `the preset has no knob "${name}"`);
-      if (value < knob.min || value > knob.max) {
-        throw new CopilotError("out_of_range", `knob "${name}" must lie within [${knob.min}, ${knob.max}]`);
-      }
-    }
+    validateKnobs(preset, knobs);
 
     const chain = presetChain(preset, knobs);
 
