@@ -90,7 +90,7 @@ Sexta parte del llenado de estructuras (secciones 5.2, 5.3, 7 y 13 del documento
   - `pad-chords` y `hardcore-pad`, tal como la sección 2.
   - Pruebas con los archivos reales: `pad-chords` tiene 12 notas, 3 por compás con el mismo `beat`, y en G# el primer acorde es 56, 59, 63; `hardcore-2` con `hardcore-pad` en `G#`, con `FakeDaw`, da 5 clips (Intro, Break, Breakdown 1, Breakdown 2, Outro) en el orden de las regiones; el Outro (7 compases) recorta en la negra 28; `hardcore-1` da 4 clips.
   - Hecho cuando: `pnpm check` en verde y `pnpm mcp:call list_patterns '{}'` devuelve los datos nuevos.
-- [ ] **T3. `vital_pad` medido en su registro** (Reaper real).
+- [x] **T3. `vital_pad` medido en su registro** (Reaper real).
   - Mide un clip de `pad-chords` en G#3 a 190 BPM (8 compases, dos vueltas) con el proyecto vacío. Si no se cumple el criterio 3, ajusta `Volume` y los valores por defecto y vuelve a medir.
   - Actualiza la descripción: lo medido en G#3 con el patrón, y la nota de que los deltas de los knobs son del clip corto de `presets:measure`.
   - Hecho cuando: criterio 3 en el clip, el proyecto como estaba y `pnpm check` en verde.
