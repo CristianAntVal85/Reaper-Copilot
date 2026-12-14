@@ -8,11 +8,14 @@ import { fillStructure } from "./fill-structure.ts";
 import { getJobStatus } from "./get-job-status.ts";
 import { getProjectState } from "./get-project-state.ts";
 import { importAudio } from "./import-audio.ts";
+import { applyMix } from "./apply-mix.ts";
+import { listMixes } from "./list-mixes.ts";
 import { listPatterns } from "./list-patterns.ts";
 import { listPresets } from "./list-presets.ts";
 import { listStructures } from "./list-structures.ts";
 import { renderSelection } from "./render-selection.ts";
 import { setTempo } from "./set-tempo.ts";
+import { setTrackVolume } from "./set-track-volume.ts";
 import { sliceLoop } from "./slice-loop.ts";
 import { startTask } from "./start-task.ts";
 import { timeStretch } from "./time-stretch.ts";
@@ -29,12 +32,15 @@ export const ALL_TOOLS: readonly AnyToolDefinition[] = [
   listPresets,
   listStructures,
   listPatterns,
+  listMixes,
   getJobStatus,
   importAudio,
   createMidiClip,
   createSongStructure,
   fillStructure,
   setTempo,
+  setTrackVolume,
+  applyMix,
   sliceLoop,
   timeStretch,
   applyFxChain,

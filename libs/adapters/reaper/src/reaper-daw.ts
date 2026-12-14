@@ -28,6 +28,9 @@ import {
   type StretchSpec,
   type TrackId,
   type TrackRef,
+  type TrackVolumeSpec,
+  TrackVolumeSpecsSchema,
+  type TrackVolumesResult,
 } from "@reaper-copilot/core";
 import type { z } from "zod";
 import { fromDawPath, toDawPath, type PathOptions, type PathStyle } from "./paths.ts";
@@ -44,6 +47,7 @@ import {
   PingResultSchema,
   QuitResultSchema,
   ResponseSchema,
+  BridgeTrackVolumesResultSchema,
   SetTempoResultSchema,
   UndoResultSchema,
   translateBridgeError,
@@ -141,6 +145,11 @@ export class ReaperDaw implements DawPort {
 
   async setTempo(bpm: number): Promise<{ tempo: number }> {
     return this.call("set_tempo", { bpm }, SetTempoResultSchema);
+  }
+
+  async setTrackVolumes(specs: TrackVolumeSpec[]): Promise<TrackVolumesResult> {
+    const tracks = TrackVolumeSpecsSchema.parse(specs);
+    return this.call("set_track_volumes", { tracks }, BridgeTrackVolumesResultSchema);
   }
 
   async importAudio(file: AssetPath): Promise<{ track: TrackRef; item: DawItem }> {

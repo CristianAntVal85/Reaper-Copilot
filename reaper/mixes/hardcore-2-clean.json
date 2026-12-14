@@ -1,0 +1,16 @@
+{
+  "id": "hardcore-2-clean",
+  "description": "Clean-headroom levels for the 9 parts of hardcore-2 (G#, 190 BPM). Master mix over three renders: Drop 1 -11.9 LUFS, peakDb -1.8 to -2.1; Build-up -11.2 LUFS, -1.7 to -2.1; Breakdown 1 -17.3 LUFS. The kick layers' peaks add up, so click and punch sit low and the tail carries the loudness; go louder with a master limiter.",
+  "structure": "hardcore-2",
+  "levels": {
+    "Kick Click": -14,
+    "Kick Punch": -15,
+    "Kick Tail": -9,
+    "Bass": -13,
+    "Hat": -12,
+    "Snare": -16,
+    "Riser": -17,
+    "Lead": -9,
+    "Pad": -6
+  }
+}

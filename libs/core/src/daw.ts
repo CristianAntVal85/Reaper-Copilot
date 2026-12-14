@@ -151,6 +151,38 @@ export const RegionSpecsSchema = z
     });
   });
 
+/** Fader range; reaper/bridge/bridge.lua repeats these (TRACK_VOLUME_DB_MIN, ...) and must be kept in sync. */
+export const TRACK_VOLUME_DB_MIN = -60;
+export const TRACK_VOLUME_DB_MAX = 6;
+export const TRACK_VOLUMES_MAX = 64;
+/** What `ProjectState` reports for a fader at minus infinity. */
+export const TRACK_VOLUME_DB_SILENT = -150;
+
+export const TrackVolumeSpecSchema = z.strictObject({
+  trackId: TrackIdSchema,
+  volumeDb: finite.min(TRACK_VOLUME_DB_MIN).max(TRACK_VOLUME_DB_MAX),
+});
+export type TrackVolumeSpec = z.infer<typeof TrackVolumeSpecSchema>;
+
+export const TrackVolumeSpecsSchema = z
+  .array(TrackVolumeSpecSchema)
+  .min(1)
+  .max(TRACK_VOLUMES_MAX)
+  .superRefine((specs, ctx) => {
+    const seen = new Set<string>();
+    specs.forEach((spec, index) => {
+      if (seen.has(spec.trackId)) ctx.addIssue({ code: "custom", message: "trackId repeated", path: [index, "trackId"] });
+      seen.add(spec.trackId);
+    });
+  });
+
+export const TrackVolumesResultSchema = z.strictObject({
+  tracks: z.array(z.strictObject({ id: TrackIdSchema, name: z.string(), volumeDb: finite })),
+  // How many tracks really changed value; 0 means no undo step was created.
+  changed: z.number().int().nonnegative(),
+});
+export type TrackVolumesResult = z.infer<typeof TrackVolumesResultSchema>;
+
 export const ProjectStateSchema = z.strictObject({
   tempo: finite.positive(),
   lengthSec: finite.min(0),
@@ -160,6 +192,8 @@ export const ProjectStateSchema = z.strictObject({
     z.strictObject({
       id: TrackIdSchema,
       name: z.string(),
+      /** Fader in dB; `TRACK_VOLUME_DB_SILENT` when it is at minus infinity. */
+      volumeDb: finite,
       fx: z.array(z.string()),
       items: z.array(DawItemSchema),
     }),

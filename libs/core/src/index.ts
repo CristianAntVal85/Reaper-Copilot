@@ -7,6 +7,7 @@ export * from "./audio-features.ts";
 export * from "./daw.ts";
 export * from "./errors.ts";
 export * from "./feature-diff.ts";
+export * from "./mix.ts";
 export * from "./ports.ts";
 export * from "./pattern.ts";
 export * from "./replay.ts";

@@ -92,13 +92,15 @@ const textOf = (result: object): string => {
 };
 
 describe("MCP server", () => {
-  const READ_TOOLS = ["get_project_state", "list_presets", "list_structures", "list_patterns", "get_job_status", "analyze_audio", "analyze_structure", "compare_audio", "start_task", "verify_task"];
+  const READ_TOOLS = ["get_project_state", "list_presets", "list_structures", "list_patterns", "list_mixes", "get_job_status", "analyze_audio", "analyze_structure", "compare_audio", "start_task", "verify_task"];
   const WRITE_TOOLS = [
     "import_audio",
     "create_midi_clip",
     "create_song_structure",
     "fill_structure",
     "set_tempo",
+    "set_track_volume",
+    "apply_mix",
     "slice_loop",
     "time_stretch",
     "apply_fx_chain",
@@ -106,7 +108,7 @@ describe("MCP server", () => {
     "undo_last",
   ];
 
-  it("lists only the 10 read tools in mentor mode, all read-only", async () => {
+  it("lists only the 11 read tools in mentor mode, all read-only", async () => {
     const { client, close } = await connect({ mode: "mentor" });
     const { tools } = await client.listTools();
     expect(tools.map((tool) => tool.name).sort()).toEqual([...READ_TOOLS].sort());
@@ -117,7 +119,7 @@ describe("MCP server", () => {
     await close();
   });
 
-  it("lists the 20 tools in agent mode, with readOnlyHint matching the risk", async () => {
+  it("lists the 23 tools in agent mode, with readOnlyHint matching the risk", async () => {
     const { client, close } = await connect({ mode: "agent" });
     const { tools } = await client.listTools();
     expect(tools.map((tool) => tool.name).sort()).toEqual([...READ_TOOLS, ...WRITE_TOOLS].sort());

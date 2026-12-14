@@ -11,6 +11,7 @@ export const ProjectStateOutputSchema = z.strictObject({
     z.strictObject({
       id: z.string(),
       name: z.string(),
+      volumeDb: z.number(),
       fx: z.array(z.string()),
       items: z.array(ItemInfoSchema),
     }),
@@ -20,7 +21,7 @@ export const ProjectStateOutputSchema = z.strictObject({
 export const getProjectState = defineTool({
   name: "get_project_state",
   description:
-    "Read the current Reaper project: tempo (BPM), length (seconds), regions (name, startSec, endSec, ordered by start; at most 64 regions, names cut to 64 bytes) and, per track, its id, name, FX names and items. " +
+    "Read the current Reaper project: tempo (BPM), length (seconds), regions (name, startSec, endSec, ordered by start; at most 64 regions, names cut to 64 bytes) and, per track, its id, name, fader level (volumeDb, in dB; -150 means minus infinity), FX names and items. " +
     "Use it first to see what is in the project and to get the track and item ids other tools need. " +
     "Each item has id, trackId, positionSec, lengthSec, startOffsetSec, playRate and source " +
     "(audio file path relative to the workspace, or null if the file is outside it). " +

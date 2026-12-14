@@ -19,6 +19,7 @@ const stateResult = {
     {
       id: TRACK,
       name: "Loop",
+      volumeDb: -6,
       fx: ["ReaEQ (Cockos)"],
       items: [
         { id: ITEM, trackId: TRACK, positionSec: 0, lengthSec: 4, startOffsetSec: 0.5, playRate: 1, source: secret, kind: "audio" },
@@ -91,6 +92,7 @@ describe("ReaperDaw", () => {
     const state = await daw().getProjectState();
     expect(state.tracks[0]?.items[0]?.source).toBe("/home/secret/a.wav");
     expect(state.tracks[0]?.items[1]?.source).toBeNull();
+    expect(state.tracks[0]?.volumeDb).toBe(-6);
     expect(state.tempo).toBe(150);
     expect(state.regions).toEqual([{ name: "Intro", startSec: 0, endSec: 2 }]);
     expect(await readdir(path.join(dir, "outbox"))).toEqual([]);
@@ -99,17 +101,17 @@ describe("ReaperDaw", () => {
   it("pings", async () => {
     handler = () => ({
       ok: true,
-      result: { pong: true, protocol: 5, instance: "x", reaper: "7.86/win64" },
+      result: { pong: true, protocol: 6, instance: "x", reaper: "7.86/win64" },
     });
     await bridge.start();
     expect(await daw().ping()).toEqual({ reaperVersion: "7.86/win64" });
   });
 
-  it("requires protocol 5 from the bridge", async () => {
-    handler = () => ({ ok: true, result: { pong: true, protocol: 4, instance: "x", reaper: "7.86/win64" } });
+  it("requires protocol 6 from the bridge", async () => {
+    handler = () => ({ ok: true, result: { pong: true, protocol: 5, instance: "x", reaper: "7.86/win64" } });
     await bridge.start();
     expect(await code(daw().ping())).toBe("invalid_daw_output");
-    expect(BRIDGE_PROTOCOL_VERSION).toBe(5);
+    expect(BRIDGE_PROTOCOL_VERSION).toBe(6);
   });
 
   it("rejects a response outside the schema", async () => {
@@ -449,6 +451,39 @@ describe("ReaperDaw", () => {
     await expect(daw().createRegions(overlap)).rejects.toThrow();
     await expect(daw().createRegions([{ name: "A", role: "intro", startQn: 4, endQn: 4 }])).rejects.toThrow();
     await expect(daw().createRegions([])).rejects.toThrow();
+    expect(bridge.seen).toEqual([]);
+  });
+
+  it("sets track volumes in one call and returns the faders read back", async () => {
+    const seen: { method: string; params: unknown }[] = [];
+    handler = (method, params) => {
+      seen.push({ method, params });
+      return { ok: true, result: { tracks: [{ id: TRACK, name: "Loop", volumeDb: -6.02 }], changed: 1 } };
+    };
+    await bridge.start();
+    const specs = [{ trackId: TRACK, volumeDb: -6 }];
+    expect(await daw().setTrackVolumes(specs)).toEqual({ tracks: [{ id: TRACK, name: "Loop", volumeDb: -6.02 }], changed: 1 });
+    expect(seen).toEqual([{ method: "set_track_volumes", params: { tracks: specs } }]);
+  });
+
+  it("translates set_track_volumes errors and rejects a bad response", async () => {
+    await bridge.start();
+    const specs = [{ trackId: TRACK, volumeDb: -6 }];
+    handler = () => ({ ok: false, error: { code: "out_of_range", message: "x" } });
+    expect(await code(daw().setTrackVolumes(specs))).toBe("out_of_range");
+    handler = () => ({ ok: false, error: { code: "track_not_found", message: "x" } });
+    expect(await code(daw().setTrackVolumes(specs))).toBe("track_not_found");
+    handler = () => ({ ok: false, error: { code: "invalid_params", message: "x" } });
+    expect(await code(daw().setTrackVolumes(specs))).toBe("daw_error");
+    handler = () => ({ ok: true, result: { tracks: [{ id: TRACK, name: "Loop" }] } });
+    expect(await code(daw().setTrackVolumes(specs))).toBe("invalid_daw_output");
+  });
+
+  it("rejects invalid volume lists before calling the bridge", async () => {
+    await bridge.start();
+    await expect(daw().setTrackVolumes([])).rejects.toThrow();
+    await expect(daw().setTrackVolumes([{ trackId: TRACK, volumeDb: 6.5 }])).rejects.toThrow();
+    await expect(daw().setTrackVolumes([{ trackId: TRACK, volumeDb: 0 }, { trackId: TRACK, volumeDb: -3 }])).rejects.toThrow();
     expect(bridge.seen).toEqual([]);
   });
 

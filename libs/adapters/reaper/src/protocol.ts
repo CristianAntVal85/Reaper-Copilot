@@ -1,10 +1,10 @@
-import { CopilotError, type CopilotErrorCode, MidiClipsResultSchema, ProjectStateSchema, RegionSchema, TrackRefSchema } from "@reaper-copilot/core";
+import { CopilotError, type CopilotErrorCode, MidiClipsResultSchema, ProjectStateSchema, RegionSchema, TrackRefSchema, TrackVolumesResultSchema } from "@reaper-copilot/core";
 import { z } from "zod";
 
 /** Version of the request envelope; the bridge refuses any other. */
-export const BRIDGE_PROTOCOL_VERSION = 5;
+export const BRIDGE_PROTOCOL_VERSION = 6;
 
-export const BRIDGE_METHODS = ["ping", "get_project_state", "import_audio", "create_midi_clip", "create_midi_clips", "create_regions", "set_tempo", "slice", "stretch", "apply_fx_chain", "render", "undo", "quit"] as const;
+export const BRIDGE_METHODS = ["ping", "get_project_state", "import_audio", "create_midi_clip", "create_midi_clips", "create_regions", "set_tempo", "set_track_volumes", "slice", "stretch", "apply_fx_chain", "render", "undo", "quit"] as const;
 export type BridgeMethod = (typeof BRIDGE_METHODS)[number];
 
 export const BRIDGE_ERROR_CODES = [
@@ -68,6 +68,7 @@ export const BridgeMidiClipsResultSchema = MidiClipsResultSchema;
 export const BridgeItemResultSchema = BridgeItemSchema;
 
 export const SetTempoResultSchema = z.object({ tempo: z.number().finite().positive() });
+export const BridgeTrackVolumesResultSchema = TrackVolumesResultSchema;
 export const UndoResultSchema = z.object({ undone: z.string().min(1) });
 
 /** Render result: the bounds of the rendered item, used when the WAV header cannot be read. */
@@ -86,6 +87,7 @@ export const BridgeProjectStateSchema = z.object({
     z.object({
       id: ProjectStateSchema.shape.tracks.element.shape.id,
       name: z.string(),
+      volumeDb: ProjectStateSchema.shape.tracks.element.shape.volumeDb,
       fx: z.array(z.string()),
       items: z.array(
         ProjectStateSchema.shape.tracks.element.shape.items.element.omit({ source: true }).extend({

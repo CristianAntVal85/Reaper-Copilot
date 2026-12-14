@@ -1,4 +1,4 @@
-import type { AnalyzerPort, Arrangement, DawPort, Pattern, Preset, StoragePort, Structure } from "@reaper-copilot/core";
+import type { AnalyzerPort, Arrangement, DawPort, Mix, Pattern, Preset, StoragePort, Structure } from "@reaper-copilot/core";
 import type { z } from "zod";
 
 export const TOOL_MODES = ["mentor", "agent"] as const;
@@ -20,6 +20,8 @@ export interface ToolContext {
   readonly structures?: readonly Structure[];
   /** Loaded note patterns (wired by the server). */
   readonly patterns?: readonly Pattern[];
+  /** Loaded mix recipes (wired by the server). */
+  readonly mixes?: readonly Mix[];
   /** Loaded arrangements (wired by the server). */
   readonly arrangements?: readonly Arrangement[];
   /** Diagnostics for the operator (stderr in the server); never part of a tool response. */
