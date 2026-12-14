@@ -124,10 +124,25 @@ describe("fill_structure", () => {
     await createSongStructure.handler({ structure: "hardcore-2" }, ctx);
     const hat = await run({ structure: "hardcore-2", arrangement: "hardcore-hat", root: "G#" }, ctx);
     expect(hat.sections.filter((s) => s.source !== "silent").map((s) => s.name)).toEqual(["Drop 1", "Drop 2", "Drop 3"]);
+    // hat-offbeat-fill: 9 hits every 2 bars (Drop 1 and 2 are 16 bars, Drop 3 is 20).
+    expect(hat.sections.filter((s) => s.source !== "silent").map((s) => s.notes)).toEqual([72, 72, 90]);
     const snare = await run({ structure: "hardcore-2", arrangement: "hardcore-snare", root: "G#" }, ctx);
     expect(snare.sections.filter((s) => s.source !== "silent").map((s) => s.name)).toEqual(["Build-up"]);
     const clips = daw.calls.filter((c) => c.method === "createMidiClips").map((c) => (c.args[0] as { clips: unknown[] }).clips.length);
     expect(clips).toEqual([3, 1]);
+  });
+
+  it("fills hardcore-2 and hardcore-1 with the riser: one clip in the build-up with a 64-beat note", async () => {
+    for (const structure of ["hardcore-2", "hardcore-1"]) {
+      const { daw, ctx } = await setup();
+      await createSongStructure.handler({ structure }, ctx);
+      const out = await run({ structure, arrangement: "hardcore-riser", root: "G#" }, ctx);
+      expect(out.sections.filter((s) => s.source !== "silent").map((s) => s.name)).toEqual(["Build-up"]);
+      const call = daw.calls.find((c) => c.method === "createMidiClips")?.args[0] as { clips: { notes: { pitch: number; length: number }[] }[] };
+      expect(call.clips).toHaveLength(1);
+      expect(call.clips[0]?.notes).toHaveLength(1);
+      expect(call.clips[0]?.notes[0]).toMatchObject({ pitch: 56, length: 64 });
+    }
   });
 
   it("undoing undoSteps times leaves only the regions", async () => {

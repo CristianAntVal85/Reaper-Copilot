@@ -50,6 +50,7 @@ describe("loadPresets", () => {
       "vital_pad",
       "vital_pluck",
       "vital_reese",
+      "vital_riser",
       "vital_snare",
       "vital_sub",
       "vital_wobble",

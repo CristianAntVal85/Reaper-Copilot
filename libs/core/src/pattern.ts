@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { SECTION_ROLES } from "./structure.ts";
 
-export const PATTERN_PARTS = ["kick", "bass", "hat", "snare"] as const;
+export const PATTERN_PARTS = ["kick", "bass", "hat", "snare", "fx"] as const;
 export type PatternPart = (typeof PATTERN_PARTS)[number];
 
 export const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"] as const;
@@ -21,7 +21,7 @@ export const PatternNoteSchema = z.strictObject({
 export type PatternNote = z.infer<typeof PatternNoteSchema>;
 
 const bodyShape = {
-  bars: z.number().int().min(1).max(4),
+  bars: z.number().int().min(1).max(16),
   /** Octave of the root; F1 = MIDI 29 (C4 = 60). */
   octave: z.number().int().min(0).max(8),
   notes: z.array(PatternNoteSchema).min(1).max(PATTERN_NOTES_MAX),

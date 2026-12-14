@@ -18,6 +18,12 @@ describe("PatternSchema", () => {
     expect(PatternBodySchema.safeParse({ bars: 1, octave: 1, notes: [{ ...note, beat: 4 }] }).success).toBe(false);
   });
 
+  it("accepts 16 bars and rejects a note ending after 64 quarter notes", () => {
+    expect(PatternSchema.safeParse({ ...pattern, bars: 16 }).success).toBe(true);
+    expect(PatternSchema.safeParse({ ...pattern, bars: 16, notes: [{ ...note, beat: 0, length: 64 }] }).success).toBe(true);
+    expect(PatternSchema.safeParse({ ...pattern, bars: 16, notes: [{ ...note, beat: 0, length: 64.5 }] }).success).toBe(false);
+  });
+
   it("rejects 129 notes and accepts 128", () => {
     const notes = (n: number) => Array.from({ length: n }, () => ({ ...note, beat: 0, length: 0.1 }));
     expect(PatternSchema.safeParse({ ...pattern, bars: 4, notes: notes(129) }).success).toBe(false);
@@ -27,7 +33,7 @@ describe("PatternSchema", () => {
   it("rejects an unknown part, unknown keys and bad ranges", () => {
     expect(PatternSchema.safeParse({ ...pattern, part: "lead" }).success).toBe(false);
     expect(PatternSchema.safeParse({ ...pattern, sound: "x" }).success).toBe(false);
-    expect(PatternSchema.safeParse({ ...pattern, bars: 5 }).success).toBe(false);
+    expect(PatternSchema.safeParse({ ...pattern, bars: 17 }).success).toBe(false);
     expect(PatternSchema.safeParse({ ...pattern, notes: [{ ...note, semitones: 25 }] }).success).toBe(false);
     expect(PatternSchema.safeParse({ ...pattern, notes: [{ ...note, length: 0 }] }).success).toBe(false);
   });
@@ -44,6 +50,11 @@ describe("ArrangementSchema", () => {
       expect(PatternSchema.safeParse({ ...pattern, part }).success).toBe(true);
       expect(ArrangementSchema.safeParse({ ...arrangement, part, trackName: part }).success).toBe(true);
     }
+  });
+
+  it("accepts the fx part in patterns and arrangements", () => {
+    expect(PatternSchema.safeParse({ ...pattern, part: "fx" }).success).toBe(true);
+    expect(ArrangementSchema.safeParse({ ...arrangement, part: "fx", trackName: "Riser" }).success).toBe(true);
   });
 
   it("accepts a valid arrangement, with null as silence", () => {

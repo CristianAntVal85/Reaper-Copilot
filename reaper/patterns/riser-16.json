@@ -1,0 +1,15 @@
+{
+  "id": "riser-16",
+  "description": "Riser: one note that lasts the 16 bars, to put under the build-up of a hardcore song. Octave 3 (G#3 = MIDI 56 with root G#); the preset does the rising.",
+  "part": "fx",
+  "bars": 16,
+  "octave": 3,
+  "notes": [
+    {
+      "beat": 0,
+      "length": 64,
+      "semitones": 0,
+      "velocity": 100
+    }
+  ]
+}
