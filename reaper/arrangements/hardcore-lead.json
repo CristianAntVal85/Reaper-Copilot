@@ -1,0 +1,19 @@
+{
+  "id": "hardcore-lead",
+  "description": "Lead for the hardcore structures: the chromatic riff in the drops and its slow version in the breakdowns, with vital_hard_lead on a Lead track; silent in the other roles.",
+  "part": "lead",
+  "trackName": "Lead",
+  "presets": [
+    "vital_hard_lead"
+  ],
+  "roles": {
+    "drop": "lead-chromatic-drop",
+    "breakdown": "lead-chromatic-breakdown",
+    "groove": null,
+    "build": null,
+    "outro": null,
+    "intro": null,
+    "pre_drop": null,
+    "bridge": null
+  }
+}

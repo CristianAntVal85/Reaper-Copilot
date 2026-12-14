@@ -103,10 +103,10 @@ Quinta parte del llenado de estructuras (secciones 5.2, 5.3, 7 y 13 del document
 
 ## 5. Tareas
 
-- [ ] **T1. Parte `lead`.**
+- [x] **T1. Parte `lead`.**
   - `PATTERN_PARTS` con `lead`. Pruebas: se acepta un patrón y un arreglo `lead`; un arreglo `lead` que cita un patrón `bass` falla al cargar.
   - Hecho cuando: `pnpm check` en verde.
-- [ ] **T2. Datos.**
+- [x] **T2. Datos.**
   - `lead-chromatic-drop`, `lead-chromatic-breakdown` y `hardcore-lead`, tal como la sección 2.
   - Pruebas con los archivos reales: el drop tiene 8 compases y su primera nota en G# es 68; `hardcore-2` con `hardcore-lead` en `G#`, con `FakeDaw`, da 6 clips (3 breakdowns y 3 drops) en el orden de las regiones; el Drop 3 (20 compases) repite el patrón y recorta en la negra 80; lo mismo con `hardcore-1` da 3 clips.
   - Hecho cuando: `pnpm check` en verde y `list_patterns` devuelve los datos nuevos.

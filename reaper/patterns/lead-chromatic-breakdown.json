@@ -1,0 +1,141 @@
+{
+  "id": "lead-chromatic-breakdown",
+  "description": "Slow version of the chromatic lead riff for the breakdowns: per bar a half note and two quarter notes, velocity 90, on the bass roots i-i-VI-VII (0, 0, -4, -2; in G#: G#, G#, E, F#); last bar one whole note. 8 bars, octave 4 (G#4 = 68).",
+  "part": "lead",
+  "bars": 8,
+  "octave": 4,
+  "notes": [
+    {
+      "beat": 0,
+      "length": 2,
+      "semitones": 0,
+      "velocity": 90
+    },
+    {
+      "beat": 2,
+      "length": 1,
+      "semitones": 1,
+      "velocity": 90
+    },
+    {
+      "beat": 3,
+      "length": 1,
+      "semitones": -1,
+      "velocity": 90
+    },
+    {
+      "beat": 4,
+      "length": 2,
+      "semitones": 0,
+      "velocity": 90
+    },
+    {
+      "beat": 6,
+      "length": 1,
+      "semitones": 3,
+      "velocity": 90
+    },
+    {
+      "beat": 7,
+      "length": 1,
+      "semitones": 1,
+      "velocity": 90
+    },
+    {
+      "beat": 8,
+      "length": 2,
+      "semitones": -4,
+      "velocity": 90
+    },
+    {
+      "beat": 10,
+      "length": 1,
+      "semitones": -3,
+      "velocity": 90
+    },
+    {
+      "beat": 11,
+      "length": 1,
+      "semitones": -5,
+      "velocity": 90
+    },
+    {
+      "beat": 12,
+      "length": 2,
+      "semitones": -2,
+      "velocity": 90
+    },
+    {
+      "beat": 14,
+      "length": 1,
+      "semitones": -1,
+      "velocity": 90
+    },
+    {
+      "beat": 15,
+      "length": 1,
+      "semitones": 0,
+      "velocity": 90
+    },
+    {
+      "beat": 16,
+      "length": 2,
+      "semitones": 0,
+      "velocity": 90
+    },
+    {
+      "beat": 18,
+      "length": 1,
+      "semitones": 1,
+      "velocity": 90
+    },
+    {
+      "beat": 19,
+      "length": 1,
+      "semitones": -1,
+      "velocity": 90
+    },
+    {
+      "beat": 20,
+      "length": 2,
+      "semitones": 0,
+      "velocity": 90
+    },
+    {
+      "beat": 22,
+      "length": 1,
+      "semitones": 3,
+      "velocity": 90
+    },
+    {
+      "beat": 23,
+      "length": 1,
+      "semitones": 5,
+      "velocity": 90
+    },
+    {
+      "beat": 24,
+      "length": 2,
+      "semitones": -4,
+      "velocity": 90
+    },
+    {
+      "beat": 26,
+      "length": 1,
+      "semitones": -3,
+      "velocity": 90
+    },
+    {
+      "beat": 27,
+      "length": 1,
+      "semitones": -2,
+      "velocity": 90
+    },
+    {
+      "beat": 28,
+      "length": 4,
+      "semitones": -1,
+      "velocity": 90
+    }
+  ]
+}
