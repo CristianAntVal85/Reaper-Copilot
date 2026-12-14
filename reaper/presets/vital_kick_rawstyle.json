@@ -3,7 +3,7 @@
   "styles": [
     "rawstyle"
   ],
-  "description": "Vital synthesizer, single-layer rawstyle kick: a sine with the same length as hardstyle but dirtier, with heavier distortion. It is an instrument: put it first on its own MIDI track, before any FX preset, with notes around F1. Measured at 165 BPM with notes on F1 in the 16-bar Drop 1 of rawstyle-1 (length 0.8, pitch 0.4, drive 20): sub is the strongest band (-8.4 dB vs bass -16.8, mid -30.4), peak -5.4 dB, integratedLufs -12.3, -12 dB decay of the sub 324 ms (the beat is 364 ms), -24 dB 324 ms. It is dirtier than vital_kick_hardstyle: mid+highMid sit 21.8 dB under the sub vs 29.9 dB for the hardstyle kick. Knob effects: length is the main control of the decay (0.35 -> 144 ms, 0.8 -> 320 ms); pitch and drive add mid and lowMid (length 0.8: pitch 0.3/drive 18 -> 0.4/20 moves lowMid from about -30 to -25 dB).",
+  "description": "Vital synthesizer, single-layer rawstyle kick: a sine with the same length as hardstyle but dirtier, with heavier distortion. It is an instrument: put it first on its own MIDI track, before any FX preset, with notes around F1. Measured at 165 BPM with notes on F1 in the 16-bar Drop 1 of rawstyle-1 (length 0.8, pitch 0.4, drive 20): sub is the strongest band (-8.4 dB vs bass -16.8, mid -30.4), peak -5.4 dB, integratedLufs -12.3, -12 dB decay of the sub 324 ms (the beat is 364 ms), -24 dB 324 ms. It is dirtier than vital_kick_hardstyle: mid+highMid sit 21.8 dB under the sub vs 29.9 dB for the hardstyle kick. Knob effects: length is the main control of the decay (0.35 -> 144 ms, 0.8 -> 324 ms); pitch and drive add mid and lowMid (length 0.8: pitch 0.3/drive 18 -> 0.4/20 moves lowMid from about -30 to -25 dB).",
   "fx": [
     {
       "plugin": "Vital (Vital Audio)",
