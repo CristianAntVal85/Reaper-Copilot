@@ -1,0 +1,19 @@
+{
+  "id": "hardstyle-1-loud",
+  "description": "Provisional, not measured. Loud mix for hardstyle-1 aiming at -4.7 LUFS, the Drop 1 level of the style's reference track. The kick is the only part, so the master_loud limiter crushes it. Extend the levels and retune the master knobs when parts are added.",
+  "styles": [
+    "hardstyle"
+  ],
+  "structure": "hardstyle-1",
+  "levels": {
+    "Kick": 0
+  },
+  "master": {
+    "preset": "master_loud",
+    "knobs": {
+      "drive": 90,
+      "threshold": -12,
+      "ceiling": -1.6
+    }
+  }
+}

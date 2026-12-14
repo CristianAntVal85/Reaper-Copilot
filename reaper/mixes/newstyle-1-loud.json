@@ -1,0 +1,19 @@
+{
+  "id": "newstyle-1-loud",
+  "description": "Provisional, not measured. Loud mix for newstyle-1 aiming at -7.1 LUFS, the Drop 1 level of the style's reference track. The kick is the only part, so the master_loud limiter crushes it. Extend the levels and retune the master knobs when parts are added.",
+  "styles": [
+    "newstyle"
+  ],
+  "structure": "newstyle-1",
+  "levels": {
+    "Kick": 0
+  },
+  "master": {
+    "preset": "master_loud",
+    "knobs": {
+      "drive": 20,
+      "threshold": -12,
+      "ceiling": -2.4
+    }
+  }
+}

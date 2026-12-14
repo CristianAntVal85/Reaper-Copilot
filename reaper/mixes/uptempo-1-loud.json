@@ -1,0 +1,19 @@
+{
+  "id": "uptempo-1-loud",
+  "description": "Provisional, not measured. Loud mix for uptempo-1 aiming at -4.5 LUFS, the Drop 1 level of the style's reference track. The kick is the only part, so the master_loud limiter crushes it. Extend the levels and retune the master knobs when parts are added.",
+  "styles": [
+    "uptempo"
+  ],
+  "structure": "uptempo-1",
+  "levels": {
+    "Kick": 0
+  },
+  "master": {
+    "preset": "master_loud",
+    "knobs": {
+      "drive": 90,
+      "threshold": -12,
+      "ceiling": -1.5
+    }
+  }
+}

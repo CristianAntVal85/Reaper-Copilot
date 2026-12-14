@@ -54,6 +54,22 @@ describe("loadMixes", () => {
     expect(loud?.master).toEqual({ preset: "limiter_loud", knobs: { threshold: -8, ceiling: -2.4 } });
   });
 
+  it.each([
+    ["newstyle", 20, -2.4],
+    ["hardstyle", 90, -1.6],
+    ["rawstyle", 90, -1.6],
+    ["uptempo", 90, -1.5],
+  ])("loads %s-1-loud: a Kick level and a master_loud master with knobs in range", async (style, drive, ceiling) => {
+    const mixes = await loadMixes(path.join(ROOT, "mixes"), presets);
+    expect(mixes).toHaveLength(6);
+    const mix = mixes.find((m) => m.id === `${style}-1-loud`);
+    expect(mix?.styles).toEqual([style]);
+    expect(mix?.structure).toBe(`${style}-1`);
+    expect(mix?.levels).toEqual({ Kick: 0 });
+    expect(mix?.master).toEqual({ preset: "master_loud", knobs: { drive, threshold: -12, ceiling } });
+    expect(mix?.description.startsWith("Provisional, not measured.")).toBe(true);
+  });
+
   it("fails on an invalid file, malformed JSON, a level out of range or an id that differs from the file name", async () => {
     await expect(loadMixes(await dirWith({ "demo.json": { ...valid, levels: {} } }), presets)).rejects.toThrow(/demo\.json/);
     await expect(loadMixes(await dirWith({ "demo.json": { ...valid, levels: { Bass: 12 } } }), presets)).rejects.toThrow(/demo\.json/);
@@ -107,8 +123,15 @@ describe("list_mixes", () => {
     const generic = { ...mixes[0]!, id: "generic-mix" };
     delete (generic as { styles?: unknown }).styles;
     const withGeneric = listMixes.outputSchema.parse(await listMixes.handler({ style: "uptempo" }, { ...ctx, mixes: [...mixes, generic] }));
-    expect(withGeneric.mixes.map((m) => m.id)).toEqual(["generic-mix"]);
-    expect(withGeneric.mixes[0]?.styles).toEqual([]);
+    expect(withGeneric.mixes.map((m) => m.id)).toEqual(["uptempo-1-loud", "generic-mix"]);
+    expect(withGeneric.mixes[1]?.styles).toEqual([]);
+  });
+
+  it("style uptempo returns uptempo-1-loud and not the hardcore recipes", async () => {
+    const mixes = await loadMixes(path.join(ROOT, "mixes"), presets);
+    const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), log: () => {}, mixes };
+    const ids = listMixes.outputSchema.parse(await listMixes.handler({ style: "uptempo" }, ctx)).mixes.map((m) => m.id);
+    expect(ids).toEqual(["uptempo-1-loud"]);
   });
 
   it("is empty without mixes", async () => {

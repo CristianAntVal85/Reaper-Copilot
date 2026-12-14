@@ -181,7 +181,7 @@ Las raíces y tempos de cada estilo son:
   - `reaper/presets/master_loud.json` según la sección 2, con la descripción «provisional, sin medir».
   - Prueba de carga; actualizar las pruebas que cuenten presets.
   - Hecho cuando: `pnpm check` en verde.
-- [ ] **T3. Recetas provisionales.**
+- [x] **T3. Recetas provisionales.**
   - Las 4 recetas según la sección 2.
   - Pruebas:
     - carga con el preset de master y knobs en rango;
