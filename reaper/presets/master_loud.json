@@ -38,7 +38,7 @@
       "default": -12
     },
     "ceiling": {
-      "description": "Maximum output level (ReaLimit lands 0.4-0.7 dB above it)",
+      "description": "Maximum output level (ReaLimit lands 0.4-0.9 dB above it)",
       "unit": "dB",
       "min": -3,
       "max": 0,

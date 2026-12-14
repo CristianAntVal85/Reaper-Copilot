@@ -30,12 +30,12 @@ export const listMixes = defineTool({
     mixes: (ctx.mixes ?? [])
       .filter((m) => style === undefined || m.styles === undefined || m.styles.includes(style))
       .map(({ id, description, styles, structure, levels, master }) => ({
-      id,
-      description,
-      styles: [...(styles ?? [])],
-      structure,
-      levels: { ...levels },
-      master: master ? { preset: master.preset, knobs: { ...master.knobs } } : null,
-    })),
+        id,
+        description,
+        styles: [...(styles ?? [])],
+        structure,
+        levels: { ...levels },
+        master: master ? { preset: master.preset, knobs: { ...master.knobs } } : null,
+      })),
   }),
 });
