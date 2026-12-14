@@ -7,6 +7,8 @@ import {
   PatternBodySchema,
   SECTION_ROLES,
   TrackNameSchema,
+  TRACK_VOLUME_DB_MAX,
+  TRACK_VOLUME_DB_MIN,
   type Structure,
   MIDI_CLIP_BEATS_MAX,
   MIDI_CLIP_NOTES_MAX,
@@ -38,7 +40,8 @@ export const fillStructure = defineTool({
     "Returns {structure, arrangement, root, tempo, track, sections: [{name, role, source, pattern?, itemId?, startSec?, endSec?, notes}], presets, knobs, variantOf, undoSteps}: " +
     "call undo_last undoSteps times to remove it all. It never fills over an existing track. " +
     'For an A/B comparison, fill the same arrangement again as a variant: trackName names the new track (default: the arrangement\'s) and knobs {"<presetId>": {"<knob>": value}} sets knobs of the arrangement\'s presets; ' +
-    "an unknown preset, an unknown knob or a value out of range fails with out_of_range and changes nothing. The variant sounds together with the original until the user mutes one of them.",
+    "an unknown preset, an unknown knob or a value out of range fails with out_of_range and changes nothing. The variant sounds together with the original until the user mutes one of them. " +
+    "variantOf names an existing track whose fader the new track copies (ignoring case and surrounding spaces; out_of_range if none, clamped to -60..6 dB).",
   risk: "write",
   inputSchema: z.strictObject({
     structure: z.string().min(1).max(40),
@@ -47,6 +50,7 @@ export const fillStructure = defineTool({
     sections: z.record(z.string().min(1).max(80), OverrideSchema).refine((r) => Object.keys(r).length <= SECTIONS_MAX, `at most ${SECTIONS_MAX} sections`).optional(),
     trackName: TrackNameSchema.optional(),
     knobs: z.record(z.string().min(1).max(40), z.record(z.string(), z.number().finite())).optional(),
+    variantOf: TrackNameSchema.optional(),
   }),
   outputSchema: z.strictObject({
     structure: z.string(),
@@ -71,7 +75,7 @@ export const fillStructure = defineTool({
     variantOf: z.strictObject({ name: z.string(), volumeDb: z.number() }).nullable(),
     undoSteps: z.number(),
   }),
-  handler: async ({ structure: structureId, arrangement: arrangementId, root, sections: overrides = {}, trackName, knobs = {} }, ctx) => {
+  handler: async ({ structure: structureId, arrangement: arrangementId, root, sections: overrides = {}, trackName, knobs = {}, variantOf }, ctx) => {
     const daw = ctx.daw;
     if (!daw) throw new CopilotError("daw_unavailable", "no Reaper connection is configured");
     const structure = (ctx.structures ?? []).find((s) => s.id === structureId);
@@ -111,6 +115,13 @@ export const fillStructure = defineTool({
         "track_exists",
         `the project already has a track named "${existing.name}"; undo it with undo_last or rename it before filling ${arrangement.id}`,
       );
+    }
+    let original: { name: string; volumeDb: number } | undefined;
+    if (variantOf !== undefined) {
+      const wantedOriginal = variantOf.trim().toLowerCase();
+      const found = tracks.find((t) => t.name.trim().toLowerCase() === wantedOriginal);
+      if (!found) throw new CopilotError("out_of_range", `variantOf: the project has no track named "${variantOf}"`);
+      original = { name: found.name, volumeDb: Math.min(TRACK_VOLUME_DB_MAX, Math.max(TRACK_VOLUME_DB_MIN, found.volumeDb)) };
     }
 
     const clips: MidiClipsSpec["clips"] = [];
@@ -162,6 +173,10 @@ export const fillStructure = defineTool({
         await daw.applyFxChain(created.track.id, presetChain(preset, knobs[preset.id] ?? {}));
         steps += 1;
       }
+      if (original) {
+        const result = await daw.setTrackVolumes([{ trackId: created.track.id, volumeDb: original.volumeDb }]);
+        if (result.changed > 0) steps += 1;
+      }
     } catch (error) {
       let remaining = steps;
       for (; remaining > 0; remaining -= 1) {
@@ -196,7 +211,7 @@ export const fillStructure = defineTool({
       }),
       presets: presets.map((p) => p.id),
       knobs,
-      variantOf: null,
+      variantOf: original ?? null,
       undoSteps: steps,
     };
   },

@@ -105,7 +105,7 @@ variantOf: z.strictObject({ name: z.string(), volumeDb: z.number() }).nullable()
 - [x] **T2. `trackName` y `knobs` en `fill_structure`.**
   - Contrato, validación y aplicación; salida con `knobs`. Pruebas con `FakeDaw`: nombre propio, `track_exists` con el nombre propio, knobs aplicados (el `FakeDaw` registra la cadena), preset ajeno, knob desconocido y fuera de rango sin cambios, sin opciones igual que hoy.
   - Hecho cuando: `pnpm check` en verde.
-- [ ] **T3. `variantOf` en `fill_structure`.**
+- [x] **T3. `variantOf` en `fill_structure`.**
   - Copia del fader con su paso de deshacer solo si cambia, acotado a [−60, 6]; rollback incluido; salida `variantOf`. Pruebas: fader copiado, original a 0 dB (sin paso extra), original a −inf (−60), pista inexistente sin cambios, fallo del fader deshace todo, `undoSteps` correcto.
   - Hecho cuando: `pnpm check` en verde.
 - [ ] **T4. Demostración con Reaper real** (pestaña vacía).
