@@ -63,6 +63,24 @@ async function withBass() {
 }
 
 describe("fill_structure", () => {
+  it("fills newstyle-1 with newstyle-kick in G at 170 BPM: 4 drop clips aligned, vocals silent", async () => {
+    const { daw, ctx } = await setup();
+    await daw.setTempo(170);
+    await createSongStructure.handler({ structure: "newstyle-1" }, ctx);
+    const out = await run({ structure: "newstyle-1", arrangement: "newstyle-kick", root: "G" }, ctx);
+    expect(out.presets).toEqual(["vital_kick_newstyle"]);
+    const state = await daw.getProjectState();
+    expect(state.tracks.find((t) => t.id === out.track.id)?.items).toHaveLength(4);
+    const sounding = out.sections.filter((s) => s.source !== "silent");
+    expect(sounding.map((s) => s.name)).toEqual(["Drop 1", "Drop 2", "Drop 3", "Drop 4"]);
+    for (const section of sounding) {
+      const region = state.regions.find((r) => r.name === section.name);
+      expect(section.startSec).toBeCloseTo(region?.startSec ?? -1, 6);
+      expect(section.endSec).toBeCloseTo(region?.endSec ?? -1, 6);
+    }
+    expect(out.sections.filter((s) => s.name.startsWith("Vocal")).every((s) => s.source === "silent")).toBe(true);
+  });
+
   it("creates the bass track when a Kick track already exists", async () => {
     const { daw, ctx } = await withBass();
     await run({ structure: "hardcore-1", arrangement: "hardcore-kick" }, ctx);

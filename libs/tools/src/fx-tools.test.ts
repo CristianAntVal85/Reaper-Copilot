@@ -45,11 +45,13 @@ describe("list_presets", () => {
     expect(all.presets.find((p) => p.id === "vital_kick")?.styles).toEqual(["hardcore"]);
     expect(all.presets.find((p) => p.id === "eq_lowcut")?.styles).toEqual([]);
     const hardcore = listPresets.outputSchema.parse(await listPresets.handler({ style: "hardcore" }, context()));
-    expect(hardcore.presets.map((p) => p.id).sort()).toEqual(all.presets.map((p) => p.id).sort());
+    expect(hardcore.presets.every((p) => p.styles.length === 0 || p.styles.includes("hardcore"))).toBe(true);
+    expect(hardcore.presets.map((p) => p.id)).not.toContain("vital_kick_newstyle");
     const newstyle = listPresets.outputSchema.parse(await listPresets.handler({ style: "newstyle" }, context()));
     expect(newstyle.presets.length).toBeGreaterThan(0);
     expect(newstyle.presets.every((p) => p.styles.length === 0 || p.styles.includes("newstyle"))).toBe(true);
     expect(newstyle.presets.map((p) => p.id)).toContain("eq_lowcut");
+    expect(newstyle.presets.map((p) => p.id)).toContain("vital_kick_newstyle");
     expect(newstyle.presets.map((p) => p.id)).not.toContain("vital_kick");
   });
 

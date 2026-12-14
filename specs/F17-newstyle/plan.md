@@ -145,7 +145,7 @@ Total 116 compases (163,76 s a 170 BPM). Los cortes usan el rol `breakdown` (no 
 - [x] **T4. Estructura `newstyle-1`.**
   - `reaper/structures/newstyle-1.json` según la sección 2 y su prueba de carga (116 compases, 9 secciones, `styles`).
   - Hecho cuando: `pnpm check` en verde y `pnpm mcp:call list_structures '{"style":"newstyle"}'` la devuelve sola.
-- [ ] **T5. Bombo y arreglo provisionales.**
+- [x] **T5. Bombo y arreglo provisionales.**
   - `vital_kick_newstyle.json` (valores de partida razonables, descripción «provisional, sin medir») y `newstyle-kick.json`; pruebas de carga y de que `fill_structure` con `newstyle-1` + `newstyle-kick` en `FakeDaw` crea 4 items (los drops) alineados.
   - Hecho cuando: `pnpm check` en verde.
 - [ ] **T6. Bombo medido** (Reaper real, pestaña vacía).

@@ -44,6 +44,7 @@ describe("loadPresets", () => {
       "vital_hat_open",
       "vital_kick",
       "vital_kick_click",
+      "vital_kick_newstyle",
       "vital_kick_punch",
       "vital_kick_tail",
       "vital_lead",
