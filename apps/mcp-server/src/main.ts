@@ -4,7 +4,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { PythonAnalyzer } from "@reaper-copilot/adapter-analysis-py";
 import { ReaperDaw } from "@reaper-copilot/adapter-reaper";
 import { SqliteStorage } from "@reaper-copilot/adapter-storage-sqlite";
-import { ALL_TOOLS, createToolRegistry, loadArrangements, loadPatterns, loadPresets, loadStructures } from "@reaper-copilot/tools";
+import { ALL_TOOLS, createToolRegistry, loadArrangements, loadMixes, loadPatterns, loadPresets, loadStructures } from "@reaper-copilot/tools";
 import { DEFAULT_WORKSPACE, databasePath, readConfig } from "./config.ts";
 import { createServer } from "./server.ts";
 
@@ -19,6 +19,7 @@ const presets = await loadPresets(config.presetsDir);
 const structures = await loadStructures(config.structuresDir);
 const patterns = await loadPatterns(config.patternsDir);
 const arrangements = await loadArrangements(config.arrangementsDir, patterns, presets);
+const mixes = await loadMixes(config.mixesDir);
 const daw = new ReaperDaw({ ipcDir: config.reaperIpcDir, pathStyle: config.reaperPathStyle, log });
 if (path.resolve(config.workspaceRoot) !== path.resolve(DEFAULT_WORKSPACE)) {
   log(
@@ -29,7 +30,7 @@ const registry = createToolRegistry(ALL_TOOLS, config.mode);
 const server = createServer({
   registry,
   sessionId: randomUUID(),
-  context: { workspaceRoot: config.workspaceRoot, analyzer, storage, daw, presets, structures, patterns, arrangements, log },
+  context: { workspaceRoot: config.workspaceRoot, analyzer, storage, daw, presets, structures, patterns, arrangements, mixes, log },
 });
 
 // Close the database when the client goes away or the process is stopped.

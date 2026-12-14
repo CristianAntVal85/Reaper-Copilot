@@ -21,6 +21,8 @@ export interface ServerConfig {
   readonly patternsDir: string;
   /** Directory with the arrangement files. */
   readonly arrangementsDir: string;
+  /** Directory with the mix recipe files. */
+  readonly mixesDir: string;
 }
 
 /** `<repository>/workspace`, used when COPILOT_WORKSPACE is not set. */
@@ -43,6 +45,9 @@ export const DEFAULT_PATTERNS_DIR = fileURLToPath(new URL("../../../reaper/patte
 
 /** `<repository>/reaper/arrangements`, used when COPILOT_ARRANGEMENTS is not set. */
 export const DEFAULT_ARRANGEMENTS_DIR = fileURLToPath(new URL("../../../reaper/arrangements", import.meta.url));
+
+/** `<repository>/reaper/mixes`, used when COPILOT_MIXES is not set. */
+export const DEFAULT_MIXES_DIR = fileURLToPath(new URL("../../../reaper/mixes", import.meta.url));
 
 const PATH_STYLES = ["unc", "identity"] as const;
 
@@ -72,5 +77,6 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
     structuresDir: env["COPILOT_STRUCTURES"]?.trim() || DEFAULT_STRUCTURES_DIR,
     patternsDir: env["COPILOT_PATTERNS"]?.trim() || DEFAULT_PATTERNS_DIR,
     arrangementsDir: env["COPILOT_ARRANGEMENTS"]?.trim() || DEFAULT_ARRANGEMENTS_DIR,
+    mixesDir: env["COPILOT_MIXES"]?.trim() || DEFAULT_MIXES_DIR,
   };
 }

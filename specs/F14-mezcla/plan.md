@@ -112,13 +112,13 @@ export const MixSchema = z.strictObject({
 - [x] **T2. Puente y adaptador.**
   - Protocolo v6, `set_track_volumes` y `volumeDb` en `bridge.lua`; `setTrackVolumes` en `reaper-daw.ts`; `FakeDaw` con `setTrackVolumes` y `volumeDb` (0 por defecto). Pruebas del adaptador con respuestas simuladas, incluidas las de error.
   - Hecho cuando: `pnpm check` en verde.
-- [ ] **T3. Herramientas.**
+- [x] **T3. Herramientas.**
   - `set_track_volume`, `list_mixes`, `apply_mix`, el cargador de `reaper/mixes/` y `COPILOT_MIXES`; recuentos de herramientas (22 en `agent`, 11 en `mentor`). Pruebas con `FakeDaw`: fader puesto, `missing`, ninguna coincidencia → `out_of_range` sin cambios, dos pistas con el mismo nombre, mayúsculas y espacios.
   - Hecho cuando: `pnpm check` en verde.
 - [ ] **T4. Pruebas con Reaper real.**
   - En `reaper-daw.reaper.test.ts`: dos pistas, `setTrackVolumes` a −6 y −12, `getProjectState` los relee (±0,1 dB), `undo` los devuelve a 0; `out_of_range` y `track_not_found` no cambian nada.
   - Hecho cuando: `pnpm test:reaper` en verde con el puente recargado.
-- [ ] **T5. Receta provisional.**
+- [x] **T5. Receta provisional.**
   - `reaper/mixes/hardcore-2-clean.json` con las 9 pistas (provisional, sin medir, y lo dice) y la prueba de carga.
   - Hecho cuando: `pnpm check` en verde y `pnpm mcp:call list_mixes '{}'` la devuelve.
 - [ ] **T6. Receta medida** (Reaper real).
