@@ -159,6 +159,18 @@ describe("loadArrangements", () => {
     ).rejects.toMatchObject({ message: "invalid arrangement file lead-demo.json" });
   });
 
+  it("accepts a pad pattern and arrangement, and rejects a pad arrangement citing a lead pattern", async () => {
+    const presets = await loadPresets(path.join(ROOT, "presets"));
+    const padPattern = { ...pattern, id: "pad-demo", part: "pad" };
+    const leadPattern = { ...pattern, id: "lead-demo", part: "lead" };
+    const padArrangement = { ...arrangement, id: "pad-demo", part: "pad", trackName: "Pad", presets: ["vital_pad"], roles: { intro: "pad-demo" } };
+    await expect(loadPatterns(await dirWith({ "pad-demo.json": padPattern }))).resolves.toHaveLength(1);
+    await expect(loadArrangements(await dirWith({ "pad-demo.json": padArrangement }), [padPattern as never, leadPattern as never], presets)).resolves.toHaveLength(1);
+    await expect(
+      loadArrangements(await dirWith({ "pad-demo.json": { ...padArrangement, roles: { intro: "lead-demo" } } }), [padPattern as never, leadPattern as never], presets),
+    ).rejects.toMatchObject({ message: "invalid arrangement file pad-demo.json" });
+  });
+
   it("accepts hat and snare, and rejects a hat arrangement citing a snare pattern", async () => {
     const presets = await loadPresets(path.join(ROOT, "presets"));
     const hatPattern = { ...pattern, id: "hat-demo", part: "hat" };

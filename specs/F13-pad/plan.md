@@ -83,7 +83,7 @@ Sexta parte del llenado de estructuras (secciones 5.2, 5.3, 7 y 13 del documento
 
 ## 5. Tareas
 
-- [ ] **T1. Parte `pad`.**
+- [x] **T1. Parte `pad`.**
   - `PATTERN_PARTS` con `pad`; las pruebas que usaban `"pad"` como parte inválida pasan a otra. Pruebas: se acepta un patrón y un arreglo `pad`; un arreglo `pad` que cita un patrón `lead` falla al cargar.
   - Hecho cuando: `pnpm check` en verde.
 - [ ] **T2. Datos.**
