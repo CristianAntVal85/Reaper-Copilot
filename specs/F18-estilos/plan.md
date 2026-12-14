@@ -219,7 +219,7 @@ El outro de 8 compases de `uptempo-1` no está en la referencia: se añade para 
   - Entre estilos hace falta una pestaña vacía (o deshacer).
   - Dejar el último estilo lleno para la escucha (criterio 4).
   - Hecho cuando: criterio 3 en `pass` para los tres y `pnpm check` en verde.
-- [ ] **T4. Documentos.**
+- [x] **T4. Documentos.**
   - Documento maestro v2.26:
     - 5.2: ampliación con los datos de hardstyle, rawstyle y uptempo;
     - 13: criterio de F18.
