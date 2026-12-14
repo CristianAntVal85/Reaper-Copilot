@@ -203,7 +203,7 @@ El outro de 8 compases de `uptempo-1` no está en la referencia: se añade para 
   - Los tres JSON de estructura según la sección 2.
   - Prueba de carga de cada uno: compases totales, número de secciones y `styles`.
   - Hecho cuando: `pnpm check` en verde y `pnpm mcp:call list_structures '{"style":"rawstyle"}'` devuelve solo `rawstyle-1`.
-- [ ] **T2. Bombos y arreglos provisionales.**
+- [x] **T2. Bombos y arreglos provisionales.**
   - Los tres presets (valores de partida razonables, descripción «provisional, sin medir») y los tres arreglos.
   - Pruebas de carga.
   - Prueba de `fill_structure` en `FakeDaw` por estilo: número de items y alineación con las regiones, según la sección 2.

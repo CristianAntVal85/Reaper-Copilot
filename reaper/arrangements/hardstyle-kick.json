@@ -1,0 +1,22 @@
+{
+  "id": "hardstyle-kick",
+  "styles": [
+    "hardstyle"
+  ],
+  "description": "Provisional hardstyle kick: one layer (vital_kick_hardstyle) playing four on the floor in drop sections, silent elsewhere. Use root D# (notes around D#1).",
+  "part": "kick",
+  "trackName": "Kick",
+  "presets": [
+    "vital_kick_hardstyle"
+  ],
+  "roles": {
+    "groove": null,
+    "drop": "kick-4x4",
+    "build": null,
+    "outro": null,
+    "intro": null,
+    "pre_drop": null,
+    "breakdown": null,
+    "bridge": null
+  }
+}
