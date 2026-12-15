@@ -217,7 +217,7 @@ Avisos sobre estas medidas:
   - Descripciones con lo medido y tabla en la sección 7.
   - Escucha del usuario (criterio 5), estilo a estilo.
   - Hecho cuando: criterios 2 a 4 en `pass` y `pnpm check` en verde.
-- [ ] **T6. Documentos.**
+- [x] **T6. Documentos.**
   - Documento maestro v2.29:
     - 5.2: ampliación con los leads por estilo y newstyle sin lead;
     - 13: criterio de F21.

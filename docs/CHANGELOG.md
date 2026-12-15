@@ -2,6 +2,11 @@
 
 Entradas nuevas arriba. Una línea por cambio relevante: fecha, fase o vía, qué se hizo y, si cambió una decisión del documento maestro, cuál.
 
+## 2026-12-15
+- Documento maestro v2.29: leads por estilo (5.2, 7 y 13): patrones `lead-hardstyle-melody`, `lead-hardstyle-drop`, `lead-rawstyle-screech` y `lead-rawstyle-melody`, presets `vital_lead_hardstyle` y `vital_screech_rawstyle`, arreglos `hardstyle-lead`, `rawstyle-lead` y `uptempo-lead` y nivel de `Lead` en sus recetas; el uptempo reutiliza el lead del hardcore y el newstyle va sin lead. Sin cambios de contrato, herramientas ni puente.
+- Fase F21-leads-estilo implementada (rama `fase/F21-leads-estilo`; el usuario escuchó los tres estilos con lead, bombo y receta y los aceptó como aproximación): medido con Reaper real en el Drop 1, hardstyle −4,6 LUFS y pico −1,8 dB, rawstyle −4,8 y −1,3, uptempo −4,2 y −1,4. Decisión del usuario: en los breakdowns se retira que la banda más fuerte sea `mid` o `highMid`. Bajos: la primera carga de Vital tras abrir Reaper puede bloquear el puente más de lo que espera `fill_structure`, que da `daw_unavailable` y deja la pista a medias; se arregla con `undo_last` y repitiendo.
+- F20-bajo-newstyle fusionada (pull request #29).
+
 ## 2026-12-14
 - Documento maestro v2.28: bajo de contratiempo del newstyle (5.2, 7 y 13): patrón `bass-offbeat-root`, preset `vital_bass_newstyle`, arreglo `newstyle-bass` y nivel de `Bass` en `newstyle-1-loud`; en hardstyle, rawstyle y uptempo la cola del bombo hace de bajo y no se añade pista. Sin cambios de contrato, herramientas ni puente.
 - Fase F20-bajo-newstyle implementada (rama `fase/F20-bajo-newstyle`; el usuario escuchó el Drop 1 con bombo, bajo y receta y lo aceptó como aproximación): medido con Reaper real, el bajo solo da pico −2,9 dB, `sub` la banda más fuerte y tercer armónico a −6,7 dB (referencia −8,3 y −8,7); con bombo y bajo el sub en la segunda mitad del golpe queda a 0 / −1,8 / −5,2 / −4,2 dB del máximo; la receta, con `Bass` a 0 dB y master `drive` 30, da −7,5 LUFS y pico −2,2 dB. Decisión del usuario: se retira el criterio de que la banda de 100–300 Hz tenga su máximo en la segunda mitad del golpe (el bombo newstyle tiene más energía en esa banda que el de la referencia). Bajos: una sola referencia clara para el bajo; el bajo no sigue línea de acordes; sin bajo en los otros estilos.
