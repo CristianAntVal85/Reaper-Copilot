@@ -1,7 +1,7 @@
 {
   "id": "vital_screech_rawstyle",
   "styles": ["rawstyle"],
-  "description": "Provisional, not measured. Vital synthesizer, rawstyle screech: a saw with heavy distortion through a resonant low-pass filter that a tempo-synced LFO sweeps at 1/16 (the rate is fixed and is not a knob), which gives the screeching movement on long notes. It is an instrument: put it first on a MIDI track, before any FX preset. It is meant for octave 5 (drop screech).",
+  "description": "Vital synthesizer, rawstyle screech: a saw with heavy distortion through a resonant low-pass filter that a tempo-synced LFO sweeps at 1/16 (the rate is fixed and is not a knob), which gives the screeching movement on long notes. It is an instrument: put it first on a MIDI track, before any FX preset. It is meant for octaves 3 (breakdown melody) and 5 (drop screech). Measured with the defaults at 165 BPM in F, lead alone: the lead-rawstyle-screech riff gives peakDb -1.6, bands.mid the strongest and bands.sub 35 dB under it; the lead-rawstyle-melody riff gives peakDb -1.9, bands.bass the strongest and bands.sub 35 dB under it. It peaks close to 0 dB: lower the track volume in a mix.",
   "fx": [
     {
       "plugin": "Vital (Vital Audio)",

@@ -78,7 +78,10 @@ describe("loadPresets", () => {
     const get = (id: string) => presets.find((p) => p.id === id);
     expect(get("vital_lead_hardstyle")).toMatchObject({ styles: ["hardstyle"] });
     expect(Object.keys(get("vital_lead_hardstyle")?.knobs ?? {})).toEqual(["detune", "cutoff", "drive", "release"]);
-    expect(get("vital_lead_hardstyle")?.description).toMatch(/^Provisional, not measured\./);
+    for (const id of ["vital_lead_hardstyle", "vital_screech_rawstyle"]) {
+      expect(get(id)?.description).toContain("Measured with the defaults");
+      expect(get(id)?.description).not.toContain("Provisional");
+    }
     expect(get("vital_screech_rawstyle")).toMatchObject({ styles: ["rawstyle"] });
     expect(Object.keys(get("vital_screech_rawstyle")?.knobs ?? {})).toEqual(["drive", "cutoff", "resonance", "wobble"]);
     expect(get("vital_screech_rawstyle")?.fx[0]?.state?.modulations).toEqual([{ source: "lfo_1", destination: "filter_1_cutoff" }]);

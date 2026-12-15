@@ -211,7 +211,7 @@ Avisos sobre estas medidas:
   - `"Lead": -10` en las 3 recetas.
   - Pruebas de carga y de `apply_mix` con `Kick` y `Lead`: `missing` vacío.
   - Hecho cuando: `pnpm check` en verde.
-- [ ] **T5. Medida y ajuste** (Reaper real, pestaña vacía; la hace el hilo principal).
+- [x] **T5. Medida y ajuste** (Reaper real, pestaña vacía; la hace el hilo principal).
   - Criterios 2 a 4 por estilo: ajustar los knobs de los presets, el nivel de `Lead` y el master de las recetas.
   - Pruebas actualizadas en el mismo commit que los datos.
   - Descripciones con lo medido y tabla en la sección 7.
@@ -292,4 +292,6 @@ En los tres, `sub` es la banda más fuerte y `missing` sale vacío.
 2026-12-14:
 - **Cambio del criterio 3 en los breakdowns.** En lugar de «la banda más fuerte es `mid` o `highMid`», basta con que `bands.sub` quede al menos 30 dB por debajo de la banda más fuerte y que el registro coincida con el de la referencia. En los drops se mantiene el criterio original.
 - **Criterio 5, hardstyle:** escuchó el Drop 1 y el Breakdown 1 con lead, bombo y receta, y lo aceptó («está bien»).
-- **Pendiente:** la escucha de rawstyle y uptempo.
+
+2026-12-15:
+- **Criterio 5, rawstyle y uptempo:** escuchó cada estilo con lead, bombo y receta, y los aceptó. Montados de nuevo, el Drop 1 medía −4,8 LUFS y pico −1,5 dB (rawstyle) y −4,2 y −1,6 (uptempo), con `sub` como la banda más fuerte.
