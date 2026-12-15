@@ -282,7 +282,10 @@ En los tres, `sub` es la banda más fuerte y `missing` sale vacío.
 - **Subir `cutoff` a 60** aclara el lead, pero no cambia la banda más fuerte en los breakdowns.
 
 **Criterio 3:**
-- se cumple en los drops;
+- se cumple en los drops, salvo la escala en el de rawstyle (sección 8);
+- croma de los drops, revisado el 2026-12-15 con la energía por nota de una FFT larga (300–1200 Hz) sobre los renders del lead solo, porque el croma CQT de la tabla mezcla notas vecinas:
+  - hardstyle: D#, F# y G# o A# (casi empatadas), en la escala; el G de la tabla es un artefacto del método;
+  - rawstyle: F, F# y E (E con cerca de la mitad de energía que F), y E no está en la escala ni en el patrón. Causa probable, sin comprobar: el unísono desafinado y la distorsión del preset;
 - en los breakdowns, la banda más fuerte es `lowMid` o `bass`, porque las melodías van en el registro de la referencia (F3–A#4) y su fundamental cae en esas bandas. El usuario cambió el criterio (sección 8).
 
 **Criterio 4:** se cumple en los tres estilos.
@@ -294,4 +297,5 @@ En los tres, `sub` es la banda más fuerte y `missing` sale vacío.
 - **Criterio 5, hardstyle:** escuchó el Drop 1 y el Breakdown 1 con lead, bombo y receta, y lo aceptó («está bien»).
 
 2026-12-15:
-- **Criterio 5, rawstyle y uptempo:** escuchó cada estilo con lead, bombo y receta, y los aceptó. Montados de nuevo, el Drop 1 medía −4,8 LUFS y pico −1,5 dB (rawstyle) y −4,2 y −1,6 (uptempo), con `sub` como la banda más fuerte.
+- **Criterio 5, rawstyle y uptempo:** escuchó cada estilo con lead, bombo y receta, y los aceptó. Montados de nuevo, el Drop 1 medía −4,8 LUFS y pico −1,5 dB (rawstyle) y −4,2 y −1,6 (uptempo), con `sub` como la banda más fuerte (el pico varía unas décimas entre renders; las recetas citan el de T5).
+- **Excepción del criterio 3, rawstyle:** acepta que E esté entre las 3 notas más presentes del Drop 1, fuera de la escala: es un screech sucio a propósito y una base para retocar.
