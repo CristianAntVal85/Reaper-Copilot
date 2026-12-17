@@ -180,6 +180,27 @@ describe("fill_structure", () => {
     expect(clips.clips[0]?.notes[0]?.pitch).toBe(41);
   });
 
+  it.each([
+    ["uptempo-2", 160, ["Drop 1", "Drop 2", "Outro"]],
+    ["uptempo-1", 175, ["Drop 1", "Anti-climax", "Drop 2", "Outro"]],
+  ])("fills %s with the four uptempo kick layers: %j items aligned with the regions", async (structure, bpm, names) => {
+    const { daw, ctx } = await setup();
+    await daw.setTempo(bpm);
+    await createSongStructure.handler({ structure }, ctx);
+    for (const layer of ["click", "punch", "sub", "tail"]) {
+      const out = await run({ structure, arrangement: `uptempo-kick-${layer}`, root: "F" }, ctx);
+      const state = await daw.getProjectState();
+      expect(state.tracks.find((t) => t.id === out.track.id)?.items).toHaveLength(names.length);
+      const sounding = out.sections.filter((s) => s.source !== "silent");
+      expect(sounding.map((s) => s.name)).toEqual(names);
+      for (const section of sounding) {
+        const region = state.regions.find((r) => r.name === section.name);
+        expect(Math.abs((section.startSec ?? -9) - (region?.startSec ?? -1))).toBeLessThan(0.001);
+        expect(Math.abs((section.endSec ?? -9) - (region?.endSec ?? -1))).toBeLessThan(0.001);
+      }
+    }
+  });
+
   it("fills hardcore-1 with the kick: 5 clips aligned with the regions, first note 29 in F", async () => {
     const { daw, ctx } = await laidOut();
     const out = await run({ structure: "hardcore-1", arrangement: "hardcore-kick", root: "F" }, ctx);

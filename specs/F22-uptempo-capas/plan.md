@@ -158,7 +158,7 @@ La nota es larga a propósito: si acaba antes de que la capa arranque (la cola e
 - [x] **T2. Patrones y estructura.**
   - `kick-4x4-long`, `kick-4x4-break` y `uptempo-2`, con pruebas de carga: notas, compases, secciones, total de 96 y filtro por estilo.
   - Hecho cuando: `pnpm check` en verde.
-- [ ] **T3. Presets y arreglos por capas.**
+- [x] **T3. Presets y arreglos por capas.**
   - Los 3 presets provisionales, `uptempo` en `vital_kick_click` y los 4 arreglos.
   - Pruebas: carga, filtros por estilo y `fill_structure` en `FakeDaw` para las dos estructuras (3 y 4 items, alineados).
   - Hecho cuando: `pnpm check` en verde.
