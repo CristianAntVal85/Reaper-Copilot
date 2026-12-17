@@ -151,7 +151,7 @@ La nota es larga a propósito: si acaba antes de que la capa arranque (la cola e
 
 ## 5. Tareas
 
-- [ ] **T1. Prueba de los parámetros y script de medida** (hilo principal, Reaper real, pestaña vacía).
+- [x] **T1. Prueba de los parámetros y script de medida** (hilo principal, Reaper real, pestaña vacía).
   - Aplicar a un clip un preset temporal fuera del repositorio (`COPILOT_PRESETS`) con `Envelope 1 Delay` 0,11 y `Envelope 1 Hold` 0,12.
   - `kick_phases.py`: recibe archivo, BPM, segundo del primer golpe y número de golpes; imprime la mediana por banda y fase y las cuatro diferencias del criterio 3.
   - Hecho cuando: en el render, el sonido arranca a 110 ± 10 ms de la nota, y el script reproduce la fila del Drop 1 de la referencia (±1 dB).
