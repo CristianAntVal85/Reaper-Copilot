@@ -142,6 +142,29 @@ describe("fill_structure", () => {
     expect((await daw.getProjectState()).tracks).toHaveLength(1);
   });
 
+  it.each([
+    ["hardstyle", 155, "D#", "vital_lead_hardstyle", ["Breakdown 1", "Drop 1", "Breakdown 2", "Drop 2"]],
+    ["rawstyle", 165, "F", "vital_screech_rawstyle", ["Drop 1", "Breakdown", "Drop 2", "Break", "Drop 3"]],
+    ["uptempo", 175, "F", "vital_hard_lead", ["Drop 1", "Break", "Drop 2"]],
+  ])("fills %s-1 with %s-lead: one Lead item per lead section, aligned with regions", async (style, bpm, root, preset, names) => {
+    const { daw, ctx } = await setup();
+    await daw.setTempo(bpm);
+    await createSongStructure.handler({ structure: `${style}-1` }, ctx);
+    const out = await run({ structure: `${style}-1`, arrangement: `${style}-lead`, root }, ctx);
+    expect(out.presets).toEqual([preset]);
+    const state = await daw.getProjectState();
+    const track = state.tracks.find((t) => t.id === out.track.id);
+    expect(track?.name).toBe("Lead");
+    expect(track?.items).toHaveLength(names.length);
+    const sounding = out.sections.filter((s) => s.source !== "silent");
+    expect(sounding.map((s) => s.name)).toEqual(names);
+    for (const section of sounding) {
+      const region = state.regions.find((r) => r.name === section.name);
+      expect(section.startSec).toBeCloseTo(region?.startSec ?? -1, 3);
+      expect(section.endSec).toBeCloseTo(region?.endSec ?? -1, 3);
+    }
+  });
+
   it("fills hardcore-1 with the real hardcore-bass in the same sections as the kick, first note 41 in F", async () => {
     const { daw, ctx } = await laidOut();
     const kick = await run({ structure: "hardcore-1", arrangement: "hardcore-kick", root: "F" }, ctx);

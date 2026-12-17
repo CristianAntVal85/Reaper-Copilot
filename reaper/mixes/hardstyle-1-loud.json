@@ -1,17 +1,18 @@
 {
   "id": "hardstyle-1-loud",
-  "description": "Loud mix for hardstyle-1 aiming at -4.7 LUFS, the Drop 1 level of the style's reference track. The kick is the only part, so the master_loud limiter crushes it. Extend the levels and retune the master knobs when parts are added. Measured at 155 BPM in D# (drive 90, threshold -12, ceiling -2.1): Drop 1 -5.3 LUFS, peak -1.6 dB, crest 1.4 dB, sub strongest.",
+  "description": "Loud mix for hardstyle-1 aiming at -4.7 LUFS, the Drop 1 level of the style's reference track, with the kick at 0 dB and the lead at 0 dB. Retune the levels and the master knobs when parts are added. Measured at 155 BPM in D# with Kick and Lead (drive 75, threshold -12, ceiling -2.1): Drop 1 -4.6 LUFS, peak -1.8 dB, sub strongest, 400-5000 Hz band -8.0 dB relative to the total. Kick only, with drive 90 and ceiling -2.1: -5.3 LUFS.",
   "styles": [
     "hardstyle"
   ],
   "structure": "hardstyle-1",
   "levels": {
-    "Kick": 0
+    "Kick": 0,
+    "Lead": 0
   },
   "master": {
     "preset": "master_loud",
     "knobs": {
-      "drive": 90,
+      "drive": 75,
       "threshold": -12,
       "ceiling": -2.1
     }

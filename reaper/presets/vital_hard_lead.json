@@ -1,6 +1,6 @@
 {
   "id": "vital_hard_lead",
-  "styles": ["hardcore"],
+  "styles": ["hardcore", "uptempo"],
   "description": "Vital synthesizer, hard lead: seven unison saw voices through Vital's soft-clip distortion, with a short envelope that drops the pitch at the start of each note. It is an instrument: put it first on a MIDI track, before any FX preset. It is meant for octaves 4 and 5. Measured with the defaults at 190 BPM in G#4: the lead-chromatic-drop riff gives -11.5 LUFS, peakDb -6.3, bands.mid the strongest (-16.3 dB) and bands.sub 33 dB under it; the lead-chromatic-breakdown riff gives -10.6 LUFS, peakDb -6.3, bands.lowMid the strongest (-15.7 dB). The knob deltas below were taken on a low clip (A1 to E2), so they will differ higher up. drive 0->20 dB: integratedLufs from -18.8 to -6.4 (the drive also raises the level: lower the track volume at high drive), bands.high from -60.9 to -38.6 dB, crestFactorDb from 10.9 to 2.7 (the default 8 dB gives -12.0 LUFS and crestFactorDb 7.1); pitch_drop 0->1: bands.highMid +6.2 dB and bands.high +9.7 dB between the two ends, integratedLufs +0.6 dB; detune 0->100 % moves the bands under 0.3 dB (except bands.sub, 1.7 dB under at 0); cutoff 0->60 semitones: bands.mid +15.5 dB, bands.highMid +40.7 dB and bands.high +56 dB. The release tail is cut at the end of the item.",
   "fx": [
     {

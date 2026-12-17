@@ -1,0 +1,30 @@
+{
+  "id": "vital_lead_hardstyle",
+  "styles": ["hardstyle"],
+  "description": "Vital synthesizer, hardstyle supersaw lead: seven unison saw voices through a low-pass filter and Vital's soft-clip distortion, with a 5 ms attack, high sustain and a short release. It is an instrument: put it first on a MIDI track, before any FX preset. It is meant for octaves 4 (breakdown melody) and 5 (drop lead). Measured with the defaults at 155 BPM in D#, lead alone: the lead-hardstyle-drop riff gives peakDb -5.8, bands.mid the strongest and bands.sub 39 dB under it; the lead-hardstyle-melody riff gives peakDb -6.3, bands.lowMid the strongest and bands.sub 36 dB under it. With drive 12 the separation from the sub in the melody falls to 29 dB.",
+  "fx": [
+    {
+      "plugin": "Vital (Vital Audio)",
+      "state": { "wavetables": { "osc1": "saw" } },
+      "params": {
+        "Volume": { "value": -6 },
+        "Oscillator 1 Unison Voices": { "value": 7 },
+        "Oscillator 1 Unison Detune": { "knob": "detune" },
+        "Filter 1 Switch": { "option": "On" },
+        "Filter 1 Cutoff": { "knob": "cutoff" },
+        "Filter 1 Resonance": { "value": 15 },
+        "Distortion Switch": { "option": "On" },
+        "Distortion Drive": { "knob": "drive" },
+        "Envelope 1 Attack": { "value": 0.005 },
+        "Envelope 1 Sustain": { "value": 0.9 },
+        "Envelope 1 Release": { "knob": "release" }
+      }
+    }
+  ],
+  "knobs": {
+    "detune": { "description": "Detune between the seven unison voices", "unit": "%", "min": 0, "max": 100, "default": 50 },
+    "cutoff": { "description": "Low-pass cutoff in semitones relative to C4 (261.6 Hz); higher is brighter", "unit": "semitones", "min": 0, "max": 60, "default": 60 },
+    "drive": { "description": "Vital distortion drive; more is harder and louder", "unit": "dB", "min": 0, "max": 20, "default": 6 },
+    "release": { "description": "Time the notes keep sounding after they end", "unit": "s", "min": 0.01, "max": 1, "default": 0.2 }
+  }
+}

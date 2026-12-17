@@ -1,0 +1,153 @@
+{
+  "id": "lead-rawstyle-melody",
+  "description": "Rawstyle lead melody for the breakdowns: 8 bars in octave 3 (F3 = 53 in F), dark F minor notes between F3 and C4; bars 5 to 7 repeat bars 1 to 3. Velocity 100. Measured register: median C4 (F3 to C4) in the reference breakdowns.",
+  "part": "lead",
+  "bars": 8,
+  "octave": 3,
+  "notes": [
+    {
+      "beat": 0,
+      "length": 1,
+      "semitones": 7,
+      "velocity": 100
+    },
+    {
+      "beat": 1,
+      "length": 0.5,
+      "semitones": 3,
+      "velocity": 100
+    },
+    {
+      "beat": 1.5,
+      "length": 0.5,
+      "semitones": 2,
+      "velocity": 100
+    },
+    {
+      "beat": 2,
+      "length": 2,
+      "semitones": 0,
+      "velocity": 100
+    },
+    {
+      "beat": 4,
+      "length": 1,
+      "semitones": 3,
+      "velocity": 100
+    },
+    {
+      "beat": 5,
+      "length": 1,
+      "semitones": 2,
+      "velocity": 100
+    },
+    {
+      "beat": 6,
+      "length": 1,
+      "semitones": -1,
+      "velocity": 100
+    },
+    {
+      "beat": 7,
+      "length": 1,
+      "semitones": 0,
+      "velocity": 100
+    },
+    {
+      "beat": 8,
+      "length": 1,
+      "semitones": 7,
+      "velocity": 100
+    },
+    {
+      "beat": 9,
+      "length": 1,
+      "semitones": 8,
+      "velocity": 100
+    },
+    {
+      "beat": 10,
+      "length": 2,
+      "semitones": 7,
+      "velocity": 100
+    },
+    {
+      "beat": 12,
+      "length": 4,
+      "semitones": 3,
+      "velocity": 100
+    },
+    {
+      "beat": 16,
+      "length": 1,
+      "semitones": 7,
+      "velocity": 100
+    },
+    {
+      "beat": 17,
+      "length": 0.5,
+      "semitones": 3,
+      "velocity": 100
+    },
+    {
+      "beat": 17.5,
+      "length": 0.5,
+      "semitones": 2,
+      "velocity": 100
+    },
+    {
+      "beat": 18,
+      "length": 2,
+      "semitones": 0,
+      "velocity": 100
+    },
+    {
+      "beat": 20,
+      "length": 1,
+      "semitones": 3,
+      "velocity": 100
+    },
+    {
+      "beat": 21,
+      "length": 1,
+      "semitones": 2,
+      "velocity": 100
+    },
+    {
+      "beat": 22,
+      "length": 1,
+      "semitones": -1,
+      "velocity": 100
+    },
+    {
+      "beat": 23,
+      "length": 1,
+      "semitones": 0,
+      "velocity": 100
+    },
+    {
+      "beat": 24,
+      "length": 1,
+      "semitones": 7,
+      "velocity": 100
+    },
+    {
+      "beat": 25,
+      "length": 1,
+      "semitones": 8,
+      "velocity": 100
+    },
+    {
+      "beat": 26,
+      "length": 2,
+      "semitones": 7,
+      "velocity": 100
+    },
+    {
+      "beat": 28,
+      "length": 4,
+      "semitones": 0,
+      "velocity": 100
+    }
+  ]
+}

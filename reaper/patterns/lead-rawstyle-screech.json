@@ -1,0 +1,93 @@
+{
+  "id": "lead-rawstyle-screech",
+  "description": "Rawstyle screech for the drops: 4 bars in octave 5 (F5 = 77 in F), long notes with chromatic neighbours around the root (the preset LFO gives the movement). Velocity 120. Measured register: median F#5 to C#6 in the reference drops.",
+  "part": "lead",
+  "bars": 4,
+  "octave": 5,
+  "notes": [
+    {
+      "beat": 0,
+      "length": 1.5,
+      "semitones": 0,
+      "velocity": 120
+    },
+    {
+      "beat": 1.5,
+      "length": 0.5,
+      "semitones": 1,
+      "velocity": 120
+    },
+    {
+      "beat": 2,
+      "length": 1,
+      "semitones": 0,
+      "velocity": 120
+    },
+    {
+      "beat": 3,
+      "length": 1,
+      "semitones": 7,
+      "velocity": 120
+    },
+    {
+      "beat": 4,
+      "length": 1.5,
+      "semitones": 0,
+      "velocity": 120
+    },
+    {
+      "beat": 5.5,
+      "length": 0.5,
+      "semitones": 1,
+      "velocity": 120
+    },
+    {
+      "beat": 6,
+      "length": 2,
+      "semitones": 2,
+      "velocity": 120
+    },
+    {
+      "beat": 8,
+      "length": 1.5,
+      "semitones": 0,
+      "velocity": 120
+    },
+    {
+      "beat": 9.5,
+      "length": 0.5,
+      "semitones": 1,
+      "velocity": 120
+    },
+    {
+      "beat": 10,
+      "length": 1,
+      "semitones": 0,
+      "velocity": 120
+    },
+    {
+      "beat": 11,
+      "length": 1,
+      "semitones": 7,
+      "velocity": 120
+    },
+    {
+      "beat": 12,
+      "length": 1,
+      "semitones": 7,
+      "velocity": 120
+    },
+    {
+      "beat": 13,
+      "length": 1,
+      "semitones": 6,
+      "velocity": 120
+    },
+    {
+      "beat": 14,
+      "length": 2,
+      "semitones": 0,
+      "velocity": 120
+    }
+  ]
+}
