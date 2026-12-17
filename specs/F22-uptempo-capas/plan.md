@@ -155,7 +155,7 @@ La nota es larga a propósito: si acaba antes de que la capa arranque (la cola e
   - Aplicar a un clip un preset temporal fuera del repositorio (`COPILOT_PRESETS`) con `Envelope 1 Delay` 0,11 y `Envelope 1 Hold` 0,12.
   - `kick_phases.py`: recibe archivo, BPM, segundo del primer golpe y número de golpes; imprime la mediana por banda y fase y las cuatro diferencias del criterio 3.
   - Hecho cuando: en el render, el sonido arranca a 110 ± 10 ms de la nota, y el script reproduce la fila del Drop 1 de la referencia (±1 dB).
-- [ ] **T2. Patrones y estructura.**
+- [x] **T2. Patrones y estructura.**
   - `kick-4x4-long`, `kick-4x4-break` y `uptempo-2`, con pruebas de carga: notas, compases, secciones, total de 96 y filtro por estilo.
   - Hecho cuando: `pnpm check` en verde.
 - [ ] **T3. Presets y arreglos por capas.**

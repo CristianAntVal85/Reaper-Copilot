@@ -38,6 +38,7 @@ describe("loadStructures", () => {
     ["hardstyle-1", "hardstyle", 155, 9, 112],
     ["rawstyle-1", "rawstyle", 165, 9, 128],
     ["uptempo-1", "uptempo", 175, 8, 112],
+    ["uptempo-2", "uptempo", 160, 8, 96],
   ])("loads %s for %s at %i BPM with %i sections and %i bars", async (id, style, bpm, sections, bars) => {
     const structures = await loadStructures(DIR);
     const found = structures.find((s) => s.id === id);
@@ -61,6 +62,25 @@ describe("loadStructures", () => {
     expect(hardcore?.sections).toHaveLength(10);
     expect(hardcore?.sections.reduce((sum, s) => sum + s.bars, 0)).toBe(151);
     expect(hardcore?.sections.filter((s) => s.role === "drop")).toHaveLength(3);
+  });
+
+  it("loads uptempo-2 with its eight sections in order and lists it for uptempo", async () => {
+    const structures = await loadStructures(DIR);
+    const found = structures.find((s) => s.id === "uptempo-2");
+    expect(found?.beatsPerBar).toBe(4);
+    expect(found?.sections.map((s) => [s.name, s.bars, s.role])).toEqual([
+      ["Intro", 20, "intro"],
+      ["Build-up", 4, "build"],
+      ["Drop 1", 16, "drop"],
+      ["Break", 8, "breakdown"],
+      ["Melody", 12, "breakdown"],
+      ["Pre-drop", 4, "pre_drop"],
+      ["Drop 2", 24, "drop"],
+      ["Outro", 8, "outro"],
+    ]);
+    const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), log: () => {}, structures };
+    const out = listStructures.outputSchema.parse(await listStructures.handler({ style: "uptempo" }, ctx));
+    expect(out.structures.map((s) => s.id)).toEqual(["uptempo-1", "uptempo-2"]);
   });
 
   it("fails on an invalid file, malformed JSON or an id that differs from the file name", async () => {

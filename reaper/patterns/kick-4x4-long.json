@@ -1,0 +1,33 @@
+{
+  "id": "kick-4x4-long",
+  "description": "Four-on-the-floor kick with long notes (0.95 beat), one bar, on the root note. Long enough for a layered kick whose later layers start after the hit.",
+  "part": "kick",
+  "bars": 1,
+  "octave": 1,
+  "notes": [
+    {
+      "beat": 0,
+      "length": 0.95,
+      "semitones": 0,
+      "velocity": 127
+    },
+    {
+      "beat": 1,
+      "length": 0.95,
+      "semitones": 0,
+      "velocity": 127
+    },
+    {
+      "beat": 2,
+      "length": 0.95,
+      "semitones": 0,
+      "velocity": 127
+    },
+    {
+      "beat": 3,
+      "length": 0.95,
+      "semitones": 0,
+      "velocity": 127
+    }
+  ]
+}

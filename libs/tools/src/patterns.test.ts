@@ -32,11 +32,16 @@ async function dirWith(files: Record<string, unknown>): Promise<string> {
 describe("loadPatterns", () => {
   it("loads the kick and bass patterns", async () => {
     const patterns = await loadPatterns(path.join(ROOT, "patterns"));
-    expect(patterns.map((p) => p.id)).toEqual(["bass-long", "bass-offbeat-root", "bass-offbeat", "bass-rolling", "hat-offbeat-fill", "hat-offbeat", "kick-4x4-fill", "kick-4x4", "kick-8ths", "lead-chromatic-breakdown", "lead-chromatic-drop", "lead-hardstyle-drop", "lead-hardstyle-melody", "lead-rawstyle-melody", "lead-rawstyle-screech", "pad-chords", "riser-16", "snare-roll"]);
+    expect(patterns.map((p) => p.id)).toEqual(["bass-long", "bass-offbeat-root", "bass-offbeat", "bass-rolling", "hat-offbeat-fill", "hat-offbeat", "kick-4x4-break", "kick-4x4-fill", "kick-4x4-long", "kick-4x4", "kick-8ths", "lead-chromatic-breakdown", "lead-chromatic-drop", "lead-hardstyle-drop", "lead-hardstyle-melody", "lead-rawstyle-melody", "lead-rawstyle-screech", "pad-chords", "riser-16", "snare-roll"]);
     const byId = (id: string) => patterns.find((p) => p.id === id);
     expect(byId("kick-4x4")?.notes).toHaveLength(4);
     expect(byId("kick-8ths")?.notes).toHaveLength(8);
     expect(byId("kick-4x4-fill")?.notes).toHaveLength(9);
+    expect(byId("kick-4x4-long")).toMatchObject({ bars: 1, octave: 1 });
+    expect(byId("kick-4x4-long")?.notes.map((x) => [x.beat, x.length, x.semitones, x.velocity])).toEqual([0, 1, 2, 3].map((b) => [b, 0.95, 0, 127]));
+    expect(byId("kick-4x4-break")).toMatchObject({ bars: 4, octave: 1 });
+    expect(byId("kick-4x4-break")?.notes.map((x) => x.beat)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    expect(byId("kick-4x4-break")?.notes.every((x) => x.length === 0.95 && x.semitones === 0 && x.velocity === 127)).toBe(true);
     expect(byId("bass-long")?.notes).toHaveLength(4);
     expect(byId("bass-offbeat")?.notes).toHaveLength(16);
     expect(byId("bass-rolling")?.notes).toHaveLength(48);
@@ -247,7 +252,9 @@ describe("list_patterns", () => {
       expect.objectContaining({ id: "bass-rolling", notes: 48 }),
       expect.objectContaining({ id: "hat-offbeat-fill", part: "hat", bars: 2, octave: 4, notes: 9 }),
       expect.objectContaining({ id: "hat-offbeat", part: "hat", bars: 1, octave: 4, notes: 4 }),
+      expect.objectContaining({ id: "kick-4x4-break", part: "kick", bars: 4, octave: 1, notes: 12 }),
       expect.objectContaining({ id: "kick-4x4-fill", part: "kick", bars: 2, octave: 1, notes: 9 }),
+      expect.objectContaining({ id: "kick-4x4-long", part: "kick", bars: 1, octave: 1, notes: 4 }),
       expect.objectContaining({ id: "kick-4x4", part: "kick", bars: 1, octave: 1, notes: 4 }),
       expect.objectContaining({ id: "kick-8ths", notes: 8 }),
       expect.objectContaining({ id: "lead-chromatic-breakdown", part: "lead", bars: 8, octave: 4, notes: 22 }),
@@ -299,7 +306,7 @@ describe("list_patterns", () => {
     expect(newstyle.arrangements.map((a) => a.id)).toEqual(["newstyle-bass", "newstyle-kick"]);
     expect(newstyle.patterns).toHaveLength(patterns.length);
     const kicks = await run({ part: "kick" });
-    expect(kicks.patterns.map((p) => p.id)).toEqual(["kick-4x4-fill", "kick-4x4", "kick-8ths"]);
+    expect(kicks.patterns.map((p) => p.id)).toEqual(["kick-4x4-break", "kick-4x4-fill", "kick-4x4-long", "kick-4x4", "kick-8ths"]);
     expect(kicks.arrangements.every((a) => a.part === "kick")).toBe(true);
     expect(kicks.arrangements.length).toBeGreaterThan(0);
     expect((await run({ part: "kick", style: "newstyle" })).arrangements.map((a) => a.id)).toEqual(["newstyle-kick"]);
