@@ -60,7 +60,6 @@ describe("list_presets", () => {
     const uptempo = listPresets.outputSchema.parse(await listPresets.handler({ style: "uptempo" }, context()));
     const ids = uptempo.presets.map((p) => p.id);
     for (const other of ["vital_kick_hardstyle", "vital_kick_rawstyle", "vital_kick_newstyle", "vital_kick_tail"]) expect(ids).not.toContain(other);
-    expect(ids).toContain("vital_kick_uptempo");
     for (const own of ["vital_kick_click", "vital_kick_punch_uptempo", "vital_kick_sub_uptempo", "vital_kick_tail_uptempo"]) expect(ids).toContain(own);
   });
 

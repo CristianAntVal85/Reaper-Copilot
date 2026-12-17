@@ -162,7 +162,7 @@ La nota es larga a propósito: si acaba antes de que la capa arranque (la cola e
   - Los 3 presets provisionales, `uptempo` en `vital_kick_click` y los 4 arreglos.
   - Pruebas: carga, filtros por estilo y `fill_structure` en `FakeDaw` para las dos estructuras (3 y 4 items, alineados).
   - Hecho cuando: `pnpm check` en verde.
-- [ ] **T4. Recetas y retirada del bombo de una capa.**
+- [x] **T4. Recetas y retirada del bombo de una capa.**
   - `uptempo-2-loud`, `uptempo-1-loud` con las cuatro pistas, y borrado de `uptempo-kick` y `vital_kick_uptempo`.
   - Pruebas: `apply_mix` de cada receta con las 5 pistas (`missing` vacío, `undoSteps` 1) y `list_mixes` con `style` `uptempo`, que devuelve las dos.
   - Hecho cuando: `pnpm check` en verde y ningún archivo de `reaper/` ni de `libs/` menciona los dos identificadores retirados.

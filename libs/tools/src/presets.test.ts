@@ -54,7 +54,6 @@ describe("loadPresets", () => {
       "vital_kick_sub_uptempo",
       "vital_kick_tail",
       "vital_kick_tail_uptempo",
-      "vital_kick_uptempo",
       "vital_lead",
       "vital_lead_hardstyle",
       "vital_pad",

@@ -105,7 +105,6 @@ describe("fill_structure", () => {
   it.each([
     ["hardstyle", 155, "D#", ["Drop 1", "Drop 2"]],
     ["rawstyle", 165, "F", ["Kick section", "Drop 1", "Drop 2", "Drop 3"]],
-    ["uptempo", 175, "F", ["Drop 1", "Anti-climax", "Drop 2"]],
   ])("fills %s-1 with %s-kick: items aligned with regions", async (style, bpm, root, names) => {
     const { daw, ctx } = await setup();
     await daw.setTempo(bpm);
