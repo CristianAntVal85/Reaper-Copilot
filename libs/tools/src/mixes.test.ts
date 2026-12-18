@@ -69,14 +69,17 @@ describe("loadMixes", () => {
     expect(mix?.description).toContain("Measured at");
   });
 
-  it.each(["uptempo-1", "uptempo-2"])("loads %s-loud: four kick layers and the lead, a master_loud master, provisional description", async (structure) => {
+  it.each([
+    ["uptempo-1", { "Kick Click": -12, "Kick Punch": -9, "Kick Sub": 2, "Kick Tail": -8, Lead: -6 }, 80],
+    ["uptempo-2", { "Kick Click": -14, "Kick Punch": -11, "Kick Sub": 1, "Kick Tail": -9, Lead: -7 }, 82],
+  ])("loads %s-loud: four kick layers and the lead, a master_loud master, measured description", async (structure, levels, drive) => {
     const mixes = await loadMixes(path.join(ROOT, "mixes"), presets);
     const mix = mixes.find((m) => m.id === `${structure}-loud`);
     expect(mix?.styles).toEqual(["uptempo"]);
     expect(mix?.structure).toBe(structure);
-    expect(mix?.levels).toEqual({ "Kick Click": -9, "Kick Punch": -6, "Kick Sub": -3, "Kick Tail": -9, Lead: 0 });
-    expect(mix?.master).toEqual({ preset: "master_loud", knobs: { drive: 80, threshold: -12, ceiling: -2.0 } });
-    expect(mix?.description).toMatch(/^Provisional, not measured\./);
+    expect(mix?.levels).toEqual(levels);
+    expect(mix?.master).toEqual({ preset: "master_loud", knobs: { drive, threshold: -9, ceiling: -3 } });
+    expect(mix?.description).toContain("Measured at");
   });
 
   it("fails on an invalid file, malformed JSON, a level out of range or an id that differs from the file name", async () => {

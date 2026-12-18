@@ -1,29 +1,65 @@
 {
   "id": "vital_kick_sub_uptempo",
-  "styles": ["uptempo"],
-  "description": "Provisional, not measured. Vital synthesizer, uptempo kick sub layer: a clean sine on the note, with no pitch modulation and no distortion. Envelope 1 delays its start by 110 ms, holds it 120 ms and cuts it with a 20 ms decay, so it fills the gap between the punch and the tail. It is an instrument: put it first on its own MIDI track with the same notes as the other uptempo kick layers (around F1). The start knob moves it in time.",
+  "styles": [
+    "uptempo"
+  ],
+  "description": "Vital synthesizer, uptempo kick sub layer: a clean sine on the note, with no pitch modulation and no distortion. Envelope 1 delays its start by 110 ms, holds it 120 ms and cuts it with a 20 ms decay, so it fills the gap between the punch and the tail. It is an instrument: put it first on its own MIDI track with the same notes as the other uptempo kick layers (around F1). Measured at 160 BPM on F1 in the 16-bar Drop 1 of uptempo-2, fader 0: sub strongest (-15.3 dB; bass -32.3), integratedLufs -19.5, peak -7.2 dB; a probe with the same envelope sounded from 110 to 245 ms after the note start.",
   "fx": [
     {
       "plugin": "Vital (Vital Audio)",
       "state": {
-        "wavetables": { "osc1": "sine" }
+        "wavetables": {
+          "osc1": "sine"
+        }
       },
       "params": {
-        "Volume": { "value": -3 },
-        "Oscillator 1 Unison Voices": { "value": 1 },
-        "Filter 1 Switch": { "option": "Off" },
-        "Distortion Switch": { "option": "Off" },
-        "Envelope 1 Delay": { "knob": "start" },
-        "Envelope 1 Attack": { "value": 0 },
-        "Envelope 1 Hold": { "knob": "length" },
-        "Envelope 1 Decay": { "value": 0.02 },
-        "Envelope 1 Sustain": { "value": 0 },
-        "Envelope 1 Release": { "value": 0.02 }
+        "Volume": {
+          "value": -3
+        },
+        "Oscillator 1 Unison Voices": {
+          "value": 1
+        },
+        "Filter 1 Switch": {
+          "option": "Off"
+        },
+        "Distortion Switch": {
+          "option": "Off"
+        },
+        "Envelope 1 Delay": {
+          "knob": "start"
+        },
+        "Envelope 1 Attack": {
+          "value": 0
+        },
+        "Envelope 1 Hold": {
+          "knob": "length"
+        },
+        "Envelope 1 Decay": {
+          "value": 0.02
+        },
+        "Envelope 1 Sustain": {
+          "value": 0
+        },
+        "Envelope 1 Release": {
+          "value": 0.02
+        }
       }
     }
   ],
   "knobs": {
-    "start": { "description": "Time from the note start until the sub sounds: Envelope 1 delay", "unit": "s", "min": 0.05, "max": 0.2, "default": 0.11 },
-    "length": { "description": "How long the sub holds at full level: Envelope 1 hold", "unit": "s", "min": 0.05, "max": 0.25, "default": 0.12 }
+    "start": {
+      "description": "Time from the note start until the sub sounds: Envelope 1 delay",
+      "unit": "s",
+      "min": 0.05,
+      "max": 0.2,
+      "default": 0.11
+    },
+    "length": {
+      "description": "How long the sub holds at full level: Envelope 1 hold",
+      "unit": "s",
+      "min": 0.05,
+      "max": 0.25,
+      "default": 0.12
+    }
   }
 }

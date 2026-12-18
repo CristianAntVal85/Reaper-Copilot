@@ -165,7 +165,10 @@ describe("apply_mix", () => {
     expect(after.tracks.find((t) => t.id === bass)?.volumeDb).toBe(0);
   });
 
-  it.each(["uptempo-1-loud", "uptempo-2-loud"])("applies the shipped %s: four kick layers and Lead faders, a 2-FX master chain, one undo step, nothing missing", async (id) => {
+  it.each([
+    ["uptempo-1-loud", [-12, -9, 2, -8, -6]],
+    ["uptempo-2-loud", [-14, -11, 1, -9, -7]],
+  ])("applies the shipped %s: four kick layers and Lead faders, a 2-FX master chain, one undo step, nothing missing", async (id, levels) => {
     const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../reaper");
     const presets = await loadPresets(path.join(root, "presets"));
     const mixes = await loadMixes(path.join(root, "mixes"), presets);
@@ -178,7 +181,7 @@ describe("apply_mix", () => {
     const state = await daw.getProjectState();
     expect(state.master.fx).toHaveLength(2);
     const db = (name: string) => state.tracks.find((t) => t.id === ids.get(name))?.volumeDb;
-    expect([db("Kick Click"), db("Kick Punch"), db("Kick Sub"), db("Kick Tail"), db("Lead")]).toEqual([-9, -6, -3, -9, 0]);
+    expect([db("Kick Click"), db("Kick Punch"), db("Kick Sub"), db("Kick Tail"), db("Lead")]).toEqual(levels);
     expect((await daw.undo()).undone).toBe("Copilot: apply_mix");
     expect((await daw.getProjectState()).master.fx).toEqual([]);
   });

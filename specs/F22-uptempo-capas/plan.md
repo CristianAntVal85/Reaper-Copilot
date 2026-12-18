@@ -166,7 +166,7 @@ La nota es larga a propósito: si acaba antes de que la capa arranque (la cola e
   - `uptempo-2-loud`, `uptempo-1-loud` con las cuatro pistas, y borrado de `uptempo-kick` y `vital_kick_uptempo`.
   - Pruebas: `apply_mix` de cada receta con las 5 pistas (`missing` vacío, `undoSteps` 1) y `list_mixes` con `style` `uptempo`, que devuelve las dos.
   - Hecho cuando: `pnpm check` en verde y ningún archivo de `reaper/` ni de `libs/` menciona los dos identificadores retirados.
-- [ ] **T5. Medida, ajuste y escucha** (hilo principal, Reaper real).
+- [x] **T5. Medida, ajuste y escucha** (hilo principal, Reaper real).
   - Criterios 2 a 4 en las dos estructuras: ajustar knobs, niveles y master.
   - Descripciones con lo medido, pruebas en el mismo commit y tabla en la sección 7 de este plan.
   - Escucha del usuario (criterio 5).
@@ -186,3 +186,32 @@ Con Reaper abierto en una pestaña vacía y el puente cargado, en una sola sesi�
 5. El usuario escucha los dos Drop 1 (criterio 5).
 
 Después: `pnpm check:full`, `pnpm test:reaper` y `reviewer`. No toca el puente, el adaptador ni rutas, así que va sin `reviewer-security`.
+
+## 7. Medidas de T5
+
+Reaper real, 2026-12-17, raíz `F`. Se renderiza el item del Drop 1 (16 compases) y se mide con `kick_phases.py --all`, `analyze_audio` y `verify_task`. Items alineados (desviación 0 ms): 3 por pista en `uptempo-2` y 4 en `uptempo-1`. `duration` y `tempo` en `pass` en los tres renders finales.
+
+**Criterio 3** (bombo solo, `uptempo-2` a 160 BPM; faders −9, −6, −3 y −6; pico −1,5 dB):
+
+| Medida | Provisional | Final | Se acepta |
+|---|---|---|---|
+| Ataque, mid − sub | −8,4 | **+7,7** | ≥ 0 |
+| Sub, mid − sub | −54,6 | **−56,1** | ≤ −18 |
+| Cola, mid − sub | −15,6 | **−4,7** | −12 a +3 |
+| Cola − sub, en sub | −2,6 | **−6,1** | −12 a −3 |
+
+**Cambios en los presets:**
+- **Punch:** sierra una octava arriba en vez de seno, `pitch` 0,6, `drive` 20 y caída de tono de 90 ms. Con dos octavas perdía el cuerpo (+22 dB).
+- **Cola:** segunda sierra dos octavas arriba, `cutoff` 60 y `drive` 20. Solo con abrir el filtro no ganaba medios (−15,6).
+- **Sub y click:** sin cambios.
+
+**Criterio 4** (con lead y receta; `missing` vacío; `sub` la banda más fuerte):
+
+| Receta | Click / Punch / Sub / Tail / Lead (dB) | drive / threshold / ceiling | LUFS (objetivo) | Pico |
+|---|---|---|---|---|
+| `uptempo-1-loud` | −12 / −9 / 2 / −8 / −6 | 80 / −9 / −3 | −4,8 (−4,5) | −1,4 |
+| `uptempo-2-loud` | −14 / −11 / 1 / −9 / −7 | 82 / −9 / −3 | −4,7 (−4,1) | −1,8 |
+
+Con los valores provisionales, las mezclas daban −2,8 LUFS y un pico de −0,1 a −0,2 dB.
+
+**Criterio 5 (escucha).** 2026-12-18: el usuario escuchó el Drop 1 de `uptempo-2` (160 BPM) y de `uptempo-1` (175 BPM), en `F`, con las cuatro capas, el lead y su receta, y aceptó los dos como punto de partida para retocar a mano.

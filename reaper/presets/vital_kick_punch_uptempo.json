@@ -1,35 +1,93 @@
 {
   "id": "vital_kick_punch_uptempo",
-  "styles": ["uptempo"],
-  "description": "Provisional, not measured. Vital synthesizer, uptempo kick punch layer: a sine whose pitch falls with Envelope 2 (pitch knob), held 70 ms and then cut by a 40 ms decay, through heavy distortion, so the body fills the mids from 0 to about 110 ms. It is an instrument: put it first on its own MIDI track with the same notes as the other uptempo kick layers (around F1); the sub layer takes over after it.",
+  "styles": [
+    "uptempo"
+  ],
+  "description": "Vital synthesizer, uptempo kick punch layer: a distorted saw one octave above the note whose pitch falls with Envelope 2 (pitch knob, 90 ms), held 70 ms and cut by a 40 ms decay, so the body fills the mids from 0 to about 110 ms; follow it with eq_lowcut so the low end stays with the sub layer. It is an instrument: put it first on its own MIDI track with the same notes as the other uptempo kick layers (around F1). Measured at 160 BPM on F1 in the 16-bar Drop 1 of uptempo-2, through eq_lowcut, fader 0: bass -14.4 dB, mid -15.5, lowMid -17.3, sub -54.0, integratedLufs -9.3, peak 0.0 dB, so lower the fader (the style mixes use -9 and -11).",
   "fx": [
     {
       "plugin": "Vital (Vital Audio)",
       "state": {
-        "wavetables": { "osc1": "sine" },
-        "modulations": [{ "source": "env_2", "destination": "osc_1_transpose" }]
+        "wavetables": {
+          "osc1": "saw"
+        },
+        "modulations": [
+          {
+            "source": "env_2",
+            "destination": "osc_1_transpose"
+          }
+        ]
       },
       "params": {
-        "Volume": { "value": -4 },
-        "Oscillator 1 Unison Voices": { "value": 1 },
-        "Filter 1 Switch": { "option": "Off" },
-        "Distortion Switch": { "option": "On" },
-        "Distortion Drive": { "knob": "drive" },
-        "Envelope 1 Attack": { "value": 0 },
-        "Envelope 1 Hold": { "value": 0.07 },
-        "Envelope 1 Decay": { "knob": "length" },
-        "Envelope 1 Sustain": { "value": 0 },
-        "Envelope 1 Release": { "value": 0.02 },
-        "Envelope 2 Attack": { "value": 0 },
-        "Envelope 2 Decay": { "value": 0.04 },
-        "Envelope 2 Sustain": { "value": 0 },
-        "Modulation 1 Amount": { "knob": "pitch" }
+        "Volume": {
+          "value": -4
+        },
+        "Oscillator 1 Unison Voices": {
+          "value": 1
+        },
+        "Oscillator 1 Transpose": {
+          "value": 12
+        },
+        "Filter 1 Switch": {
+          "option": "Off"
+        },
+        "Distortion Switch": {
+          "option": "On"
+        },
+        "Distortion Drive": {
+          "knob": "drive"
+        },
+        "Envelope 1 Attack": {
+          "value": 0
+        },
+        "Envelope 1 Hold": {
+          "value": 0.07
+        },
+        "Envelope 1 Decay": {
+          "knob": "length"
+        },
+        "Envelope 1 Sustain": {
+          "value": 0
+        },
+        "Envelope 1 Release": {
+          "value": 0.02
+        },
+        "Envelope 2 Attack": {
+          "value": 0
+        },
+        "Envelope 2 Decay": {
+          "value": 0.09
+        },
+        "Envelope 2 Sustain": {
+          "value": 0
+        },
+        "Modulation 1 Amount": {
+          "knob": "pitch"
+        }
       }
     }
   ],
   "knobs": {
-    "length": { "description": "Decay after the 70 ms hold: Envelope 1 decay", "unit": "s", "min": 0.01, "max": 0.1, "default": 0.04 },
-    "pitch": { "description": "Pitch fall at the start of the punch (1 is +48 semitones); it sets how high the body hits before it drops to the note", "unit": "amount", "min": 0.2, "max": 0.6, "default": 0.4 },
-    "drive": { "description": "Vital distortion drive; more is harder and louder", "unit": "dB", "min": 0, "max": 20, "default": 16 }
+    "length": {
+      "description": "Decay after the 70 ms hold: Envelope 1 decay",
+      "unit": "s",
+      "min": 0.01,
+      "max": 0.1,
+      "default": 0.04
+    },
+    "pitch": {
+      "description": "Pitch fall at the start of the punch (1 is +48 semitones); it sets how high the body hits before it drops to the note",
+      "unit": "amount",
+      "min": 0.2,
+      "max": 0.8,
+      "default": 0.6
+    },
+    "drive": {
+      "description": "Vital distortion drive; more is harder and louder",
+      "unit": "dB",
+      "min": 0,
+      "max": 20,
+      "default": 20
+    }
   }
 }
