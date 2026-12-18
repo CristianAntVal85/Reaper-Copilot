@@ -34,7 +34,7 @@ function describe(error: unknown): string {
 
 /**
  * Analyzes `assetPath`, reusing a stored result when the same bytes were analyzed with the same
- * `targetBpm` and cache revision. The cache is an optimization: a failing or corrupt cache is
+ * `targetBpm`, segment and cache revision. The cache is an optimization: a failing or corrupt cache is
  * logged and ignored, never propagated. Analyzer errors propagate as `analyze_audio` always did.
  * A hit is reported to `ctx.trace` so the per-call trace can count it.
  *
@@ -50,8 +50,8 @@ export async function analyzeWithCache(
     sha256: await hashFile(assetPath),
     targetBpm: options.targetBpm ?? null,
     revision,
-    startSec: null,
-    endSec: null,
+    startSec: options.startSec ?? null,
+    endSec: options.endSec ?? null,
   };
 
   try {

@@ -172,7 +172,7 @@ Orden aprobado por el usuario (2026-12-18), que se anota en la sección 13 del d
     - un tramo válido, que da `segment` y una duración medida coherente;
     - un argumento que falta, que da el código 1;
     - un fin pasado de la duración, un tramo menor de 0,5 s o un inicio negativo, que dan el código 4.
-- [ ] **T4. Adaptador y caché.**
+- [x] **T4. Adaptador y caché.**
   - Qué incluye: el adaptador pasa el tramo y traduce el 4 a `out_of_range`; la migración de `analysis_cache`; `analyzeWithCache` usa la clave nueva.
   - Hecho cuando:
     - las pruebas del adaptador (argumentos y código 4) y de `sqlite-storage` (la migración desde una base v1 conserva las tareas y las trazas; dos tramos del mismo archivo son entradas distintas) están en verde;

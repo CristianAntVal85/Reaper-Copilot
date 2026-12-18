@@ -91,6 +91,26 @@ describe("PythonAnalyzer", () => {
     expect(args).toEqual(["-m", "analysis", "analyze", "--target-bpm", "190", "--", nasty]);
   });
 
+  it("passes the segment before the separator", async () => {
+    const argsFile = join(dir, "segment-args.txt");
+    const pythonPath = await fakePython(`for a in "$@"; do printf '%s\\n' "$a"; done > '${argsFile}'\necho '${JSON.stringify(VALID)}'`);
+    await new PythonAnalyzer({ pythonPath }).analyze(audio, { startSec: 12.5, endSec: 30 });
+    const args = (await readFile(argsFile, "utf8")).split("\n").slice(0, -1);
+    expect(args).toEqual(["-m", "analysis", "analyze", "--start-sec", "12.5", "--end-sec", "30", "--", audio]);
+  });
+
+  it("rejects a non-finite or half-given segment before starting a process", async () => {
+    const analyzer = new PythonAnalyzer({ pythonPath: "/nonexistent/python" });
+    for (const options of [
+      { startSec: Number.NaN, endSec: 5 },
+      { startSec: 0, endSec: Number.POSITIVE_INFINITY },
+      { startSec: 1 },
+      { endSec: 5 },
+    ]) {
+      expect((await failure(analyzer.analyze(audio, options))).code).toBe("analysis_failed");
+    }
+  });
+
   it("omits --target-bpm when no target is given", async () => {
     const argsFile = join(dir, "args-plain.txt");
     const pythonPath = await fakePython(
@@ -159,6 +179,14 @@ describe("PythonAnalyzer", () => {
     const pythonPath = await fakePython("echo 'unsupported_format: not audio' >&2; exit 3");
     const error = await failure(new PythonAnalyzer({ pythonPath }).analyze(audio));
     expect(error.code).toBe("unsupported_format");
+  });
+
+  it("maps exit code 4 to out_of_range with a fixed message and no stderr", async () => {
+    const pythonPath = await fakePython("echo 'out_of_range: /secret/x.wav segment' >&2; exit 4");
+    const error = await failure(new PythonAnalyzer({ pythonPath }).analyze(audio, { startSec: 1, endSec: 99 }));
+    expect(error.code).toBe("out_of_range");
+    expect(error.message).not.toContain("secret");
+    expect(String((error.cause as Error).message)).toContain("secret");
   });
 
   it("maps any other non-zero exit to analysis_failed", async () => {

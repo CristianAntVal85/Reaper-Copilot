@@ -64,6 +64,7 @@ export function childEnv(source: NodeJS.ProcessEnv = process.env): NodeJS.Proces
 const EXIT_MESSAGES = {
   file_not_found: "the file does not exist or cannot be read",
   unsupported_format: "the file is not decodable audio or is shorter than 0.5 s",
+  out_of_range: "the requested segment is outside the audio or shorter than 0.5 s",
   analysis_failed: "the analysis failed unexpectedly",
 } as const;
 
@@ -109,7 +110,7 @@ export class PythonAnalyzer implements AnalyzerPort {
   }
 
   async analyze(path: AssetPath, options: AnalyzeOptions = {}): Promise<AudioFeatures> {
-    const result = await this.#run(this.#args("analyze", path, options));
+    const result = await this.#run(this.#args("analyze", path, options, true));
     if (result.code !== 0) throw this.#exitError(result);
 
     return this.#parse(result.stdout, AudioFeaturesSchema);
@@ -122,13 +123,30 @@ export class PythonAnalyzer implements AnalyzerPort {
     return this.#parse(result.stdout, StructureAnalysisSchema);
   }
 
-  #args(subcommand: string, path: AssetPath, options: AnalyzeOptions): string[] {
+  #args(
+    subcommand: string,
+    path: AssetPath,
+    options: AnalyzeOptions,
+    withSegment = false,
+  ): string[] {
     const args = ["-m", "analysis", subcommand];
     if (options.targetBpm !== undefined) {
       if (!Number.isFinite(options.targetBpm) || options.targetBpm <= 0) {
         throw new CopilotError("analysis_failed", "targetBpm must be a positive finite number");
       }
       args.push("--target-bpm", String(options.targetBpm));
+    }
+    if (withSegment && (options.startSec !== undefined || options.endSec !== undefined)) {
+      const { startSec, endSec } = options;
+      if (
+        startSec === undefined ||
+        endSec === undefined ||
+        !Number.isFinite(startSec) ||
+        !Number.isFinite(endSec)
+      ) {
+        throw new CopilotError("analysis_failed", "startSec and endSec must be finite numbers, both or neither");
+      }
+      args.push("--start-sec", String(startSec), "--end-sec", String(endSec));
     }
     // "--" keeps a path that starts with "-" from being read as an option.
     args.push("--", path);
@@ -160,7 +178,14 @@ export class PythonAnalyzer implements AnalyzerPort {
   }
 
   #exitError(result: RunResult): CopilotError {
-    const code = result.code === 2 ? "file_not_found" : result.code === 3 ? "unsupported_format" : "analysis_failed";
+    const code =
+      result.code === 2
+        ? "file_not_found"
+        : result.code === 3
+          ? "unsupported_format"
+          : result.code === 4
+            ? "out_of_range"
+            : "analysis_failed";
     const exit = result.code === null ? "a signal" : `code ${result.code}`;
     const detail = result.stderr.trim().slice(0, DETAIL_CAP_CHARS);
     // The stderr goes in `cause`, which only reaches the server log, never the client.

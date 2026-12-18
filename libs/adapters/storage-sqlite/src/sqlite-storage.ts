@@ -19,6 +19,8 @@ import {
  * as this sentinel. Real targets are strictly positive (`AnalysisCacheKeySchema`).
  */
 const NO_TARGET_BPM = 0;
+/** Same reason for a missing segment: real bounds are never negative. */
+const NO_SEGMENT = -1;
 
 /** Append-only. Each entry runs once, in order, inside a transaction. */
 const MIGRATIONS: readonly string[] = [
@@ -56,6 +58,18 @@ const MIGRATIONS: readonly string[] = [
      UNIQUE (task_id, attempt)
    );
    ALTER TABLE tool_calls ADD COLUMN task_id TEXT;`,
+  // The cache is disposable: the key gains the segment, so the table is recreated empty.
+  `DROP TABLE analysis_cache;
+   CREATE TABLE analysis_cache (
+     sha256 TEXT NOT NULL,
+     target_bpm REAL NOT NULL,
+     start_sec REAL NOT NULL,
+     end_sec REAL NOT NULL,
+     revision TEXT NOT NULL,
+     features_json TEXT NOT NULL,
+     created_at TEXT NOT NULL,
+     PRIMARY KEY (sha256, target_bpm, start_sec, end_sec, revision)
+   );`,
 ];
 
 export interface SqliteStorageOptions {
@@ -102,11 +116,11 @@ export class SqliteStorage implements StoragePort {
       this.#db.exec("PRAGMA journal_mode = WAL");
       migrate(this.#db);
       this.#getCache = this.#db.prepare(
-        "SELECT features_json FROM analysis_cache WHERE sha256 = ? AND target_bpm = ? AND revision = ?",
+        "SELECT features_json FROM analysis_cache WHERE sha256 = ? AND target_bpm = ? AND start_sec = ? AND end_sec = ? AND revision = ?",
       );
       this.#putCache = this.#db.prepare(
-        `INSERT OR REPLACE INTO analysis_cache (sha256, target_bpm, revision, features_json, created_at)
-         VALUES (?, ?, ?, ?, ?)`,
+        `INSERT OR REPLACE INTO analysis_cache (sha256, target_bpm, start_sec, end_sec, revision, features_json, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
       );
       this.#insertCall = this.#db.prepare(
         `INSERT INTO tool_calls
@@ -137,7 +151,13 @@ export class SqliteStorage implements StoragePort {
   }
 
   async getCachedAnalysis(key: AnalysisCacheKey): Promise<AudioFeatures | null> {
-    const row = this.#getCache.get(key.sha256, key.targetBpm ?? NO_TARGET_BPM, key.revision);
+    const row = this.#getCache.get(
+      key.sha256,
+      key.targetBpm ?? NO_TARGET_BPM,
+      key.startSec ?? NO_SEGMENT,
+      key.endSec ?? NO_SEGMENT,
+      key.revision,
+    );
     if (row === undefined) return null;
     try {
       const parsed = AudioFeaturesSchema.safeParse(JSON.parse(String(row["features_json"])));
@@ -152,6 +172,8 @@ export class SqliteStorage implements StoragePort {
     this.#putCache.run(
       key.sha256,
       key.targetBpm ?? NO_TARGET_BPM,
+      key.startSec ?? NO_SEGMENT,
+      key.endSec ?? NO_SEGMENT,
       key.revision,
       JSON.stringify(valid),
       new Date().toISOString(),
