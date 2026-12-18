@@ -185,7 +185,7 @@ Orden aprobado por el usuario (2026-12-18), que se anota en la sección 13 del d
   - Hecho cuando:
     - las pruebas con `FakeAnalyzer` cubren el paso del tramo, el error de entrada y el acierto de caché por tramo;
     - `pnpm mcp:call analyze_audio` sobre un audio del workspace devuelve la v3.
-- [ ] **T6. Pares de evaluación.**
+- [x] **T6. Pares de evaluación.**
   - Qué incluye:
     - el esquema zod del archivo `pairs.json`: `{ id, style, reference: { path, startSec, endSec }, render: { path, startSec?, endSec? }, rating: 1-5, notes? }`;
     - `evals-similarity.ts`, que analiza cada par con la caché y saca la tabla y Spearman;
