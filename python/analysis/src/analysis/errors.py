@@ -22,3 +22,7 @@ def unsupported_format(message: str, detail: str | None = None) -> AnalysisError
 
 def analysis_failed(message: str, detail: str | None = None) -> AnalysisError:
     return AnalysisError("analysis_failed", message, 1, detail)
+
+
+def out_of_range(message: str, detail: str | None = None) -> AnalysisError:
+    return AnalysisError("out_of_range", message, 4, detail)

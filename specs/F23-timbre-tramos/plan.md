@@ -166,7 +166,7 @@ Orden aprobado por el usuario (2026-12-18), que se anota en la sección 13 del d
   - Hecho cuando:
     - `pytest` pasa las pruebas sintéticas del criterio 1 (seno, ruido, caída exponencial, silencio, pad);
     - la salida de `analyze` cumple `AudioFeaturesSchema` (`pnpm check:full` → `test:contract`).
-- [ ] **T3. Tramo en Python.**
+- [x] **T3. Tramo en Python.**
   - Qué incluye: `--start-sec`/`--end-sec`, el recorte y el error `out_of_range` con el código 4.
   - Hecho cuando hay pruebas en `test_cli.py` para:
     - un tramo válido, que da `segment` y una duración medida coherente;
