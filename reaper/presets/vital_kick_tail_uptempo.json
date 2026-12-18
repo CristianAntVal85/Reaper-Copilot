@@ -1,0 +1,94 @@
+{
+  "id": "vital_kick_tail_uptempo",
+  "styles": [
+    "uptempo"
+  ],
+  "description": "Vital synthesizer, uptempo kick tail layer: a saw on the note plus a second saw two octaves up, through a low-pass filter and strong distortion. Envelope 1 delays its start by 245 ms and then sustains until the note ends (release 10 ms), so the dirty tail rings in the last part of each beat. It is an instrument: put it first on its own MIDI track with the same notes as the other uptempo kick layers (around F1). The notes must be long (kick-4x4-long, kick-4x4-break): a note shorter than start is silent. Measured at 160 BPM on F1 in the 16-bar Drop 1 of uptempo-2, fader 0: bass -13.4 dB, sub -16.6, lowMid -20.8, mid -21.3, integratedLufs -11.2, peak -3.0 dB. With the second saw the mids of the tail sit 4.7 dB below its sub; without it, 15.6 dB below.",
+  "fx": [
+    {
+      "plugin": "Vital (Vital Audio)",
+      "state": {
+        "wavetables": {
+          "osc1": "saw",
+          "osc2": "saw"
+        }
+      },
+      "params": {
+        "Volume": {
+          "value": -6
+        },
+        "Oscillator 1 Unison Voices": {
+          "value": 1
+        },
+        "Oscillator 2 Switch": {
+          "option": "On"
+        },
+        "Oscillator 2 Destination": {
+          "option": "FILTER 1"
+        },
+        "Oscillator 2 Transpose": {
+          "value": 24
+        },
+        "Oscillator 2 Unison Voices": {
+          "value": 1
+        },
+        "Filter 1 Switch": {
+          "option": "On"
+        },
+        "Filter 1 Cutoff": {
+          "knob": "cutoff"
+        },
+        "Filter 1 Resonance": {
+          "value": 20
+        },
+        "Distortion Switch": {
+          "option": "On"
+        },
+        "Distortion Drive": {
+          "knob": "drive"
+        },
+        "Envelope 1 Delay": {
+          "knob": "start"
+        },
+        "Envelope 1 Attack": {
+          "value": 0
+        },
+        "Envelope 1 Hold": {
+          "value": 0
+        },
+        "Envelope 1 Decay": {
+          "value": 0.1
+        },
+        "Envelope 1 Sustain": {
+          "value": 1
+        },
+        "Envelope 1 Release": {
+          "value": 0.01
+        }
+      }
+    }
+  ],
+  "knobs": {
+    "start": {
+      "description": "Time from the note start until the tail sounds: Envelope 1 delay",
+      "unit": "s",
+      "min": 0.15,
+      "max": 0.35,
+      "default": 0.245
+    },
+    "drive": {
+      "description": "Vital distortion drive; more is harder and louder",
+      "unit": "dB",
+      "min": 0,
+      "max": 20,
+      "default": 20
+    },
+    "cutoff": {
+      "description": "Low-pass cutoff in semitones relative to C4 (261.6 Hz); higher is brighter",
+      "unit": "semitones",
+      "min": 0,
+      "max": 60,
+      "default": 60
+    }
+  }
+}

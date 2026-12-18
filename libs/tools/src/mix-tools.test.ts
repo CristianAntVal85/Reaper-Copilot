@@ -165,24 +165,28 @@ describe("apply_mix", () => {
     expect(after.tracks.find((t) => t.id === bass)?.volumeDb).toBe(0);
   });
 
-  it("applies the shipped uptempo-1-loud: Kick and Lead faders, a 2-FX master chain, one undo step, nothing missing", async () => {
+  it.each([
+    ["uptempo-1-loud", [-12, -9, 2, -8, -6]],
+    ["uptempo-2-loud", [-14, -11, 1, -9, -7]],
+  ])("applies the shipped %s: four kick layers and Lead faders, a 2-FX master chain, one undo step, nothing missing", async (id, levels) => {
     const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../reaper");
     const presets = await loadPresets(path.join(root, "presets"));
     const mixes = await loadMixes(path.join(root, "mixes"), presets);
     const daw = new FakeDaw();
-    const kick = await track(daw, "Kick");
-    await track(daw, "Lead");
-    const out = applyMix.outputSchema.parse(await applyMix.handler({ mix: "uptempo-1-loud" }, { ...context(daw), mixes, presets }));
-    expect(out).toMatchObject({ mix: "uptempo-1-loud", missing: [], undoSteps: 1 });
+    const ids = new Map<string, string>();
+    for (const name of ["Kick Click", "Kick Punch", "Kick Sub", "Kick Tail", "Lead"]) ids.set(name, await track(daw, name));
+    const out = applyMix.outputSchema.parse(await applyMix.handler({ mix: id }, { ...context(daw), mixes, presets }));
+    expect(out).toMatchObject({ mix: id, missing: [], undoSteps: 1 });
     expect(out.master?.preset).toBe("master_loud");
     const state = await daw.getProjectState();
     expect(state.master.fx).toHaveLength(2);
-    expect(state.tracks.find((t) => t.id === kick)?.volumeDb).toBe(0);
+    const db = (name: string) => state.tracks.find((t) => t.id === ids.get(name))?.volumeDb;
+    expect([db("Kick Click"), db("Kick Punch"), db("Kick Sub"), db("Kick Tail"), db("Lead")]).toEqual(levels);
     expect((await daw.undo()).undone).toBe("Copilot: apply_mix");
     expect((await daw.getProjectState()).master.fx).toEqual([]);
   });
 
-  it.each(["hardstyle", "rawstyle", "uptempo"])("applies the shipped %s-1-loud with Kick and Lead tracks: nothing missing, Lead at its level", async (style) => {
+  it.each(["hardstyle", "rawstyle"])("applies the shipped %s-1-loud with Kick and Lead tracks: nothing missing, Lead at its level", async (style) => {
     const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../reaper");
     const presets = await loadPresets(path.join(root, "presets"));
     const mixes = await loadMixes(path.join(root, "mixes"), presets);

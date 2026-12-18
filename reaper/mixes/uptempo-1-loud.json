@@ -1,20 +1,23 @@
 {
   "id": "uptempo-1-loud",
-  "description": "Loud mix for uptempo-1 aiming at -4.5 LUFS, the Drop 1 level of the style's reference track, with the kick at 0 dB and the lead at 0 dB. Retune the levels and the master knobs when parts are added. Measured at 175 BPM in F with Kick and Lead (drive 80, threshold -12, ceiling -2.0): Drop 1 -4.2 LUFS, peak -1.4 dB, sub strongest, 400-5000 Hz band -8.2 dB relative to the total. Kick only, with drive 90 and ceiling -1.5: -4.2 LUFS.",
+  "description": "Loud mix for uptempo-1 aiming at -4.5 LUFS, the Drop 1 level of the style's reference track, with the four kick layers and the lead. Retune the levels and the master knobs when parts are added. Measured at 175 BPM in F: Drop 1 -4.8 LUFS, peak -1.4 dB, sub strongest (-7.4 dB; bass -10.7, mid -11.4).",
   "styles": [
     "uptempo"
   ],
   "structure": "uptempo-1",
   "levels": {
-    "Kick": 0,
-    "Lead": 0
+    "Kick Click": -12,
+    "Kick Punch": -9,
+    "Kick Sub": 2,
+    "Kick Tail": -8,
+    "Lead": -6
   },
   "master": {
     "preset": "master_loud",
     "knobs": {
       "drive": 80,
-      "threshold": -12,
-      "ceiling": -2.0
+      "threshold": -9,
+      "ceiling": -3
     }
   }
 }

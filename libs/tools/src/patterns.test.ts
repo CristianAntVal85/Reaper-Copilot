@@ -32,11 +32,16 @@ async function dirWith(files: Record<string, unknown>): Promise<string> {
 describe("loadPatterns", () => {
   it("loads the kick and bass patterns", async () => {
     const patterns = await loadPatterns(path.join(ROOT, "patterns"));
-    expect(patterns.map((p) => p.id)).toEqual(["bass-long", "bass-offbeat-root", "bass-offbeat", "bass-rolling", "hat-offbeat-fill", "hat-offbeat", "kick-4x4-fill", "kick-4x4", "kick-8ths", "lead-chromatic-breakdown", "lead-chromatic-drop", "lead-hardstyle-drop", "lead-hardstyle-melody", "lead-rawstyle-melody", "lead-rawstyle-screech", "pad-chords", "riser-16", "snare-roll"]);
+    expect(patterns.map((p) => p.id)).toEqual(["bass-long", "bass-offbeat-root", "bass-offbeat", "bass-rolling", "hat-offbeat-fill", "hat-offbeat", "kick-4x4-break", "kick-4x4-fill", "kick-4x4-long", "kick-4x4", "kick-8ths", "lead-chromatic-breakdown", "lead-chromatic-drop", "lead-hardstyle-drop", "lead-hardstyle-melody", "lead-rawstyle-melody", "lead-rawstyle-screech", "pad-chords", "riser-16", "snare-roll"]);
     const byId = (id: string) => patterns.find((p) => p.id === id);
     expect(byId("kick-4x4")?.notes).toHaveLength(4);
     expect(byId("kick-8ths")?.notes).toHaveLength(8);
     expect(byId("kick-4x4-fill")?.notes).toHaveLength(9);
+    expect(byId("kick-4x4-long")).toMatchObject({ bars: 1, octave: 1 });
+    expect(byId("kick-4x4-long")?.notes.map((x) => [x.beat, x.length, x.semitones, x.velocity])).toEqual([0, 1, 2, 3].map((b) => [b, 0.95, 0, 127]));
+    expect(byId("kick-4x4-break")).toMatchObject({ bars: 4, octave: 1 });
+    expect(byId("kick-4x4-break")?.notes.map((x) => x.beat)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    expect(byId("kick-4x4-break")?.notes.every((x) => x.length === 0.95 && x.semitones === 0 && x.velocity === 127)).toBe(true);
     expect(byId("bass-long")?.notes).toHaveLength(4);
     expect(byId("bass-offbeat")?.notes).toHaveLength(16);
     expect(byId("bass-rolling")?.notes).toHaveLength(48);
@@ -144,7 +149,7 @@ describe("loadArrangements", () => {
     const patterns = await loadPatterns(path.join(ROOT, "patterns"));
     const presets = await loadPresets(path.join(ROOT, "presets"));
     const arrangements = await loadArrangements(path.join(ROOT, "arrangements"), patterns, presets);
-    expect(arrangements.map((a) => a.id)).toEqual(["hardcore-bass", "hardcore-hat", "hardcore-kick-click", "hardcore-kick-punch", "hardcore-kick-tail", "hardcore-kick", "hardcore-lead", "hardcore-pad", "hardcore-riser", "hardcore-snare", "hardstyle-kick", "hardstyle-lead", "newstyle-bass", "newstyle-kick", "rawstyle-kick", "rawstyle-lead", "uptempo-kick", "uptempo-lead"]);
+    expect(arrangements.map((a) => a.id)).toEqual(["hardcore-bass", "hardcore-hat", "hardcore-kick-click", "hardcore-kick-punch", "hardcore-kick-tail", "hardcore-kick", "hardcore-lead", "hardcore-pad", "hardcore-riser", "hardcore-snare", "hardstyle-kick", "hardstyle-lead", "newstyle-bass", "newstyle-kick", "rawstyle-kick", "rawstyle-lead", "uptempo-kick-click", "uptempo-kick-punch", "uptempo-kick-sub", "uptempo-kick-tail", "uptempo-lead"]);
     const kick = arrangements.find((a) => a.id === "hardcore-kick");
     expect(kick).toMatchObject({ trackName: "Kick", presets: ["vital_kick"] });
     expect(kick?.roles.build).toBe("kick-8ths");
@@ -247,7 +252,9 @@ describe("list_patterns", () => {
       expect.objectContaining({ id: "bass-rolling", notes: 48 }),
       expect.objectContaining({ id: "hat-offbeat-fill", part: "hat", bars: 2, octave: 4, notes: 9 }),
       expect.objectContaining({ id: "hat-offbeat", part: "hat", bars: 1, octave: 4, notes: 4 }),
+      expect.objectContaining({ id: "kick-4x4-break", part: "kick", bars: 4, octave: 1, notes: 12 }),
       expect.objectContaining({ id: "kick-4x4-fill", part: "kick", bars: 2, octave: 1, notes: 9 }),
+      expect.objectContaining({ id: "kick-4x4-long", part: "kick", bars: 1, octave: 1, notes: 4 }),
       expect.objectContaining({ id: "kick-4x4", part: "kick", bars: 1, octave: 1, notes: 4 }),
       expect.objectContaining({ id: "kick-8ths", notes: 8 }),
       expect.objectContaining({ id: "lead-chromatic-breakdown", part: "lead", bars: 8, octave: 4, notes: 22 }),
@@ -277,7 +284,10 @@ describe("list_patterns", () => {
       expect.objectContaining({ id: "newstyle-kick", styles: ["newstyle"], trackName: "Kick", presets: ["vital_kick_newstyle"], roles: expect.objectContaining({ drop: "kick-4x4", groove: null }) }),
       expect.objectContaining({ id: "rawstyle-kick", styles: ["rawstyle"], trackName: "Kick", presets: ["vital_kick_rawstyle"], roles: expect.objectContaining({ drop: "kick-4x4", groove: "kick-4x4" }) }),
       expect.objectContaining({ id: "rawstyle-lead", styles: ["rawstyle"], trackName: "Lead", presets: ["vital_screech_rawstyle"], roles: expect.objectContaining({ drop: "lead-rawstyle-screech", breakdown: "lead-rawstyle-melody", groove: null }) }),
-      expect.objectContaining({ id: "uptempo-kick", styles: ["uptempo"], trackName: "Kick", presets: ["vital_kick_uptempo"], roles: expect.objectContaining({ drop: "kick-4x4", groove: "kick-4x4" }) }),
+      expect.objectContaining({ id: "uptempo-kick-click", styles: ["uptempo"], trackName: "Kick Click", presets: ["vital_kick_click", "eq_lowcut"], roles: expect.objectContaining({ drop: "kick-4x4-break", groove: "kick-4x4-long", outro: "kick-4x4-long", build: null }) }),
+      expect.objectContaining({ id: "uptempo-kick-punch", styles: ["uptempo"], trackName: "Kick Punch", presets: ["vital_kick_punch_uptempo", "eq_lowcut"], roles: expect.objectContaining({ drop: "kick-4x4-break", groove: "kick-4x4-long" }) }),
+      expect.objectContaining({ id: "uptempo-kick-sub", styles: ["uptempo"], trackName: "Kick Sub", presets: ["vital_kick_sub_uptempo"], roles: expect.objectContaining({ drop: "kick-4x4-break", groove: "kick-4x4-long" }) }),
+      expect.objectContaining({ id: "uptempo-kick-tail", styles: ["uptempo"], trackName: "Kick Tail", presets: ["vital_kick_tail_uptempo"], roles: expect.objectContaining({ drop: "kick-4x4-break", groove: "kick-4x4-long" }) }),
       expect.objectContaining({ id: "uptempo-lead", styles: ["uptempo"], trackName: "Lead", presets: ["vital_hard_lead"], roles: expect.objectContaining({ drop: "lead-chromatic-drop", breakdown: "lead-chromatic-breakdown", groove: null }) }),
     ]);
   });
@@ -292,14 +302,14 @@ describe("list_patterns", () => {
     expect(all.patterns).toHaveLength(patterns.length);
     expect(all.arrangements.map((a) => a.id)).toContain("newstyle-kick");
     const hardcore = await run({ style: "hardcore" });
-    expect(hardcore.arrangements).toHaveLength(arrangements.length - 8);
+    expect(hardcore.arrangements).toHaveLength(arrangements.length - 11);
     expect(hardcore.arrangements.map((a) => a.id)).not.toContain("newstyle-kick");
     expect(hardcore.patterns).toHaveLength(patterns.length);
     const newstyle = await run({ style: "newstyle" });
     expect(newstyle.arrangements.map((a) => a.id)).toEqual(["newstyle-bass", "newstyle-kick"]);
     expect(newstyle.patterns).toHaveLength(patterns.length);
     const kicks = await run({ part: "kick" });
-    expect(kicks.patterns.map((p) => p.id)).toEqual(["kick-4x4-fill", "kick-4x4", "kick-8ths"]);
+    expect(kicks.patterns.map((p) => p.id)).toEqual(["kick-4x4-break", "kick-4x4-fill", "kick-4x4-long", "kick-4x4", "kick-8ths"]);
     expect(kicks.arrangements.every((a) => a.part === "kick")).toBe(true);
     expect(kicks.arrangements.length).toBeGreaterThan(0);
     expect((await run({ part: "kick", style: "newstyle" })).arrangements.map((a) => a.id)).toEqual(["newstyle-kick"]);
@@ -307,6 +317,7 @@ describe("list_patterns", () => {
     expect(newstyleBass.arrangements.map((a) => a.id)).toEqual(["newstyle-bass"]);
     expect(newstyleBass.patterns.map((p) => p.id)).toContain("bass-offbeat-root");
     expect(newstyleBass.arrangements.map((a) => a.id)).not.toContain("hardcore-bass");
+    expect((await run({ part: "kick", style: "uptempo" })).arrangements.map((a) => a.id)).toEqual(["uptempo-kick-click", "uptempo-kick-punch", "uptempo-kick-sub", "uptempo-kick-tail"]);
     for (const style of ["hardstyle", "rawstyle", "uptempo"]) {
       const leads = (await run({ part: "lead", style })).arrangements.map((a) => a.id);
       expect(leads).toEqual([`${style}-lead`]);

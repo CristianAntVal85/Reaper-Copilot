@@ -1,0 +1,81 @@
+{
+  "id": "kick-4x4-break",
+  "description": "Layered-kick drop pattern over 4 bars: long four-on-the-floor notes (0.95 beat) for 3 bars and a silent fourth bar. 12 hits on the root note.",
+  "part": "kick",
+  "bars": 4,
+  "octave": 1,
+  "notes": [
+    {
+      "beat": 0,
+      "length": 0.95,
+      "semitones": 0,
+      "velocity": 127
+    },
+    {
+      "beat": 1,
+      "length": 0.95,
+      "semitones": 0,
+      "velocity": 127
+    },
+    {
+      "beat": 2,
+      "length": 0.95,
+      "semitones": 0,
+      "velocity": 127
+    },
+    {
+      "beat": 3,
+      "length": 0.95,
+      "semitones": 0,
+      "velocity": 127
+    },
+    {
+      "beat": 4,
+      "length": 0.95,
+      "semitones": 0,
+      "velocity": 127
+    },
+    {
+      "beat": 5,
+      "length": 0.95,
+      "semitones": 0,
+      "velocity": 127
+    },
+    {
+      "beat": 6,
+      "length": 0.95,
+      "semitones": 0,
+      "velocity": 127
+    },
+    {
+      "beat": 7,
+      "length": 0.95,
+      "semitones": 0,
+      "velocity": 127
+    },
+    {
+      "beat": 8,
+      "length": 0.95,
+      "semitones": 0,
+      "velocity": 127
+    },
+    {
+      "beat": 9,
+      "length": 0.95,
+      "semitones": 0,
+      "velocity": 127
+    },
+    {
+      "beat": 10,
+      "length": 0.95,
+      "semitones": 0,
+      "velocity": 127
+    },
+    {
+      "beat": 11,
+      "length": 0.95,
+      "semitones": 0,
+      "velocity": 127
+    }
+  ]
+}

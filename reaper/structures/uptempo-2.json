@@ -1,0 +1,51 @@
+{
+  "id": "uptempo-2",
+  "styles": [
+    "uptempo"
+  ],
+  "description": "Uptempo (about 160 BPM): long intro, short build-up, a first drop, a break, a melody section, a pre-drop and a long second drop. Form derived from one reference track (measured at 160 BPM); the outro is added so it can be mixed.",
+  "beatsPerBar": 4,
+  "suggestedBpm": 160,
+  "sections": [
+    {
+      "name": "Intro",
+      "bars": 20,
+      "role": "intro"
+    },
+    {
+      "name": "Build-up",
+      "bars": 4,
+      "role": "build"
+    },
+    {
+      "name": "Drop 1",
+      "bars": 16,
+      "role": "drop"
+    },
+    {
+      "name": "Break",
+      "bars": 8,
+      "role": "breakdown"
+    },
+    {
+      "name": "Melody",
+      "bars": 12,
+      "role": "breakdown"
+    },
+    {
+      "name": "Pre-drop",
+      "bars": 4,
+      "role": "pre_drop"
+    },
+    {
+      "name": "Drop 2",
+      "bars": 24,
+      "role": "drop"
+    },
+    {
+      "name": "Outro",
+      "bars": 8,
+      "role": "outro"
+    }
+  ]
+}

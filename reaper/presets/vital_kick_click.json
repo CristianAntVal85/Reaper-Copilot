@@ -1,6 +1,6 @@
 {
   "id": "vital_kick_click",
-  "styles": ["hardcore"],
+  "styles": ["hardcore", "uptempo"],
   "description": "Vital synthesizer, kick click layer: a saw whose pitch falls 48 semitones in about 10 ms (Envelope 2 decay 0.01) with a 12 ms amplitude envelope, then Vital's distortion, so only a short bright attack is left. It is an instrument: put it first on its own MIDI track, before any FX preset, with the same notes as the kick (around F1); it adds the attack and leaves the low end to the kick. With the defaults (clip A1, C2, E2 eighths at 120 BPM) bands.high is the strongest band (-26.9 dB; highMid -27.3, mid -28.7, lowMid -36.4, bass -41.5, sub -56.3), integratedLufs -19.9, peakDb -0.1, crestFactorDb 25.5. With the earlier default drive 12, a 4-bar kick-4x4 clip in F1 at 190 BPM measured integratedLufs -23.3, peakDb -1.0, highMid -30.1 (strongest), bass -42.1 and sub -56.0. A click is short, so its integrated loudness stays low while its peak is near the top: raise the track fader rather than the drive. length 0.005->0.05 s: bands.sub +46.1 dB, bands.bass +46.8 dB, bands.high +1.6 dB, integratedLufs +7.4 dB, crestFactorDb from 29.4 to 19.1 (at 0.05 s bands.bass becomes the strongest band: it is no longer a click but a short kick); drive 0->20 dB: integratedLufs +13.9 dB, peakDb from -10.1 to 0.0 (it clips at the top), bands.mid +17.7 dB, bands.high +12.2 dB.",
   "fx": [
     {

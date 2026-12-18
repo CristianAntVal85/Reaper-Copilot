@@ -1,0 +1,20 @@
+{
+  "id": "uptempo-kick-sub",
+  "styles": ["uptempo"],
+  "description": "Sub layer of the uptempo kick on its own track: four on the floor in drops and grooves, with a gap bar every fourth bar in drops; silent elsewhere. Same notes as the other three layers; use root F or G on all four.",
+  "part": "kick",
+  "trackName": "Kick Sub",
+  "presets": [
+    "vital_kick_sub_uptempo"
+  ],
+  "roles": {
+    "drop": "kick-4x4-break",
+    "groove": "kick-4x4-long",
+    "outro": "kick-4x4-long",
+    "build": null,
+    "intro": null,
+    "pre_drop": null,
+    "breakdown": null,
+    "bridge": null
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "uptempo-2-loud",
+  "description": "Loud mix for uptempo-2 aiming at -4.1 LUFS, the level of the style's reference track, with the four kick layers and the lead. Retune the levels and the master knobs when parts are added. Measured at 160 BPM in F: Drop 1 -4.7 LUFS, peak -1.8 dB, sub strongest (-7.7 dB; bass -10.3, mid -11.5).",
+  "styles": [
+    "uptempo"
+  ],
+  "structure": "uptempo-2",
+  "levels": {
+    "Kick Click": -14,
+    "Kick Punch": -11,
+    "Kick Sub": 1,
+    "Kick Tail": -9,
+    "Lead": -7
+  },
+  "master": {
+    "preset": "master_loud",
+    "knobs": {
+      "drive": 82,
+      "threshold": -9,
+      "ceiling": -3
+    }
+  }
+}
