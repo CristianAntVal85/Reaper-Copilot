@@ -171,7 +171,7 @@ La nota es larga a propósito: si acaba antes de que la capa arranque (la cola e
   - Descripciones con lo medido, pruebas en el mismo commit y tabla en la sección 7 de este plan.
   - Escucha del usuario (criterio 5).
   - Hecho cuando: criterios 2 a 5 cumplidos y `pnpm check` en verde.
-- [ ] **T6. Documentos.**
+- [x] **T6. Documentos.**
   - Documento maestro v2.30: ampliación en 5.2 (con la regla de las capas y la retirada) y criterio de F22 en 13.
   - `CHANGELOG.md` y `estado.md` (≤ 30 líneas; F21 fusionada).
   - Hecho cuando: `pnpm check` en verde.
