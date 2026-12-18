@@ -177,7 +177,7 @@ Orden aprobado por el usuario (2026-12-18), que se anota en la sección 13 del d
   - Hecho cuando:
     - las pruebas del adaptador (argumentos y código 4) y de `sqlite-storage` (la migración desde una base v1 conserva las tareas y las trazas; dos tramos del mismo archivo son entradas distintas) están en verde;
     - `pnpm check` está en verde.
-- [ ] **T5. Herramientas.**
+- [x] **T5. Herramientas.**
   - Qué incluye:
     - `analyze_audio` con `startSec`/`endSec` y `compare_audio` con ellos por lado;
     - validación zod: los dos o ninguno, `startSec ≥ 0`, `endSec − startSec ≥ 0,5`;

@@ -18,7 +18,7 @@ export const startTask = defineTool({
   description:
     "Register the user's request and the success criteria of a piece of work, so the result can be verified with measurements afterwards. " +
     "Call it BEFORE working, with the user's request verbatim in request, and source = the audio file (relative to the workspace) the work starts from; omit it when the work starts from nothing (for example a new MIDI clip), but then delta criteria are not allowed. " +
-    "Each own criterion has an id, a metric (file.durationSec, tempo.bpm, loudness.integratedLufs, loudness.peakDb, bands.sub, bands.bass, bands.lowMid, bands.mid, bands.highMid, bands.high, dynamics.crestFactorDb), " +
+    "Each own criterion has an id, a metric (file.durationSec, tempo.bpm, loudness.integratedLufs, loudness.peakDb, bands.sub, bands.bass, bands.lowMid, bands.mid, bands.highMid, bands.high, dynamics.crestFactorDb, timbre.centroidHz, timbre.rolloffHz, timbre.flatness, envelope.attackMs, envelope.decayMs; criteria on envelope.* are unmeasured when the render, or the source in delta basis, has no strikes: envelope.hits 0), " +
     "a basis and min and/or max. Basis absolute checks the metric of the render; basis delta checks render minus source, and its interval must exclude 0 (min > 0 or max < 0) because a change is required. " +
     "Criteria are derived from target: with bpm and bars, duration within ±0.020 s of the expected length; with bpm, tempo within ±1 BPM. " +
     "The ids duration and tempo are reserved for those derived criteria. " +
