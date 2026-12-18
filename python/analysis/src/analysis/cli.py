@@ -12,8 +12,9 @@ from analysis.replay import replay_assets
 from analysis.structure import analyze_structure
 from analysis.levels import band_energies_db, crest_factor_db, integrated_lufs, peak_db
 from analysis.tempo import SAMPLE_RATE, estimate_tempo
+from analysis.timbre import envelope_features, timbre_features
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 
 class _Parser(argparse.ArgumentParser):
@@ -58,6 +59,7 @@ def analyze(path: Path, target_bpm: float | None) -> dict:
             "sampleRate": audio.sample_rate,
             "channels": audio.channels,
         },
+        "segment": None,
         "tempo": {
             "bpm": tempo.bpm,
             "confidence": tempo.confidence,
@@ -81,6 +83,8 @@ def analyze(path: Path, target_bpm: float | None) -> dict:
         },
         "bands": {name: round(value, 2) for name, value in band_energies_db(audio).items()},
         "dynamics": {"crestFactorDb": round(crest_factor_db(audio), 2)},
+        "timbre": timbre_features(audio),
+        "envelope": envelope_features(audio),
     }
 
 

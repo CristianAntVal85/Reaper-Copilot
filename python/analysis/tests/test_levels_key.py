@@ -87,11 +87,14 @@ def test_output_has_exactly_the_contract_keys_and_finite_numbers(write_wav):
     output = run_json(write_wav("sine.wav", sine(440, -6)))
     assert {k: set(v) if isinstance(v, dict) else None for k, v in output.items()} == {
         "schemaVersion": None,
+        "segment": None,
         "file": {"sha256", "durationSec", "sampleRate", "channels"},
         "tempo": {"bpm", "confidence", "alternatives", "target"},
         "key": {"tonic", "mode", "confidence"},
         "loudness": {"integratedLufs", "peakDb"},
         "bands": {"sub", "bass", "lowMid", "mid", "highMid", "high"},
         "dynamics": {"crestFactorDb"},
+        "timbre": {"centroidHz", "rolloffHz", "flatness"},
+        "envelope": {"hits", "attackMs", "decayMs"},
     }
     assert all(math.isfinite(n) for n in _numbers(output))

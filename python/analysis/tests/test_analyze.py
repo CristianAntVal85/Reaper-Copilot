@@ -90,7 +90,7 @@ def test_target_picks_the_octave(write_wav):
 def test_output_has_file_data_in_contract_format(write_wav):
     path = write_wav("stereo.wav", np.stack([click_track(170)] * 2, axis=1))
     output = json.loads(run("analyze", str(path)).stdout)
-    assert output["schemaVersion"] == 2
+    assert output["schemaVersion"] == 3
     file = output["file"]
     assert len(file["sha256"]) == 64 and file["sha256"] == file["sha256"].lower()
     assert file["sampleRate"] == SR and file["channels"] == 2

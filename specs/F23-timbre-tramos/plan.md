@@ -161,7 +161,7 @@ Orden aprobado por el usuario (2026-12-18), que se anota en la sección 13 del d
   - Hecho cuando:
     - las pruebas de `audio-features`, `feature-diff`, `task` y `storage` cubren los campos nuevos, la regla de `hits` 0 y el rechazo de la v2;
     - `pnpm check` está en verde.
-- [ ] **T2. Timbre y envolvente en Python.**
+- [x] **T2. Timbre y envolvente en Python.**
   - Qué incluye: `timbre.py` y `cli.py` en v3 con `segment: null`.
   - Hecho cuando:
     - `pytest` pasa las pruebas sintéticas del criterio 1 (seno, ruido, caída exponencial, silencio, pad);
