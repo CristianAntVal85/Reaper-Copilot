@@ -6,6 +6,11 @@ export const AnalysisCacheKeySchema = z.strictObject({
   sha256,
   targetBpm: z.number().finite().positive().nullable(),
   revision: z.string().min(1),
+  /** Measured span; both `null` for the whole file. */
+  startSec: z.number().finite().min(0).nullable(),
+  endSec: z.number().finite().min(0).nullable(),
+}).refine((k) => (k.startSec === null) === (k.endSec === null), {
+  message: "startSec and endSec are both set or both null",
 });
 
 export type AnalysisCacheKey = z.infer<typeof AnalysisCacheKeySchema>;

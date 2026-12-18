@@ -9,13 +9,16 @@ import type {
 
 /** A valid `AudioFeatures` value, used when a test does not care about the content. */
 export const SAMPLE_AUDIO_FEATURES: AudioFeatures = {
-  schemaVersion: 2,
+  schemaVersion: 3,
   file: { sha256: "a".repeat(64), durationSec: 12.5, sampleRate: 44100, channels: 2 },
+  segment: null,
   tempo: { bpm: 120, confidence: 0.9, alternatives: [60, 240], target: null },
   key: { tonic: "A", mode: "minor", confidence: 0.8 },
   loudness: { integratedLufs: -14, peakDb: -1 },
   bands: { sub: -30, bass: -20, lowMid: -22, mid: -24, highMid: -28, high: -35 },
   dynamics: { crestFactorDb: 12 },
+  timbre: { centroidHz: 2000, rolloffHz: 6000, flatness: 0.05 },
+  envelope: { hits: 8, attackMs: 4, decayMs: 200 },
 };
 
 /** Valid `ReplayAssets`: a flat waveform and a falling spectrum on 96 log-spaced bands. */

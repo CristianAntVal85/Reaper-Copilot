@@ -57,7 +57,7 @@ const V1_SQL = `CREATE TABLE analysis_cache (
 let counter = 0;
 describeStorageBehaviour("SqliteStorage", async () => open(join(dir, `case-${counter++}.db`)));
 
-const KEY: AnalysisCacheKey = { sha256: "a".repeat(64), targetBpm: null, revision: "r1" };
+const KEY: AnalysisCacheKey = { sha256: "a".repeat(64), targetBpm: null, revision: "r1", startSec: null, endSec: null };
 
 describe("SqliteStorage", () => {
   it("creates missing parent directories and the database", async () => {

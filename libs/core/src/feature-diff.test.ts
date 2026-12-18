@@ -9,17 +9,21 @@ import {
 } from "./index.ts";
 
 const base: AudioFeatures = AudioFeaturesSchema.parse({
-  schemaVersion: 2,
+  schemaVersion: 3,
+  segment: null,
   file: { sha256: "a".repeat(64), durationSec: 12.4, sampleRate: 44100, channels: 2 },
   tempo: { bpm: 128.0, confidence: 0.82, alternatives: [64.0, 256.0], target: null },
   key: { tonic: "A", mode: "minor", confidence: 0.61 },
   loudness: { integratedLufs: -9.3, peakDb: -0.4 },
   bands: { sub: -18.2, bass: -12.1, lowMid: -14.0, mid: -15.3, highMid: -17.8, high: -22.5 },
   dynamics: { crestFactorDb: 7.9 },
+  timbre: { centroidHz: 2000, rolloffHz: 6000, flatness: 0.05 },
+  envelope: { hits: 8, attackMs: 4, decayMs: 200 },
 });
 
 const other: AudioFeatures = AudioFeaturesSchema.parse({
-  schemaVersion: 2,
+  schemaVersion: 3,
+  segment: null,
   file: { sha256: "b".repeat(64), durationSec: 15.123, sampleRate: 48000, channels: 2 },
   tempo: {
     bpm: 130.37,
@@ -31,12 +35,14 @@ const other: AudioFeatures = AudioFeaturesSchema.parse({
   loudness: { integratedLufs: -10.333, peakDb: -1.1 },
   bands: { sub: -20, bass: -11.557, lowMid: -14.004, mid: -15, highMid: -18.1, high: -21.5 },
   dynamics: { crestFactorDb: 9.015 },
+  timbre: { centroidHz: 2750.5, rolloffHz: 6000, flatness: 0.08 },
+  envelope: { hits: 8, attackMs: 3.5, decayMs: 150.25 },
 });
 
 const labels = { a: "demo/a.mp3", b: "demo/b.mp3" };
 
 describe("FEATURE_METRICS", () => {
-  it("lists the 11 metrics of the master document", () => {
+  it("lists the 16 metrics of the master document", () => {
     expect([...FEATURE_METRICS]).toEqual([
       "file.durationSec",
       "tempo.bpm",
@@ -49,6 +55,11 @@ describe("FEATURE_METRICS", () => {
       "bands.highMid",
       "bands.high",
       "dynamics.crestFactorDb",
+      "timbre.centroidHz",
+      "timbre.rolloffHz",
+      "timbre.flatness",
+      "envelope.attackMs",
+      "envelope.decayMs",
     ]);
   });
 
@@ -57,17 +68,29 @@ describe("FEATURE_METRICS", () => {
     expect(readMetric(other, "tempo.bpm")).toBe(130.37);
     expect(readMetric(other, "bands.lowMid")).toBe(-14.004);
     expect(readMetric(other, "dynamics.crestFactorDb")).toBe(9.015);
+    expect(readMetric(other, "timbre.centroidHz")).toBe(2750.5);
+    expect(readMetric(other, "timbre.rolloffHz")).toBe(6000);
+    expect(readMetric(other, "timbre.flatness")).toBe(0.08);
+    expect(readMetric(other, "envelope.attackMs")).toBe(3.5);
+    expect(readMetric(other, "envelope.decayMs")).toBe(150.25);
   });
 });
 
 describe("compareFeatures", () => {
   const diff = compareFeatures(base, other, labels);
 
+  it("diffs the timbre and envelope metrics", () => {
+    expect(diff.metrics["timbre.centroidHz"]).toEqual({ a: 2000, b: 2750.5, delta: 750.5 });
+    expect(diff.metrics["timbre.flatness"].delta).toBe(0.03);
+    expect(diff.metrics["envelope.attackMs"].delta).toBe(-0.5);
+    expect(diff.metrics["envelope.decayMs"].delta).toBe(-49.75);
+  });
+
   it("passes FeatureDiffSchema", () => {
     expect(FeatureDiffSchema.safeParse(diff).success).toBe(true);
   });
 
-  it("has exactly the 11 metric keys", () => {
+  it("has exactly the 16 metric keys", () => {
     expect(Object.keys(diff.metrics).sort()).toEqual([...FEATURE_METRICS].sort());
   });
 

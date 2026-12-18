@@ -50,6 +50,8 @@ export async function analyzeWithCache(
     sha256: await hashFile(assetPath),
     targetBpm: options.targetBpm ?? null,
     revision,
+    startSec: null,
+    endSec: null,
   };
 
   try {

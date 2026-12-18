@@ -13,16 +13,19 @@ import {
 // in sync.
 
 export const FEATURES = AudioFeaturesSchema.parse({
-  schemaVersion: 2,
+  schemaVersion: 3,
+  segment: null,
   file: { sha256: "a".repeat(64), durationSec: 12.5, sampleRate: 44100, channels: 2 },
   tempo: { bpm: 120, confidence: 0.9, alternatives: [60, 240], target: null },
   key: { tonic: "A", mode: "minor", confidence: 0.8 },
   loudness: { integratedLufs: -14, peakDb: -1 },
   bands: { sub: -30, bass: -20, lowMid: -22, mid: -24, highMid: -28, high: -35 },
   dynamics: { crestFactorDb: 12 },
+  timbre: { centroidHz: 2000, rolloffHz: 6000, flatness: 0.05 },
+  envelope: { hits: 8, attackMs: 4, decayMs: 200 },
 });
 
-const KEY: AnalysisCacheKey = { sha256: "a".repeat(64), targetBpm: null, revision: "r1" };
+const KEY: AnalysisCacheKey = { sha256: "a".repeat(64), targetBpm: null, revision: "r1", startSec: null, endSec: null };
 
 function trace(step: number, overrides: Partial<ToolCallTrace> = {}): ToolCallTrace {
   return {

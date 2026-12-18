@@ -151,7 +151,7 @@ Orden aprobado por el usuario (2026-12-18), que se anota en la sección 13 del d
 
 ## 5. Tareas
 
-- [ ] **T1. Contrato v3 en el núcleo.**
+- [x] **T1. Contrato v3 en el núcleo.**
   - Qué incluye:
     - `AudioFeaturesSchema` v3 (`timbre`, `envelope`, `segment`);
     - las 5 métricas en `FEATURE_METRICS` y `readMetric`;

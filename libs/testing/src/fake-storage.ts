@@ -136,7 +136,7 @@ export class FakeStorage implements StoragePort {
 }
 
 function cacheId(key: AnalysisCacheKey): string {
-  return JSON.stringify([key.sha256, key.targetBpm, key.revision]);
+  return JSON.stringify([key.sha256, key.targetBpm, key.revision, key.startSec, key.endSec]);
 }
 
 /** Deep copy of JSON-shaped data (the packages here build without Node's `structuredClone` types). */

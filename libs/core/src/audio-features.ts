@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const AUDIO_FEATURES_SCHEMA_VERSION = 2;
+export const AUDIO_FEATURES_SCHEMA_VERSION = 3;
 
 /**
  * Revision of the analysis method in `python/analysis`. Bump it by hand whenever the method
@@ -24,6 +24,11 @@ export const AudioFeaturesSchema = z.strictObject({
     sampleRate: z.number().int().positive(),
     channels: z.number().int().positive(),
   }),
+  /** The measured span (`null` = the whole file). Everything below is measured on it. */
+  segment: z
+    .strictObject({ startSec: finite.min(0), endSec: finite.positive() })
+    .refine((s) => s.startSec < s.endSec, { message: "startSec must be below endSec" })
+    .nullable(),
   tempo: z.strictObject({
     bpm: finite.positive(),
     confidence,
@@ -55,6 +60,17 @@ export const AudioFeaturesSchema = z.strictObject({
   }),
   dynamics: z.strictObject({
     crestFactorDb: finite,
+  }),
+  timbre: z.strictObject({
+    centroidHz: finite.min(0),
+    rolloffHz: finite.min(0),
+    flatness: finite.min(0).max(1),
+  }),
+  /** `hits` is 0 when no strike was found; then both times are 0 and criteria are unmeasured. */
+  envelope: z.strictObject({
+    hits: z.number().int().min(0),
+    attackMs: finite.min(0),
+    decayMs: finite.min(0),
   }),
 });
 

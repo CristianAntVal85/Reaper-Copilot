@@ -28,6 +28,9 @@ import type { AnalysisCacheKey, ToolCallTrace } from "./storage.ts";
 
 export interface AnalyzeOptions {
   targetBpm?: number;
+  /** Measured span in seconds; both or neither. */
+  startSec?: number;
+  endSec?: number;
 }
 
 export interface AnalyzerPort {

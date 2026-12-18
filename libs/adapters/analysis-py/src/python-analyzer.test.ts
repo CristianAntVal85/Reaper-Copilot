@@ -11,7 +11,8 @@ import {
 import { childEnv, PythonAnalyzer } from "./python-analyzer.ts";
 
 const VALID: AudioFeatures = {
-  schemaVersion: 2,
+  schemaVersion: 3,
+  segment: null,
   file: {
     sha256: "a".repeat(64),
     durationSec: 12.4,
@@ -30,6 +31,8 @@ const VALID: AudioFeatures = {
     high: -22.5,
   },
   dynamics: { crestFactorDb: 7.9 },
+  timbre: { centroidHz: 2000, rolloffHz: 6000, flatness: 0.05 },
+  envelope: { hits: 8, attackMs: 4, decayMs: 200 },
 };
 
 let dir: string;
