@@ -42,6 +42,7 @@ describe("loadPresets", () => {
       "vital_bass",
       "vital_bass_newstyle",
       "vital_hard_lead",
+      "vital_hard_lead_uptempo",
       "vital_hardcore_bass",
       "vital_hat_open",
       "vital_kick",
@@ -75,7 +76,7 @@ describe("loadPresets", () => {
     expect(preset?.description).toContain("Measured on");
   });
 
-  it("loads the style leads with their knobs and style filters; uptempo shares vital_hard_lead", async () => {
+  it("loads the style leads with their knobs and style filters; uptempo has its brighter vital_hard_lead_uptempo", async () => {
     const presets = await loadPresets(PRESET_DIR);
     const get = (id: string) => presets.find((p) => p.id === id);
     expect(get("vital_lead_hardstyle")).toMatchObject({ styles: ["hardstyle"] });
@@ -87,11 +88,13 @@ describe("loadPresets", () => {
     expect(get("vital_screech_rawstyle")).toMatchObject({ styles: ["rawstyle"] });
     expect(Object.keys(get("vital_screech_rawstyle")?.knobs ?? {})).toEqual(["drive", "cutoff", "resonance", "wobble"]);
     expect(get("vital_screech_rawstyle")?.fx[0]?.state?.modulations).toEqual([{ source: "lfo_1", destination: "filter_1_cutoff" }]);
-    expect(get("vital_hard_lead")?.styles).toEqual(["hardcore", "uptempo"]);
+    expect(get("vital_hard_lead")?.styles).toEqual(["hardcore"]);
+    expect(get("vital_hard_lead_uptempo")).toMatchObject({ styles: ["uptempo"], knobs: { cutoff: { default: 60 }, drive: { default: 14 } } });
     const forStyle = (style: string) => presets.filter((p) => p.styles?.includes(style as never)).map((p) => p.id);
     expect(forStyle("hardstyle")).toContain("vital_lead_hardstyle");
     expect(forStyle("rawstyle")).toContain("vital_screech_rawstyle");
-    expect(forStyle("uptempo")).toContain("vital_hard_lead");
+    expect(forStyle("uptempo")).toContain("vital_hard_lead_uptempo");
+    expect(forStyle("uptempo")).not.toContain("vital_hard_lead");
     expect(forStyle("newstyle")).not.toContain("vital_hard_lead");
   });
 

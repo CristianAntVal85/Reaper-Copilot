@@ -144,7 +144,7 @@ describe("fill_structure", () => {
   it.each([
     ["hardstyle", 155, "D#", "vital_lead_hardstyle", ["Breakdown 1", "Drop 1", "Breakdown 2", "Drop 2"]],
     ["rawstyle", 165, "F", "vital_screech_rawstyle", ["Drop 1", "Breakdown", "Drop 2", "Break", "Drop 3"]],
-    ["uptempo", 175, "F", "vital_hard_lead", ["Drop 1", "Break", "Drop 2"]],
+    ["uptempo", 175, "F", "vital_hard_lead_uptempo", ["Drop 1", "Break", "Drop 2"]],
   ])("fills %s-1 with %s-lead: one Lead item per lead section, aligned with regions", async (style, bpm, root, preset, names) => {
     const { daw, ctx } = await setup();
     await daw.setTempo(bpm);
