@@ -19,7 +19,9 @@ MIN_RISE_DB = 6.0  # a real hit rises at least this much above the quietest poin
 LOOKBACK_SEC = 0.05
 ATTACK_START_FRACTION = 0.3
 PEAK_FRACTION = 0.9  # first frame this close to the peak: robust to the ripple of low carriers
-MIN_FALL_DB = 3.0  # a hit also falls after its peak; a fade-in keeps rising
+MIN_FALL_DB = 6.0  # a hit also falls after its peak; a fade-in keeps rising
+HIT_FRAME = 2048  # the hit test reads a slower envelope: a pad's beating voices ripple it by less than MIN_RISE_DB
+HIT_LOOKBACK_SEC = 0.1
 
 
 def _mono(audio: LoadedAudio) -> np.ndarray:
@@ -59,6 +61,7 @@ def envelope_features(audio: LoadedAudio) -> dict:
         return none
     sr = audio.sample_rate
     env = librosa.feature.rms(y=y, frame_length=ENV_FRAME, hop_length=ENV_HOP)[0]
+    hit_env = librosa.feature.rms(y=y, frame_length=HIT_FRAME, hop_length=ENV_HOP)[0]
     hold = max(1, int(HOLD_SEC * sr / ENV_HOP))
     held = maximum_filter1d(env, size=hold, mode="nearest")
     decay_hold = max(1, int(DECAY_HOLD_SEC * sr / ENV_HOP))
@@ -71,6 +74,7 @@ def envelope_features(audio: LoadedAudio) -> dict:
     max_frames = int(MAX_HIT_SEC * sr / ENV_HOP)
     hits = []  # (peak, attack_ms, decay_ms)
     lookback = int(LOOKBACK_SEC * sr / ENV_HOP)
+    hit_lookback = int(HIT_LOOKBACK_SEC * sr / ENV_HOP)
     for index, onset in enumerate(onsets):
         limit = min(len(env), onset + max_frames)
         if index + 1 < len(onsets):
@@ -80,17 +84,21 @@ def envelope_features(audio: LoadedAudio) -> dict:
         window = env[onset:limit]
         peak = float(np.max(window))
         peak_at = onset + int(np.nonzero(window >= PEAK_FRACTION * peak)[0][0])
-        floor = float(np.min(held[max(0, onset - lookback) : peak_at + 1]))
-        if peak <= 0 or peak < floor * 10 ** (MIN_RISE_DB / 20):
+        slow = hit_env[onset:limit]
+        slow_peak = float(np.max(slow))
+        slow_peak_at = onset + int(np.argmax(slow))
+        slow_floor = float(np.min(hit_env[max(0, onset - hit_lookback) : slow_peak_at + 1]))
+        if peak <= 0 or slow_peak < slow_floor * 10 ** (MIN_RISE_DB / 20):
             continue  # no real rise: a sustained sound, not a hit
+        if float(np.min(hit_env[slow_peak_at:limit])) > slow_peak * 10 ** (-MIN_FALL_DB / 20):
+            continue
+        floor = float(np.min(held[max(0, onset - lookback) : peak_at + 1]))
         # The RMS window is centred, so the backtracked onset can sit inside the rise:
         # the attack starts where the envelope leaves 20 % of its rise above the floor.
         threshold = floor + ATTACK_START_FRACTION * (peak - floor)
         before = np.nonzero(env[max(0, onset - lookback) : peak_at + 1] <= threshold)[0]
         start = max(0, onset - lookback) + int(before[-1])
         after = decay_env[peak_at:limit]
-        if float(np.min(held[peak_at:limit])) > peak * 10 ** (-MIN_FALL_DB / 20):
-            continue
         below = np.nonzero(after <= peak * 10 ** (-DECAY_DB / 20))[0]
         decay_frames = int(below[0]) if below.size else len(after)
         hits.append((peak, (peak_at - start) * frame_ms, decay_frames * frame_ms))

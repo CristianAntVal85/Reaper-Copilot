@@ -51,7 +51,7 @@ describe("AnalysisCacheKeySchema", () => {
   });
 
   it("builds the revision from the schema version and the analysis revision", () => {
-    expect(ANALYSIS_CACHE_REVISION).toBe("3.2");
+    expect(ANALYSIS_CACHE_REVISION).toBe("3.3");
   });
 });
 

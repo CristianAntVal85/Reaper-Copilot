@@ -56,6 +56,19 @@ def test_sustained_pad_has_no_hits(write_wav):
     assert envelope_features(_load(write_wav, pad))["hits"] == 0
 
 
+def test_detuned_pad_ripple_is_not_counted_as_hits(write_wav):
+    # Detuned voices beat against each other: the fast envelope ripples by several dB,
+    # as a supersaw pad does, but nothing rises from a floor and falls back.
+    t = np.arange(4 * SR) / SR
+    pad = np.zeros_like(t)
+    for root in (220.0, 277.2, 329.6):
+        for cents in (-18, -7, 0, 9, 21):
+            pad += np.sin(2 * np.pi * root * 2 ** (cents / 1200) * t)
+    pad *= 0.3 / np.max(np.abs(pad))
+    pad *= np.minimum(1.0, t / 0.5)
+    assert envelope_features(_load(write_wav, pad))["hits"] == 0
+
+
 def test_exponential_hits_give_known_attack_and_decay(write_wav):
     tau = 80.0
     result = envelope_features(_load(write_wav, _hits(tau_ms=tau)))
