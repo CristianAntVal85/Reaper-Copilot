@@ -237,7 +237,7 @@ export interface StemsPort {
     - Las velocidades transcritas quedaban entre 34 y 87; para la escucha se pusieron a 100.
     - Criterio 5: **no se cumple.** El usuario puntúa los 4 pares con un 2, igual que la línea base. Su diagnóstico: solo quedan las crestas. Un sonido que sube y baja poco a poco se corta de golpe cuando queda por debajo de otro, y un glide se convierte en un golpe en el pico. Dos causas: la regla de la línea más aguda corta la nota anterior, y una nota MIDI fija no representa una curva de tono (haría falta pitch bend, que ni `fill_structure` ni el puente escriben).
     - Decisión del usuario: la fase se cierra con el criterio 5 sin cumplir. El siguiente paso es comparar capa por capa (los stems de la referencia como pistas silenciadas en paralelo, con `import_audio`, sin código nuevo). La curva de tono queda como candidata para una fase posterior.
-- [ ] **T8. Documentos.**
+- [x] **T8. Documentos.**
   - Qué incluye:
     - documento maestro v2.32: 5.2, 8.1 (el contrato de `separation`), la lista de puertos, 14.1 (stack: Demucs, basic-pitch, PyTorch CPU en un venv aparte) y la fila de la fase 5 en 13;
     - constitución 7 (`StemsPort`);
