@@ -209,7 +209,7 @@ Orden aprobado por el usuario (2026-12-18), que se anota en la sección 13 del d
     - **Criterio 5:** con una tarea de dos criterios, el de `timbre.centroidHz` (1000-3000 Hz) da `pass` sobre el render del pad (2185 Hz) y el de `envelope.decayMs` da `unmeasured`.
     - **Criterio 6:** 8 pares en `pairs.json`, 5 del mismo estilo y 3 cruzados (el plan decía de 3 a 5 pares; se subió a 8 para que Spearman tuviera algo de base). El usuario les puso a todos un 2: «muy poco parecido; las melodías son otras por completo». Con las notas iguales, Spearman da `n/a` en todas las métricas. La evaluación queda como línea base para repetirla tras F24.
     - **Hallazgo para F24:** los 8 renders salen más oscuros que su referencia (centroide de −470 a −4270 Hz, banda `high` de −6 a −29 dB) y de 1 a 2 dB más bajos. La melodía no la mide ninguna métrica: es la propuesta G (F25).
-- [ ] **T8. Documentos.**
+- [x] **T8. Documentos.**
   - Qué incluye:
     - documento maestro v2.31: 5.2 (ampliación), 8.1 (contrato v3, tramo, código 4), 9.2 (métricas y la regla de `hits`) y 13 (fila de la fase 5 y la hoja F23-F26);
     - `CHANGELOG.md` y `estado.md`.
