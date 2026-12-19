@@ -192,7 +192,7 @@ export interface StemsPort {
     - su salida cumple `PatternBodySchema`;
     - los esquemas rechazan las salidas inválidas;
     - `pnpm check` está en verde.
-- [ ] **T4. Adaptador `separation-py`.**
+- [x] **T4. Adaptador `separation-py`.**
   - Qué incluye `PythonStems` con los argumentos, los tiempos límite, la traducción de los códigos 2 a 5 y la validación zod.
   - Hecho cuando:
     - las pruebas con un intérprete falso cubren los argumentos, cada código de salida, el tiempo límite y la salida inválida;
