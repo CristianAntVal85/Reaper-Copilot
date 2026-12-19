@@ -3,7 +3,7 @@
   "styles": [
     "uptempo"
   ],
-  "description": "Vital synthesizer, uptempo kick sub layer: a clean sine on the note, with no pitch modulation and no distortion. Envelope 1 delays its start by 80 ms, holds it 250 ms and cuts it with a 20 ms decay, so it sounds under the tail for most of the beat. It is an instrument: put it first on its own MIDI track with the same notes as the other uptempo kick layers (around F1). Tuned by ear on 2026-12-19 against the bass stem of the style's reference Drop 1 (110 ms and 120 ms left the sub 12 dB short). Measured with the new tail at 189.89 BPM on F in the 16-bar Drop 1 of uptempo-1 (mix uptempo-1-loud, fader +6), on the Demucs bass stem of the render: sub -5.5 dB (reference -1.6), integratedLufs -7.2 (reference -4.5).",
+  "description": "Vital synthesizer, uptempo kick sub layer: a clean sine on the note, with no pitch modulation and no distortion. Envelope 1 delays its start by 80 ms, holds it 250 ms and cuts it with a 20 ms decay, so it sounds under the tail for most of the beat. It is an instrument: put it first on its own MIDI track with the same notes as the other uptempo kick layers (around F1). Tuned by ear on 2026-12-19 against the bass stem of the style's reference Drop 1 (110 ms and 120 ms left the sub 12 dB short). Measured with the new tail at 189.89 BPM on F in the 16-bar Drop 1 of uptempo-1 (mix uptempo-1-loud, fader +6), on the Demucs bass stem of the render: sub -5.5 dB (reference -1.6), integratedLufs -7.2 (reference -4.5). Hand-tuned by ear in Reaper (2026-12-19): filter 1 on as a low-pass at 16.2 semitones with no resonance, to keep the sine pure, and Vital's EQ on (low band +1.3 dB at 28.6 semitones, band +0.1 dB at 57.5); start 0.08 and length 0.25 kept; best placed at about +3 dB on the fader.",
   "fx": [
     {
       "plugin": "Vital (Vital Audio)",
@@ -19,11 +19,23 @@
         "Oscillator 1 Unison Voices": {
           "value": 1
         },
-        "Filter 1 Switch": {
-          "option": "Off"
-        },
         "Distortion Switch": {
           "option": "Off"
+        },
+        "EQ Switch": {
+          "option": "On"
+        },
+        "EQ Low Cutoff": {
+          "value": 28.6
+        },
+        "EQ Low Gain": {
+          "value": 1.3
+        },
+        "EQ Band Cutoff": {
+          "value": 57.5
+        },
+        "EQ Band Gain": {
+          "value": 0.1
         },
         "Envelope 1 Delay": {
           "knob": "start"

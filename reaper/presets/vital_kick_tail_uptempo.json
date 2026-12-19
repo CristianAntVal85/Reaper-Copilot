@@ -3,7 +3,7 @@
   "styles": [
     "uptempo"
   ],
-  "description": "Vital synthesizer, uptempo kick tail layer: a saw on the note plus a second saw two octaves up, through a low-pass filter and strong distortion. Envelope 1 delays its start by 150 ms and then sustains until the note ends (release 10 ms), so the dirty tail fills most of each beat, as the distorted body of an uptempo kick does. It is an instrument: put it first on its own MIDI track with the same notes as the other uptempo kick layers (around F1). The notes must be long (kick-4x4-long, kick-4x4-break): a note shorter than start is silent. Tuned by ear on 2026-12-19 against the bass stem of the style's reference Drop 1 (start 245 ms left only about 70 ms of tail per beat at 190 BPM). Measured with the new sub at 189.89 BPM on F in the 16-bar Drop 1 of uptempo-1 (mix uptempo-1-loud), on the Demucs bass stem of the render: centroid 1983 Hz (reference 2193), mid -19.9 dB (reference -16.3), crest factor 6.1 dB (reference 3.8).",
+  "description": "Vital synthesizer, uptempo kick tail layer: a saw on the note plus a second saw two octaves up, through a low-pass filter and strong distortion. Envelope 1 delays its start by 150 ms and then sustains until the note ends (release 10 ms), so the dirty tail fills most of each beat, as the distorted body of an uptempo kick does. It is an instrument: put it first on its own MIDI track with the same notes as the other uptempo kick layers (around F1). The notes must be long (kick-4x4-long, kick-4x4-break): a note shorter than start is silent. Tuned by ear on 2026-12-19 against the bass stem of the style's reference Drop 1 (start 245 ms left only about 70 ms of tail per beat at 190 BPM). Measured with the new sub at 189.89 BPM on F in the 16-bar Drop 1 of uptempo-1 (mix uptempo-1-loud), on the Demucs bass stem of the render: centroid 1983 Hz (reference 2193), mid -19.9 dB (reference -16.3), crest factor 6.1 dB (reference 3.8). Hand-tuned by ear in Reaper against the uptempo reference (2026-12-19): drive 15.2 dB and cutoff 52.2 semitones (knob defaults), filter 1 resonance 0, a pre-distortion filter (cutoff 69.4 semitones, resonance 32.4%), Vital's EQ on (low band -8.7 dB at 20.7 semitones, band +10.3 dB at 68.7, high band -14.8 dB at 105.6) and envelope 1 decay 0.17 s, release 0.045 s (power 1.42); best placed at about -2.3 dB on the fader. The measurements above predate this tuning.",
   "fx": [
     {
       "plugin": "Vital (Vital Audio)",
@@ -39,13 +39,43 @@
           "knob": "cutoff"
         },
         "Filter 1 Resonance": {
-          "value": 20
+          "value": 0
         },
         "Distortion Switch": {
           "option": "On"
         },
         "Distortion Drive": {
           "knob": "drive"
+        },
+        "Distortion Filter Order": {
+          "option": "Pre"
+        },
+        "Distortion Filter Cutoff": {
+          "value": 69.4
+        },
+        "Distortion Filter Resonance": {
+          "value": 32.4
+        },
+        "EQ Switch": {
+          "option": "On"
+        },
+        "EQ Low Cutoff": {
+          "value": 20.7
+        },
+        "EQ Low Gain": {
+          "value": -8.7
+        },
+        "EQ Band Cutoff": {
+          "value": 68.7
+        },
+        "EQ Band Gain": {
+          "value": 10.3
+        },
+        "EQ High Cutoff": {
+          "value": 105.6
+        },
+        "EQ High Gain": {
+          "value": -14.8
         },
         "Envelope 1 Delay": {
           "knob": "start"
@@ -57,13 +87,16 @@
           "value": 0
         },
         "Envelope 1 Decay": {
-          "value": 0.1
+          "value": 0.17
         },
         "Envelope 1 Sustain": {
           "value": 1
         },
         "Envelope 1 Release": {
-          "value": 0.01
+          "value": 0.045
+        },
+        "Envelope 1 Release Power": {
+          "value": 1.42
         }
       }
     }
@@ -81,14 +114,14 @@
       "unit": "dB",
       "min": 0,
       "max": 20,
-      "default": 20
+      "default": 15.2
     },
     "cutoff": {
       "description": "Low-pass cutoff in semitones relative to C4 (261.6 Hz); higher is brighter",
       "unit": "semitones",
       "min": 0,
       "max": 60,
-      "default": 60
+      "default": 52.2
     }
   }
 }
