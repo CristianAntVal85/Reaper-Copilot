@@ -22,6 +22,7 @@ import type {
 } from "./daw.ts";
 import type { AudioFeatures } from "./audio-features.ts";
 import type { ReplayAssets } from "./replay.ts";
+import type { Segment, SeparationResult, TranscriptionResult } from "./stems.ts";
 import type { StructureAnalysis } from "./structure-analysis.ts";
 import type { Task, Verification } from "./task.ts";
 import type { AnalysisCacheKey, ToolCallTrace } from "./storage.ts";
@@ -39,6 +40,13 @@ export interface AnalyzerPort {
   replayAssets(input: AssetPath, output: string): Promise<ReplayAssets>;
   /** Heuristic segmentation of a track on a 4/4 bar grid. Not cached. */
   analyzeStructure(path: AssetPath, options?: AnalyzeOptions): Promise<StructureAnalysis>;
+}
+
+export interface StemsPort {
+  /** Separates a segment into 4 stems inside `outDir` (must not exist). */
+  separate(path: AssetPath, segment: Segment, outDir: string): Promise<SeparationResult>;
+  /** Raw polyphonic notes of a segment, times relative to its start. */
+  transcribe(path: AssetPath, segment: Segment): Promise<TranscriptionResult>;
 }
 
 export interface StoragePort {

@@ -1,4 +1,4 @@
-import { FakeAnalyzer, FakeDaw, FakeStorage } from "@reaper-copilot/testing";
+import { FakeAnalyzer, FakeDaw, FakeStorage, FakeStems } from "@reaper-copilot/testing";
 import { describe, expect, it } from "vitest";
 import { createMidiClip } from "./create-midi-clip.ts";
 import { createToolRegistry } from "./registry.ts";
@@ -9,7 +9,7 @@ function context(daw?: FakeDaw): ToolContext {
   return {
     workspaceRoot: "/nonexistent-workspace",
     analyzer: new FakeAnalyzer(),
-    storage: new FakeStorage(),
+    storage: new FakeStorage(), stems: new FakeStems(),
     log: () => {},
     ...(daw ? { daw } : {}),
   };
@@ -39,8 +39,8 @@ describe("create_midi_clip", () => {
     expect((await daw.undo()).undone).toBe("Copilot: create_midi_clip");
   });
 
-  it("belongs to the registry: 23 tools in agent mode, 11 in mentor", () => {
-    expect(createToolRegistry(ALL_TOOLS, "agent").list()).toHaveLength(23);
-    expect(createToolRegistry(ALL_TOOLS, "mentor").list()).toHaveLength(11);
+  it("belongs to the registry: 25 tools in agent mode, 13 in mentor", () => {
+    expect(createToolRegistry(ALL_TOOLS, "agent").list()).toHaveLength(25);
+    expect(createToolRegistry(ALL_TOOLS, "mentor").list()).toHaveLength(13);
   });
 });

@@ -112,6 +112,62 @@
       },
       "rating": 2,
       "notes": "Drop 1 against Drop 1. Very little alike; the melody is completely different (no metric measures melody yet)."
+    },
+    {
+      "id": "uptempo-ref-vs-uptempo-riff-drop1",
+      "style": "uptempo",
+      "reference": {
+        "path": "refs/uptempo-ref-1.mp3",
+        "startSec": 45.558,
+        "endSec": 65.78
+      },
+      "render": {
+        "path": "evals-renders/uptempo-riff-drop1.wav"
+      },
+      "rating": 2,
+      "notes": "Drop 1 with the riff transcribed from the reference 'other' stem (bars 16, velocity 100). Melody recognisable in places, but only the crests survive: the top-line rule cuts notes that fall below another sound, and pitch glides become single hits at the peak."
+    },
+    {
+      "id": "hardstyle-ref-vs-hardstyle-riff-drop1",
+      "style": "hardstyle",
+      "reference": {
+        "path": "refs/hardstyle-ref-1.mp3",
+        "startSec": 114.068,
+        "endSec": 138.075
+      },
+      "render": {
+        "path": "evals-renders/hardstyle-riff-drop1.wav"
+      },
+      "rating": 2,
+      "notes": "Drop 1 with the riff transcribed from the reference 'other' stem (bars 16, velocity 100). Melody recognisable in places, but only the crests survive: the top-line rule cuts notes that fall below another sound, and pitch glides become single hits at the peak."
+    },
+    {
+      "id": "rawstyle-ref-vs-rawstyle-riff-drop1",
+      "style": "rawstyle",
+      "reference": {
+        "path": "refs/rawstyle-ref-1.mp3",
+        "startSec": 66.458,
+        "endSec": 90.47
+      },
+      "render": {
+        "path": "evals-renders/rawstyle-riff-drop1.wav"
+      },
+      "rating": 2,
+      "notes": "Drop 1 with the riff transcribed from the reference 'other' stem (bars 16, velocity 100). Melody recognisable in places, but only the crests survive: the top-line rule cuts notes that fall below another sound, and pitch glides become single hits at the peak."
+    },
+    {
+      "id": "hardcore-ref-vs-hardcore-riff-drop1",
+      "style": "hardcore",
+      "reference": {
+        "path": "refs/hardcore-ref-1.mp3",
+        "startSec": 81.589,
+        "endSec": 101.794
+      },
+      "render": {
+        "path": "evals-renders/hardcore-riff-drop1.wav"
+      },
+      "rating": 2,
+      "notes": "Drop 1 with the riff transcribed from the reference 'other' stem (bars 16, velocity 100). Melody recognisable in places, but only the crests survive: the top-line rule cuts notes that fall below another sound, and pitch glides become single hits at the peak."
     }
   ]
 }

@@ -1,7 +1,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SectionNameSchema } from "@reaper-copilot/core";
-import { FakeAnalyzer, FakeDaw, FakeStorage } from "@reaper-copilot/testing";
+import { FakeAnalyzer, FakeDaw, FakeStorage, FakeStems } from "@reaper-copilot/testing";
 import { describe, expect, it } from "vitest";
 import { createSongStructure } from "./create-song-structure.ts";
 import type { ToolContext } from "./tool-definition.ts";
@@ -14,7 +14,7 @@ async function context(daw?: FakeDaw): Promise<ToolContext> {
   return {
     workspaceRoot: "/tmp",
     analyzer: new FakeAnalyzer(),
-    storage: new FakeStorage(),
+    storage: new FakeStorage(), stems: new FakeStems(),
     log: () => {},
     structures: await loadStructures(DIR),
     ...(daw ? { daw } : {}),

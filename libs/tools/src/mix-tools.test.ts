@@ -1,7 +1,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { type Mix, type Preset } from "@reaper-copilot/core";
-import { FAKE_MASTER_ID, FakeAnalyzer, FakeDaw, FakeStorage } from "@reaper-copilot/testing";
+import { FAKE_MASTER_ID, FakeAnalyzer, FakeDaw, FakeStorage, FakeStems } from "@reaper-copilot/testing";
 import { describe, expect, it } from "vitest";
 import { applyFxChain } from "./apply-fx-chain.ts";
 import { applyMix } from "./apply-mix.ts";
@@ -30,7 +30,7 @@ function context(daw?: FakeDaw): ToolContext {
   return {
     workspaceRoot: "/nonexistent-workspace",
     analyzer: new FakeAnalyzer(),
-    storage: new FakeStorage(),
+    storage: new FakeStorage(), stems: new FakeStems(),
     log: () => {},
     mixes: [mix, loudMix],
     presets: [limiter],

@@ -1,7 +1,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { CopilotError } from "@reaper-copilot/core";
-import { FakeAnalyzer, FakeDaw, FakeStorage } from "@reaper-copilot/testing";
+import { FakeAnalyzer, FakeDaw, FakeStorage, FakeStems } from "@reaper-copilot/testing";
 import { describe, expect, it } from "vitest";
 import { createSongStructure } from "./create-song-structure.ts";
 import { presetChain } from "./apply-fx-chain.ts";
@@ -22,7 +22,7 @@ async function setup(): Promise<{ daw: FakeDaw; ctx: ToolContext }> {
   const ctx: ToolContext = {
     workspaceRoot: "/tmp",
     analyzer: new FakeAnalyzer(),
-    storage: new FakeStorage(),
+    storage: new FakeStorage(), stems: new FakeStems(),
     log: () => {},
     daw,
     presets,

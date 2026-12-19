@@ -2,7 +2,7 @@ import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { StructureSchema, type StructureAnalysis } from "@reaper-copilot/core";
-import { FakeAnalyzer, FakeStorage, SAMPLE_STRUCTURE_ANALYSIS } from "@reaper-copilot/testing";
+import { FakeAnalyzer, FakeStorage, SAMPLE_STRUCTURE_ANALYSIS, FakeStems } from "@reaper-copilot/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { analyzeStructure } from "./analyze-structure.ts";
 import { ALL_TOOLS } from "./tools.ts";
@@ -19,7 +19,7 @@ afterAll(async () => {
 });
 
 const run = (analyzer: FakeAnalyzer, input: { path: string; targetBpm?: number }) =>
-  analyzeStructure.handler(input, { workspaceRoot: ws, analyzer, storage: new FakeStorage(), log: () => {} });
+  analyzeStructure.handler(input, { workspaceRoot: ws, analyzer, storage: new FakeStorage(), stems: new FakeStems(), log: () => {} });
 
 const section = (role: StructureAnalysis["sections"][number]["role"], bars: number) => ({
   role,

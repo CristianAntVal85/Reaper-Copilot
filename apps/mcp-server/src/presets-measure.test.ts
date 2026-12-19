@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { PresetSchema, type AssetPath, type AudioFeatures, type JobId, type JobStatus } from "@reaper-copilot/core";
 import { createToolSession } from "@reaper-copilot/tools";
-import { FakeAnalyzer, FakeDaw, FakeStorage, SAMPLE_AUDIO_FEATURES } from "@reaper-copilot/testing";
+import { FakeAnalyzer, FakeDaw, FakeStorage, SAMPLE_AUDIO_FEATURES, FakeStems } from "@reaper-copilot/testing";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { buildTables, buildVariants, formatTables, measurePreset, parseKnobArgs } from "./presets-measure.ts";
 
@@ -93,7 +93,7 @@ describe("measurePreset", () => {
     const analyzer = new FakeAnalyzer({ resultFor: () => SAMPLE_AUDIO_FEATURES });
     const before = await daw.getProjectState();
     const results = await measurePreset({
-      ctx: { workspaceRoot: workspace, analyzer, storage: new FakeStorage(), daw, presets: [preset], log: () => {} },
+      ctx: { workspaceRoot: workspace, analyzer, storage: new FakeStorage(), stems: new FakeStems(), daw, presets: [preset], log: () => {} },
       session: createToolSession("s"),
       presetId: "p",
       overrides: [{ name: "cutoff", value: 12 }],
@@ -114,7 +114,7 @@ describe("measurePreset", () => {
     const before = await daw.getProjectState();
     await expect(
       measurePreset({
-        ctx: { workspaceRoot: workspace, analyzer, storage: new FakeStorage(), daw, presets: [preset], log: () => {} },
+        ctx: { workspaceRoot: workspace, analyzer, storage: new FakeStorage(), stems: new FakeStems(), daw, presets: [preset], log: () => {} },
         session: createToolSession("s"),
         presetId: "p",
         overrides: [],
@@ -136,7 +136,7 @@ describe("measurePreset", () => {
     const analyzer = new FakeAnalyzer({ resultFor: () => SAMPLE_AUDIO_FEATURES });
     await expect(
       measurePreset({
-        ctx: { workspaceRoot: workspace, analyzer, storage: new FakeStorage(), daw, presets: [preset], log: () => {} },
+        ctx: { workspaceRoot: workspace, analyzer, storage: new FakeStorage(), stems: new FakeStems(), daw, presets: [preset], log: () => {} },
         session: createToolSession("s"),
         presetId: "p",
         overrides: [],
@@ -160,7 +160,7 @@ describe("measurePreset", () => {
     const logs: string[] = [];
     await expect(
       measurePreset({
-        ctx: { workspaceRoot: workspace, analyzer, storage: new FakeStorage(), daw, presets: [preset], log: () => {} },
+        ctx: { workspaceRoot: workspace, analyzer, storage: new FakeStorage(), stems: new FakeStems(), daw, presets: [preset], log: () => {} },
         session: createToolSession("s"),
         presetId: "p",
         overrides: [],

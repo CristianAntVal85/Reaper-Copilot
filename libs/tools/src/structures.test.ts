@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { FakeAnalyzer, FakeStorage } from "@reaper-copilot/testing";
+import { FakeAnalyzer, FakeStorage, FakeStems } from "@reaper-copilot/testing";
 import { afterEach, describe, expect, it } from "vitest";
 import { listStructures } from "./list-structures.ts";
 import { loadStructures } from "./structures.ts";
@@ -78,7 +78,7 @@ describe("loadStructures", () => {
       ["Drop 2", 24, "drop"],
       ["Outro", 8, "outro"],
     ]);
-    const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), log: () => {}, structures };
+    const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), stems: new FakeStems(), log: () => {}, structures };
     const out = listStructures.outputSchema.parse(await listStructures.handler({ style: "uptempo" }, ctx));
     expect(out.structures.map((s) => s.id)).toEqual(["uptempo-1", "uptempo-2"]);
   });
@@ -100,7 +100,7 @@ describe("loadStructures", () => {
 describe("list_structures", () => {
   it("summarizes the loaded structures", async () => {
     const structures = await loadStructures(DIR);
-    const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), log: () => {}, structures };
+    const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), stems: new FakeStems(), log: () => {}, structures };
     const out = listStructures.outputSchema.parse(await listStructures.handler({}, ctx));
     const hardcore = out.structures.find((s) => s.id === "hardcore-1");
     expect(hardcore).toMatchObject({ totalBars: 100, beatsPerBar: 4, suggestedBpm: 190 });
@@ -109,7 +109,7 @@ describe("list_structures", () => {
 
   it("filters by style and reports styles", async () => {
     const structures = await loadStructures(DIR);
-    const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), log: () => {}, structures };
+    const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), stems: new FakeStems(), log: () => {}, structures };
     const all = listStructures.outputSchema.parse(await listStructures.handler({}, ctx));
     expect(all.structures.length).toBe(structures.length);
     expect(all.structures.find((s) => s.id === "hardcore-1")?.styles).toEqual(["hardcore"]);
@@ -120,7 +120,7 @@ describe("list_structures", () => {
   });
 
   it("is empty without structures", async () => {
-    const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), log: () => {} };
+    const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), stems: new FakeStems(), log: () => {} };
     expect(await listStructures.handler({}, ctx)).toEqual({ structures: [] });
   });
 });

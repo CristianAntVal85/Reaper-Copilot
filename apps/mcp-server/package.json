@@ -21,6 +21,7 @@
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@reaper-copilot/adapter-analysis-py": "workspace:*",
     "@reaper-copilot/adapter-reaper": "workspace:*",
+    "@reaper-copilot/adapter-separation-py": "workspace:*",
     "@reaper-copilot/adapter-storage-sqlite": "workspace:*",
     "@reaper-copilot/core": "workspace:*",
     "@reaper-copilot/tools": "workspace:*",

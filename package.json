@@ -8,8 +8,10 @@
   },
   "scripts": {
     "check": "nx affected -t typecheck lint test --base=$(git branch --show-current | grep -qx main && echo HEAD~1 || echo main)",
-    "check:full": "nx run-many -t typecheck lint test && pnpm py:test && nx run-many -t test:contract",
+    "check:full": "nx run-many -t typecheck lint test && pnpm py:test && pnpm stems:test && nx run-many -t test:contract",
     "py:setup": "python3 -m venv python/analysis/.venv && python/analysis/.venv/bin/pip install -e \"python/analysis[dev]\"",
+    "stems:setup": "test -x python/separation/.venv/bin/python || python3 -m venv python/separation/.venv; python/separation/.venv/bin/pip install torch==2.16.0+cpu torchaudio==2.11.1+cpu --extra-index-url https://download.pytorch.org/whl/cpu && python/separation/.venv/bin/pip install -e \"python/separation[dev]\" && python/separation/.venv/bin/pip install --no-deps basic-pitch==0.4.0 && python/separation/.venv/bin/python -c \"from demucs.pretrained import get_model; get_model('hf://htdemucs')\"",
+    "stems:test": "test -x python/separation/.venv/bin/python || { echo 'Separation environment missing: run pnpm stems:setup first' >&2; exit 1; } && python/separation/.venv/bin/python -m pytest python/separation",
     "py:test": "test -x python/analysis/.venv/bin/python || { echo 'Python environment missing: run pnpm py:setup first' >&2; exit 1; } && python/analysis/.venv/bin/python -m pytest python/analysis",
     "test:reaper": "nx run-many -t test:reaper",
     "mcp:call": "node apps/mcp-server/scripts/mcp-call.ts",

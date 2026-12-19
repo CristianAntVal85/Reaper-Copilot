@@ -211,6 +211,9 @@ importers:
       '@reaper-copilot/adapter-reaper':
         specifier: workspace:*
         version: link:../../libs/adapters/reaper
+      '@reaper-copilot/adapter-separation-py':
+        specifier: workspace:*
+        version: link:../../libs/adapters/separation-py
       '@reaper-copilot/adapter-storage-sqlite':
         specifier: workspace:*
         version: link:../../libs/adapters/storage-sqlite
@@ -282,6 +285,12 @@ importers:
       zod:
         specifier: ^4.6.7
         version: 4.6.7
+
+  libs/adapters/separation-py:
+    dependencies:
+      '@reaper-copilot/core':
+        specifier: workspace:*
+        version: link:../../core
 
   libs/adapters/storage-sqlite:
     dependencies:
