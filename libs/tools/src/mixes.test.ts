@@ -70,7 +70,7 @@ describe("loadMixes", () => {
   });
 
   it.each([
-    ["uptempo-1", { "Kick Click": -12, "Kick Punch": -9, "Kick Sub": 2, "Kick Tail": -8, Lead: -6 }, 80],
+    ["uptempo-1", { "Kick Click": -12, "Kick Punch": -12, "Kick Sub": 6, "Kick Tail": 0, Lead: -6 }, 80],
     ["uptempo-2", { "Kick Click": -14, "Kick Punch": -11, "Kick Sub": 1, "Kick Tail": -9, Lead: -7 }, 82],
   ])("loads %s-loud: four kick layers and the lead, a master_loud master, measured description", async (structure, levels, drive) => {
     const mixes = await loadMixes(path.join(ROOT, "mixes"), presets);

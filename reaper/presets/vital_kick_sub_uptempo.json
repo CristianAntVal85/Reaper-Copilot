@@ -3,7 +3,7 @@
   "styles": [
     "uptempo"
   ],
-  "description": "Vital synthesizer, uptempo kick sub layer: a clean sine on the note, with no pitch modulation and no distortion. Envelope 1 delays its start by 110 ms, holds it 120 ms and cuts it with a 20 ms decay, so it fills the gap between the punch and the tail. It is an instrument: put it first on its own MIDI track with the same notes as the other uptempo kick layers (around F1). Measured at 160 BPM on F1 in the 16-bar Drop 1 of uptempo-2, fader 0: sub strongest (-15.3 dB; bass -32.3), integratedLufs -19.5, peak -7.2 dB; a probe with the same envelope sounded from 110 to 245 ms after the note start.",
+  "description": "Vital synthesizer, uptempo kick sub layer: a clean sine on the note, with no pitch modulation and no distortion. Envelope 1 delays its start by 80 ms, holds it 250 ms and cuts it with a 20 ms decay, so it sounds under the tail for most of the beat. It is an instrument: put it first on its own MIDI track with the same notes as the other uptempo kick layers (around F1). Tuned by ear on 2026-12-19 against the bass stem of the style's reference Drop 1 (110 ms and 120 ms left the sub 12 dB short). Measured with the new tail at 189.89 BPM on F in the 16-bar Drop 1 of uptempo-1 (mix uptempo-1-loud, fader +6), on the Demucs bass stem of the render: sub -5.5 dB (reference -1.6), integratedLufs -7.2 (reference -4.5).",
   "fx": [
     {
       "plugin": "Vital (Vital Audio)",
@@ -52,14 +52,14 @@
       "unit": "s",
       "min": 0.05,
       "max": 0.2,
-      "default": 0.11
+      "default": 0.08
     },
     "length": {
       "description": "How long the sub holds at full level: Envelope 1 hold",
       "unit": "s",
       "min": 0.05,
       "max": 0.25,
-      "default": 0.12
+      "default": 0.25
     }
   }
 }
