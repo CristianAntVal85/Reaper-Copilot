@@ -219,9 +219,24 @@ export interface StemsPort {
     - las pruebas con fakes cubren la raíz dada y la detectada, el paso a `riffToSections` y los errores;
     - la salida pasa `PatternBodySchema`;
     - `pnpm check` está en verde.
-- [ ] **T7. Medida real y escucha** (hilo principal, con Reaper).
+- [x] **T7. Medida real y escucha** (hilo principal, con Reaper).
   - Qué incluye los criterios de salida 3 a 5 con las referencias de `workspace/refs/`, y ajustar la regla de la línea si se cumple el riesgo 3.
   - Hecho cuando las medidas están anotadas en este plan y `pairs.json` tiene los pares nuevos con su nota.
+  - **Resultado (2026-12-19).** Drop 1 de cada referencia, con el tramo y el BPM de `analyze_structure`. newstyle queda fuera: no tiene arreglo con lead.
+
+    | Estilo | Tramo (s) | BPM | sub mezcla → `other` (dB) | golpes `drums` | Raíz y octava | Notas | `key` referencia → render |
+    |---|---|---|---|---|---|---|---|
+    | uptempo | 45.558–65.780 | 189.89 | −1.5 → −31.6 | 11 | F, 6 | 24 | F menor → F menor |
+    | hardcore | 81.589–101.794 | 190.05 | −9.9 → −42.2 | 49 | G#, 3 | 18 | G# menor → G# menor |
+    | hardstyle | 114.068–138.075 | 159.95 | −6.5 → −35.5 | 67 | A#, 4 | 60 | F# mayor → A# menor |
+    | rawstyle | 66.458–90.470 | 159.92 | −2.5 → −45.1 | 33 | F, 5 | 18 | F menor → F menor |
+
+    - Criterio 3: cumple. La segunda llamada da `cached: true` (11.4 s la primera, 0.34 s la segunda) y más de 60 s da `out_of_range`.
+    - Criterio 4: cumple en 3 de 4. En hardstyle la referencia se lee F# mayor y el render A# menor; comparten casi todas las notas, y el render anterior sin riff daba D# menor.
+    - Se transcribieron 16 compases (el drop entero) en lugar de 4: en hardcore el riff empieza tarde y con 4 compases no salía ninguna nota.
+    - Las velocidades transcritas quedaban entre 34 y 87; para la escucha se pusieron a 100.
+    - Criterio 5: **no se cumple.** El usuario puntúa los 4 pares con un 2, igual que la línea base. Su diagnóstico: solo quedan las crestas. Un sonido que sube y baja poco a poco se corta de golpe cuando queda por debajo de otro, y un glide se convierte en un golpe en el pico. Dos causas: la regla de la línea más aguda corta la nota anterior, y una nota MIDI fija no representa una curva de tono (haría falta pitch bend, que ni `fill_structure` ni el puente escriben).
+    - Decisión del usuario: la fase se cierra con el criterio 5 sin cumplir. El siguiente paso es comparar capa por capa (los stems de la referencia como pistas silenciadas en paralelo, con `import_audio`, sin código nuevo). La curva de tono queda como candidata para una fase posterior.
 - [ ] **T8. Documentos.**
   - Qué incluye:
     - documento maestro v2.32: 5.2, 8.1 (el contrato de `separation`), la lista de puertos, 14.1 (stack: Demucs, basic-pitch, PyTorch CPU en un venv aparte) y la fila de la fase 5 en 13;
