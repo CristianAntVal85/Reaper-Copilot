@@ -1,7 +1,7 @@
 import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { FakeAnalyzer, FakeStorage } from "@reaper-copilot/testing";
+import { FakeAnalyzer, FakeStorage, FakeStems } from "@reaper-copilot/testing";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { analyzeAudio } from "./analyze-audio.ts";
 import { createToolSession, invokeTool, type ToolSession } from "./invoke-tool.ts";
@@ -24,7 +24,7 @@ let session: ToolSession;
 
 beforeEach(() => {
   storage = new FakeStorage();
-  ctx = { workspaceRoot: ws, analyzer: new FakeAnalyzer(), storage, log: () => {} };
+  ctx = { workspaceRoot: ws, analyzer: new FakeAnalyzer(), storage, stems: new FakeStems(), log: () => {} };
   session = createToolSession("session-1");
 });
 

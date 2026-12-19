@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { FakeAnalyzer, FakeStorage } from "@reaper-copilot/testing";
+import { FakeAnalyzer, FakeStorage, FakeStems } from "@reaper-copilot/testing";
 import { afterEach, describe, expect, it } from "vitest";
 import { listMixes } from "./list-mixes.ts";
 import { loadArrangements, loadPatterns } from "./patterns.ts";
@@ -113,7 +113,7 @@ describe("loadMixes", () => {
 describe("list_mixes", () => {
   it("lists the loaded recipes and is read-only", async () => {
     const mixes = await loadMixes(path.join(ROOT, "mixes"), presets);
-    const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), log: () => {}, mixes };
+    const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), stems: new FakeStems(), log: () => {}, mixes };
     const out = listMixes.outputSchema.parse(await listMixes.handler({}, ctx));
     expect(out.mixes.find((m) => m.id === "hardcore-2-clean")?.levels["Kick Click"]).toBe(-14);
     expect(out.mixes.find((m) => m.id === "hardcore-2-clean")?.master).toBeNull();
@@ -126,7 +126,7 @@ describe("list_mixes", () => {
 
   it("filters by style: tagged plus generic; no filter returns all with their styles", async () => {
     const mixes = await loadMixes(path.join(ROOT, "mixes"), presets);
-    const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), log: () => {}, mixes };
+    const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), stems: new FakeStems(), log: () => {}, mixes };
     const all = listMixes.outputSchema.parse(await listMixes.handler({}, ctx));
     expect(all.mixes.map((m) => m.id)).toEqual(mixes.map((m) => m.id));
     expect(all.mixes.find((m) => m.id === "hardcore-2-loud")?.styles).toEqual(["hardcore"]);
@@ -141,13 +141,13 @@ describe("list_mixes", () => {
 
   it("style uptempo returns uptempo-1-loud, uptempo-2-loud and not the hardcore recipes", async () => {
     const mixes = await loadMixes(path.join(ROOT, "mixes"), presets);
-    const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), log: () => {}, mixes };
+    const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), stems: new FakeStems(), log: () => {}, mixes };
     const ids = listMixes.outputSchema.parse(await listMixes.handler({ style: "uptempo" }, ctx)).mixes.map((m) => m.id);
     expect(ids).toEqual(["uptempo-1-loud", "uptempo-2-loud"]);
   });
 
   it("is empty without mixes", async () => {
-    const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), log: () => {} };
+    const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), stems: new FakeStems(), log: () => {} };
     expect(await listMixes.handler({}, ctx)).toEqual({ mixes: [] });
   });
 });

@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from "node:fs/promis
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { CopilotError } from "@reaper-copilot/core";
-import { FakeAnalyzer, FakeDaw, FakeStorage } from "@reaper-copilot/testing";
+import { FakeAnalyzer, FakeDaw, FakeStorage, FakeStems } from "@reaper-copilot/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getJobStatus } from "./get-job-status.ts";
 import { importAudio } from "./import-audio.ts";
@@ -28,7 +28,7 @@ function context(daw?: FakeDaw): ToolContext {
   return {
     workspaceRoot: ws,
     analyzer: new FakeAnalyzer(),
-    storage: new FakeStorage(),
+    storage: new FakeStorage(), stems: new FakeStems(),
     log: () => {},
     ...(daw ? { daw } : {}),
   };

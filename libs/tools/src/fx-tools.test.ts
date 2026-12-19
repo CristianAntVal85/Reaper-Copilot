@@ -1,7 +1,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Preset } from "@reaper-copilot/core";
-import { FakeAnalyzer, FakeDaw, FakeStorage } from "@reaper-copilot/testing";
+import { FakeAnalyzer, FakeDaw, FakeStorage, FakeStems } from "@reaper-copilot/testing";
 import { beforeAll, describe, expect, it } from "vitest";
 import { applyFxChain } from "./apply-fx-chain.ts";
 import { listPresets } from "./list-presets.ts";
@@ -19,7 +19,7 @@ function context(daw?: FakeDaw, withPresets = true): ToolContext {
   return {
     workspaceRoot: "/tmp",
     analyzer: new FakeAnalyzer(),
-    storage: new FakeStorage(),
+    storage: new FakeStorage(), stems: new FakeStems(),
     log: () => {},
     ...(daw ? { daw } : {}),
     ...(withPresets ? { presets } : {}),

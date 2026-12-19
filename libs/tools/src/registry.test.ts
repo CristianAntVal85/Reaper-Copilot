@@ -1,4 +1,4 @@
-import { FakeStorage } from "@reaper-copilot/testing";
+import { FakeStorage, FakeStems } from "@reaper-copilot/testing";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { createToolRegistry } from "./registry.ts";
@@ -41,7 +41,7 @@ describe("createToolRegistry", () => {
     const ctx = {
       workspaceRoot: "/ws",
       analyzer: { analyze: async () => Promise.reject(), replayAssets: async () => Promise.reject(), analyzeStructure: async () => Promise.reject() },
-      storage: new FakeStorage(),
+      storage: new FakeStorage(), stems: new FakeStems(),
       log: () => {},
     };
     expect(await t.handler({ n: 2 }, ctx)).toEqual({ doubled: 4 });

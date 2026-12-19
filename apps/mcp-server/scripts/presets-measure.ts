@@ -3,6 +3,7 @@
 // notes) with the preset at its default knobs and at each requested variant (without arguments, every knob at
 // its minimum and maximum), analyzes the renders and prints the measures and their delta against the default.
 // Renders stay in <workspace>/renders/. The project is left as it was found.
+import { DEFAULT_STEMS_PYTHON_PATH, PythonStems } from "@reaper-copilot/adapter-separation-py";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { PythonAnalyzer } from "@reaper-copilot/adapter-analysis-py";
@@ -25,10 +26,11 @@ let exitCode = 0;
 try {
   const overrides = parseKnobArgs(knobArgs);
   const presets = await loadPresets(config.presetsDir);
+  const stems = new PythonStems({ pythonPath: config.stemsPython ?? DEFAULT_STEMS_PYTHON_PATH });
   const analyzer = new PythonAnalyzer(config.pythonPath === undefined ? {} : { pythonPath: config.pythonPath });
   const daw = new ReaperDaw({ ipcDir: config.reaperIpcDir, pathStyle: config.reaperPathStyle, log });
   const results = await measurePreset({
-    ctx: { workspaceRoot: config.workspaceRoot, analyzer, storage, daw, presets, log },
+    ctx: { workspaceRoot: config.workspaceRoot, analyzer, storage, stems, daw, presets, log },
     session: createToolSession(randomUUID()),
     presetId,
     overrides,

@@ -7,6 +7,8 @@ export interface ServerConfig {
   readonly workspaceRoot: string;
   /** Interpreter for the Python analyzer; undefined means the adapter's default (repository venv). */
   readonly pythonPath: string | undefined;
+  /** Interpreter for the separation environment; undefined means the adapter's default. */
+  readonly stemsPython: string | undefined;
   /** Local data (SQLite database). Never committed. */
   readonly dataDir: string;
   /** Directory shared with the Reaper bridge. */
@@ -70,6 +72,7 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
     mode,
     workspaceRoot: env["COPILOT_WORKSPACE"]?.trim() || DEFAULT_WORKSPACE,
     pythonPath: env["COPILOT_PYTHON"]?.trim() || undefined,
+    stemsPython: env["COPILOT_STEMS_PYTHON"]?.trim() || undefined,
     dataDir: env["COPILOT_DATA_DIR"]?.trim() || DEFAULT_DATA_DIR,
     reaperIpcDir: env["COPILOT_REAPER_IPC"]?.trim() || DEFAULT_REAPER_IPC_DIR,
     reaperPathStyle,

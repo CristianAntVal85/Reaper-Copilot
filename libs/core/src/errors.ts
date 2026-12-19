@@ -22,6 +22,7 @@ export const COPILOT_ERROR_CODES = [
   "regions_exist",
   "structure_mismatch",
   "track_exists",
+  "stems_unavailable",
 ] as const;
 
 export type CopilotErrorCode = (typeof COPILOT_ERROR_CODES)[number];

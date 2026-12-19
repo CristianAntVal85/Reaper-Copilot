@@ -22,6 +22,8 @@ export * from "./patterns.ts";
 export * from "./presets.ts";
 export * from "./registry.ts";
 export * from "./render-selection.ts";
+export * from "./separate-stems.ts";
+export * from "./transcribe-riff.ts";
 export * from "./set-tempo.ts";
 export * from "./set-track-volume.ts";
 export * from "./slice-loop.ts";

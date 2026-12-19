@@ -5,8 +5,7 @@ import { FeatureDiffSchema, type AudioFeatures } from "@reaper-copilot/core";
 import {
   FakeAnalyzer,
   FakeStorage,
-  SAMPLE_AUDIO_FEATURES,
-} from "@reaper-copilot/testing";
+  SAMPLE_AUDIO_FEATURES, FakeStems } from "@reaper-copilot/testing";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { compareAudio, CompareAudioInputSchema } from "./compare-audio.ts";
 import {
@@ -47,7 +46,7 @@ beforeEach(() => {
       p === path.join(ws, "v2.wav") ? louder : SAMPLE_AUDIO_FEATURES,
   });
   storage = new FakeStorage();
-  ctx = { workspaceRoot: ws, analyzer, storage, log: () => {} };
+  ctx = { workspaceRoot: ws, analyzer, storage, stems: new FakeStems(), log: () => {} };
   session = createToolSession("session-1");
 });
 

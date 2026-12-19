@@ -17,7 +17,7 @@ export interface CachedAnalysis {
 }
 
 /** Streams the file through sha256 so large audio never sits in memory. */
-async function hashFile(path: AssetPath): Promise<string> {
+export async function hashFile(path: AssetPath): Promise<string> {
   const hash = createHash("sha256");
   try {
     for await (const chunk of createReadStream(path)) hash.update(chunk as Buffer);
