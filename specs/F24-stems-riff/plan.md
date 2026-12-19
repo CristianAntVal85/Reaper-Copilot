@@ -167,7 +167,7 @@ export interface StemsPort {
 
 ## 5. Tareas
 
-- [ ] **T1. Prueba de puerta** (hilo principal, con el usuario).
+- [x] **T1. Prueba de puerta** (hilo principal, con el usuario). Hecha el 2026-12-19: ver `specs/spikes/stems-riff.md`. basic-pitch va con `--no-deps` sobre ONNX. Separar 20 s tarda unos 9 s y el usuario puntuó la transcripción con un 5.
   - Qué incluye:
     - crear un venv de prueba e instalar Demucs y basic-pitch con Python 3.12 en CPU;
     - separar el Drop 1 de dos referencias y transcribir el stem `other`, con un script desechable en `spikes/`;
