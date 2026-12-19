@@ -174,7 +174,7 @@ export interface StemsPort {
     - medir tiempos y tamaños, y que el usuario escuche el stem `other`;
     - anotar el resultado y las versiones exactas en `specs/spikes/stems-riff.md`.
   - Hecho cuando la nota existe y el criterio 1 se cumple, o la fase se para con la causa anotada.
-- [ ] **T2. Paquete `separation` en Python.**
+- [x] **T2. Paquete `separation` en Python.**
   - Qué incluye:
     - el paquete con `separate` y `transcribe`, el recorte del tramo, los códigos de salida 1 a 5 y el límite de 60 s;
     - `stems:setup` y `stems:test` en `package.json`, y `stems:test` en `check:full`.
