@@ -288,7 +288,7 @@ describe("list_patterns", () => {
       expect.objectContaining({ id: "uptempo-kick-punch", styles: ["uptempo"], trackName: "Kick Punch", presets: ["vital_kick_punch_uptempo", "eq_lowcut"], roles: expect.objectContaining({ drop: "kick-4x4-break", groove: "kick-4x4-long" }) }),
       expect.objectContaining({ id: "uptempo-kick-sub", styles: ["uptempo"], trackName: "Kick Sub", presets: ["vital_kick_sub_uptempo"], roles: expect.objectContaining({ drop: "kick-4x4-break", groove: "kick-4x4-long" }) }),
       expect.objectContaining({ id: "uptempo-kick-tail", styles: ["uptempo"], trackName: "Kick Tail", presets: ["vital_kick_tail_uptempo"], roles: expect.objectContaining({ drop: "kick-4x4-break", groove: "kick-4x4-long" }) }),
-      expect.objectContaining({ id: "uptempo-lead", styles: ["uptempo"], trackName: "Lead", presets: ["vital_hard_lead"], roles: expect.objectContaining({ drop: "lead-chromatic-drop", breakdown: "lead-chromatic-breakdown", groove: null }) }),
+      expect.objectContaining({ id: "uptempo-lead", styles: ["uptempo"], trackName: "Lead", presets: ["vital_hard_lead_uptempo"], roles: expect.objectContaining({ drop: "lead-chromatic-drop", breakdown: "lead-chromatic-breakdown", groove: null }) }),
     ]);
   });
 

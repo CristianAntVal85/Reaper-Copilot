@@ -1,6 +1,6 @@
 {
   "id": "uptempo-1-loud",
-  "description": "Loud mix for uptempo-1 aiming at -4.5 LUFS, the Drop 1 level of the style's reference track, with the four kick layers and the lead. Retune the levels and the master knobs when parts are added. Kick levels retuned by ear on 2026-12-19 with the longer tail and sub (the sub fader is at its +6 dB limit). Measured at 189.89 BPM in F with the transcribed reference riff on the lead: Drop 1 -5.5 LUFS, peak -0.5 dB, sub strongest (-5.6 dB; bass -10.5, mid -14.2).",
+  "description": "Loud mix for uptempo-1 aiming at -4.5 LUFS, the reference Drop 1 level, with the four kick layers and the lead. Retune levels and master knobs when parts are added. Kick and lead levels tuned by ear on 2026-12-19 against the reference stems; hand-tuned kick presets then set sub +3, tail -2. Measured at 189.89 BPM in F with the transcribed reference riff, lead at -6, before both: Drop 1 -5.0 LUFS, sub strongest (-5.7 dB; mid -14.0, high -24.5); the lead then went up 4 dB.",
   "styles": [
     "uptempo"
   ],
@@ -8,9 +8,9 @@
   "levels": {
     "Kick Click": -12,
     "Kick Punch": -12,
-    "Kick Sub": 6,
-    "Kick Tail": 0,
-    "Lead": -6
+    "Kick Sub": 3,
+    "Kick Tail": -2,
+    "Lead": -2
   },
   "master": {
     "preset": "master_loud",

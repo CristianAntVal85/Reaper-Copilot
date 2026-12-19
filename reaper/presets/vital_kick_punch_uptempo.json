@@ -3,7 +3,7 @@
   "styles": [
     "uptempo"
   ],
-  "description": "Vital synthesizer, uptempo kick punch layer: a distorted saw one octave above the note whose pitch falls with Envelope 2 (pitch knob, 90 ms), held 70 ms and cut by a 40 ms decay, so the body fills the mids from 0 to about 110 ms; follow it with eq_lowcut so the low end stays with the sub layer. It is an instrument: put it first on its own MIDI track with the same notes as the other uptempo kick layers (around F1). Measured at 160 BPM on F1 in the 16-bar Drop 1 of uptempo-2, through eq_lowcut, fader 0: bass -14.4 dB, mid -15.5, lowMid -17.3, sub -54.0, integratedLufs -9.3, peak 0.0 dB, so lower the fader (the style mixes use -9 and -11).",
+  "description": "Vital synthesizer, uptempo kick punch layer: a distorted saw one octave above the note whose pitch falls with Envelope 2 (pitch knob, 90 ms), held 70 ms and cut by a 40 ms decay, so the body fills the mids from 0 to about 110 ms; follow it with eq_lowcut so the low end stays with the sub layer. It is an instrument: put it first on its own MIDI track with the same notes as the other uptempo kick layers (around F1). Measured at 160 BPM on F1 in the 16-bar Drop 1 of uptempo-2, through eq_lowcut, fader 0: bass -14.4 dB, mid -15.5, lowMid -17.3, sub -54.0, integratedLufs -9.3, peak 0.0 dB, so lower the fader (the style mixes use -9 and -11). Hand-tuned by ear in Reaper against the uptempo reference (2026-12-19): Envelope 1 hold 0.14 s (was 0.07), filter 1 on as a near high-pass (Filter 1 Blend 1.87, cutoff 22.6 semitones, resonance 80.7%) and Vital's EQ on (low band -15 dB at 65.5 semitones, band +3.4 dB at 85.7, high band -13.9 dB at 109.6), so the punch is a resonant mid knock without sub or fizz; the measurements above predate this tuning.",
   "fx": [
     {
       "plugin": "Vital (Vital Audio)",
@@ -28,20 +28,38 @@
         "Oscillator 1 Transpose": {
           "value": 12
         },
-        "Filter 1 Switch": {
-          "option": "Off"
-        },
         "Distortion Switch": {
           "option": "On"
         },
         "Distortion Drive": {
           "knob": "drive"
         },
+        "EQ Switch": {
+          "option": "On"
+        },
+        "EQ Low Cutoff": {
+          "value": 65.5
+        },
+        "EQ Low Gain": {
+          "value": -15
+        },
+        "EQ Band Cutoff": {
+          "value": 85.7
+        },
+        "EQ Band Gain": {
+          "value": 3.4
+        },
+        "EQ High Cutoff": {
+          "value": 109.6
+        },
+        "EQ High Gain": {
+          "value": -13.9
+        },
         "Envelope 1 Attack": {
           "value": 0
         },
         "Envelope 1 Hold": {
-          "value": 0.07
+          "value": 0.14
         },
         "Envelope 1 Decay": {
           "knob": "length"
@@ -69,7 +87,7 @@
   ],
   "knobs": {
     "length": {
-      "description": "Decay after the 70 ms hold: Envelope 1 decay",
+      "description": "Decay after the 140 ms hold: Envelope 1 decay",
       "unit": "s",
       "min": 0.01,
       "max": 0.1,

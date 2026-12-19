@@ -1,10 +1,10 @@
 {
   "id": "uptempo-lead",
   "styles": ["uptempo"],
-  "description": "Approximate uptempo lead: the chromatic riff of the hardcore lead in the drops and its slow version in the breakdowns, with vital_hard_lead on a Lead track; silent in the other roles. Use root F.",
+  "description": "Approximate uptempo lead: the chromatic riff of the hardcore lead in the drops and its slow version in the breakdowns, with vital_hard_lead_uptempo (the hard lead, brighter) on a Lead track; silent in the other roles. Use root F.",
   "part": "lead",
   "trackName": "Lead",
-  "presets": ["vital_hard_lead"],
+  "presets": ["vital_hard_lead_uptempo"],
   "roles": {
     "drop": "lead-chromatic-drop",
     "breakdown": "lead-chromatic-breakdown",
