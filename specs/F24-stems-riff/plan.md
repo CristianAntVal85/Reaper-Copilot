@@ -209,7 +209,7 @@ export interface StemsPort {
     - las pruebas con `FakeStems` cubren la ruta fuera del workspace, la carpeta calculada, la reutilización, el tramo inválido y `stems_unavailable`;
     - `pnpm mcp:call separate_stems` sobre una referencia devuelve los 4 stems;
     - `pnpm check` está en verde.
-- [ ] **T6. Herramienta `transcribe_riff`.**
+- [x] **T6. Herramienta `transcribe_riff`.**
   - Qué incluye:
     - la entrada `{ path, startSec, endSec, bpm, bars (1-16, por defecto 4), root?, offsetBeats? }`;
     - la raíz por defecto sale de `analyze_audio` en el mismo tramo, con caché;

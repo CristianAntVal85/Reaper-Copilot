@@ -93,7 +93,7 @@ const textOf = (result: object): string => {
 };
 
 describe("MCP server", () => {
-  const READ_TOOLS = ["get_project_state", "list_presets", "list_structures", "list_patterns", "list_mixes", "get_job_status", "analyze_audio", "analyze_structure", "separate_stems", "compare_audio", "start_task", "verify_task"];
+  const READ_TOOLS = ["get_project_state", "list_presets", "list_structures", "list_patterns", "list_mixes", "get_job_status", "analyze_audio", "analyze_structure", "separate_stems", "transcribe_riff", "compare_audio", "start_task", "verify_task"];
   const WRITE_TOOLS = [
     "import_audio",
     "create_midi_clip",
@@ -109,7 +109,7 @@ describe("MCP server", () => {
     "undo_last",
   ];
 
-  it("lists only the 12 read tools in mentor mode, all read-only", async () => {
+  it("lists only the 13 read tools in mentor mode, all read-only", async () => {
     const { client, close } = await connect({ mode: "mentor" });
     const { tools } = await client.listTools();
     expect(tools.map((tool) => tool.name).sort()).toEqual([...READ_TOOLS].sort());
@@ -120,7 +120,7 @@ describe("MCP server", () => {
     await close();
   });
 
-  it("lists the 24 tools in agent mode, with readOnlyHint matching the risk", async () => {
+  it("lists the 25 tools in agent mode, with readOnlyHint matching the risk", async () => {
     const { client, close } = await connect({ mode: "agent" });
     const { tools } = await client.listTools();
     expect(tools.map((tool) => tool.name).sort()).toEqual([...READ_TOOLS, ...WRITE_TOOLS].sort());

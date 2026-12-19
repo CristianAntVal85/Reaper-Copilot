@@ -20,6 +20,7 @@ import { setTrackVolume } from "./set-track-volume.ts";
 import { sliceLoop } from "./slice-loop.ts";
 import { startTask } from "./start-task.ts";
 import { timeStretch } from "./time-stretch.ts";
+import { transcribeRiff } from "./transcribe-riff.ts";
 import type { AnyToolDefinition } from "./tool-definition.ts";
 import { undoLast } from "./undo-last.ts";
 import { verifyTask } from "./verify-task.ts";
@@ -29,6 +30,7 @@ export const ALL_TOOLS: readonly AnyToolDefinition[] = [
   analyzeAudio,
   analyzeStructure,
   separateStems,
+  transcribeRiff,
   compareAudio,
   getProjectState,
   listPresets,
