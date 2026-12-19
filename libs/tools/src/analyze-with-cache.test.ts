@@ -3,7 +3,7 @@ import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { ANALYSIS_CACHE_REVISION, asAssetPath, CopilotError } from "@reaper-copilot/core";
-import { FakeAnalyzer, FakeStorage, SAMPLE_AUDIO_FEATURES } from "@reaper-copilot/testing";
+import { FakeAnalyzer, FakeStorage, SAMPLE_AUDIO_FEATURES, FakeStems } from "@reaper-copilot/testing";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { analyzeWithCache } from "./analyze-with-cache.ts";
 import type { ToolContext } from "./tool-definition.ts";
@@ -36,6 +36,7 @@ beforeEach(async () => {
     workspaceRoot: ws,
     analyzer,
     storage,
+    stems: new FakeStems(),
     log: (m) => logs.push(m),
     trace: {
       cacheHit: () => {
@@ -140,7 +141,7 @@ describe("analyzeWithCache", () => {
   });
 
   it("works without ctx.trace", async () => {
-    const bare: ToolContext = { workspaceRoot: ws, analyzer, storage, log: ctx.log };
+    const bare: ToolContext = { workspaceRoot: ws, analyzer, storage, stems: new FakeStems(), log: ctx.log };
     await analyzeWithCache(bare, file);
     expect((await analyzeWithCache(bare, file)).cacheHit).toBe(true);
   });

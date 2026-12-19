@@ -13,6 +13,7 @@ import {
   type ReplayIndex,
   type ReplayRun,
   type ReplayStep,
+  type StemsPort,
   type StoragePort,
   type ToolCallTrace,
 } from "@reaper-copilot/core";
@@ -168,7 +169,12 @@ export async function exportReplayRun(options: ExportReplayRunOptions): Promise<
     renderPaths.push(await resolveAssetPath(workspaceRoot, verification.render.path));
   }
 
-  const ctx: ToolContext = { workspaceRoot, analyzer, storage, log };
+  // Replay export only resolves paths and analyzes audio; it never separates stems.
+  const stems: StemsPort = {
+    separate: () => Promise.reject(new CopilotError("stems_unavailable", "not available while exporting a replay")),
+    transcribe: () => Promise.reject(new CopilotError("stems_unavailable", "not available while exporting a replay")),
+  };
+  const ctx: ToolContext = { workspaceRoot, analyzer, storage, stems, log };
   const root = path.resolve(workspaceRoot);
   const finalDir = path.join(outDir, taskId);
   const tmpDir = path.join(outDir, `.${taskId}.tmp`);

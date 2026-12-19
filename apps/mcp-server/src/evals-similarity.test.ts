@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import type { AudioFeatures } from "@reaper-copilot/core";
-import { FakeAnalyzer, FakeStorage, SAMPLE_AUDIO_FEATURES } from "@reaper-copilot/testing";
+import { FakeAnalyzer, FakeStorage, SAMPLE_AUDIO_FEATURES, FakeStems } from "@reaper-copilot/testing";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { averageRanks, evaluatePairs, formatReport, parsePairsFile, spearman } from "./evals-similarity.ts";
 
@@ -65,7 +65,7 @@ describe("evaluatePairs", () => {
     const lufs: Record<string, number> = { "ref.wav": -10, "a.wav": -9, "b.wav": -12, "c.wav": -16 };
     const analyzer = new FakeAnalyzer({ resultFor: (p) => withLufs(lufs[path.basename(p)] ?? 0) });
     const results = await evaluatePairs(
-      { workspaceRoot: workspace, analyzer, storage: new FakeStorage(), log: () => {} },
+      { workspaceRoot: workspace, analyzer, storage: new FakeStorage(), stems: new FakeStems(), log: () => {} },
       parsePairsFile(file([pair("a", 5), pair("b", 3, { notes: "ok" }), pair("c", 1)])),
     );
     expect(results.map((r) => r.deltas["loudness.integratedLufs"])).toEqual([1, -2, -6]);
@@ -84,7 +84,7 @@ describe("evaluatePairs", () => {
   it("rejects a path outside the workspace without leaking absolute paths", async () => {
     const analyzer = new FakeAnalyzer();
     const run = evaluatePairs(
-      { workspaceRoot: workspace, analyzer, storage: new FakeStorage(), log: () => {} },
+      { workspaceRoot: workspace, analyzer, storage: new FakeStorage(), stems: new FakeStems(), log: () => {} },
       parsePairsFile(file([pair("a", 3, { render: { path: "../outside.wav" } })])),
     );
     await expect(run).rejects.toMatchObject({ code: "path_outside_workspace" });

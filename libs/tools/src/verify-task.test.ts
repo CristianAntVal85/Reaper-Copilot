@@ -2,7 +2,7 @@ import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { MAX_VERIFICATIONS_PER_TASK, type AudioFeatures } from "@reaper-copilot/core";
-import { FakeAnalyzer, FakeStorage, SAMPLE_AUDIO_FEATURES } from "@reaper-copilot/testing";
+import { FakeAnalyzer, FakeStorage, SAMPLE_AUDIO_FEATURES, FakeStems } from "@reaper-copilot/testing";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createToolSession, invokeTool, type ToolSession } from "./invoke-tool.ts";
 import { startTask } from "./start-task.ts";
@@ -42,7 +42,7 @@ beforeEach(() => {
           ? withLufs(-15.5, "2")
           : withLufs(-14, "3"),
   });
-  ctx = { workspaceRoot: ws, analyzer, storage, log: () => {} };
+  ctx = { workspaceRoot: ws, analyzer, storage, stems: new FakeStems(), log: () => {} };
   session = createToolSession("session-1");
 });
 

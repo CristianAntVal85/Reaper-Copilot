@@ -1,4 +1,4 @@
-import type { AnalyzerPort, Arrangement, DawPort, Mix, Pattern, Preset, StoragePort, Structure } from "@reaper-copilot/core";
+import type { AnalyzerPort, Arrangement, DawPort, Mix, Pattern, Preset, StoragePort, StemsPort, Structure } from "@reaper-copilot/core";
 import type { z } from "zod";
 
 export const TOOL_MODES = ["mentor", "agent"] as const;
@@ -12,6 +12,8 @@ export interface ToolContext {
   readonly workspaceRoot: string;
   readonly analyzer: AnalyzerPort;
   readonly storage: StoragePort;
+  /** Source separation and transcription (wired by the server). */
+  readonly stems: StemsPort;
   /** Reaper, when the server has one configured (wired by the server). */
   readonly daw?: DawPort;
   /** Loaded FX presets (wired by the server). */

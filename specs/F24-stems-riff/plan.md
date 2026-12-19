@@ -198,7 +198,7 @@ export interface StemsPort {
     - las pruebas con un intérprete falso cubren los argumentos, cada código de salida, el tiempo límite y la salida inválida;
     - `test:contract` valida la salida real de los dos subcomandos con el venv de verdad;
     - `pnpm check` está en verde.
-- [ ] **T5. Herramienta `separate_stems`.**
+- [x] **T5. Herramienta `separate_stems`.**
   - Qué incluye:
     - la entrada `{ path, startSec, endSec }`, con el tramo obligatorio y 60 s como máximo;
     - la carpeta de salida calculada por el servidor dentro de `workspace/stems/`, con la reutilización si están los 4 WAV;

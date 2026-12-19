@@ -2,7 +2,7 @@ import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { AudioFeaturesSchema, CopilotError } from "@reaper-copilot/core";
-import { FakeAnalyzer, FakeStorage, SAMPLE_AUDIO_FEATURES } from "@reaper-copilot/testing";
+import { FakeAnalyzer, FakeStorage, SAMPLE_AUDIO_FEATURES, FakeStems } from "@reaper-copilot/testing";
 import { z } from "zod";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { analyzeAudio } from "./analyze-audio.ts";
@@ -30,7 +30,7 @@ beforeEach(() => {
   analyzer = new FakeAnalyzer();
   storage = new FakeStorage();
   logs = [];
-  ctx = { workspaceRoot: ws, analyzer, storage, log: (m) => logs.push(m) };
+  ctx = { workspaceRoot: ws, analyzer, storage, stems: new FakeStems(), log: (m) => logs.push(m) };
   session = createToolSession("session-1");
 });
 

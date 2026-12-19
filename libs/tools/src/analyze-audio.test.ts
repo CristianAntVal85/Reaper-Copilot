@@ -2,7 +2,7 @@ import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { AudioFeaturesSchema, CopilotError } from "@reaper-copilot/core";
-import { FakeAnalyzer, FakeStorage } from "@reaper-copilot/testing";
+import { FakeAnalyzer, FakeStorage, FakeStems } from "@reaper-copilot/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { analyzeAudio, AnalyzeAudioInputSchema } from "./analyze-audio.ts";
 import { ALL_TOOLS } from "./tools.ts";
@@ -30,7 +30,7 @@ const run = (
   analyzeAudio.handler(input, {
     workspaceRoot: ws,
     analyzer,
-    storage: new FakeStorage(),
+    storage: new FakeStorage(), stems: new FakeStems(),
     log: () => {},
   });
 
@@ -134,6 +134,7 @@ describe("analyze_audio", () => {
           workspaceRoot: ws,
           analyzer,
           storage,
+          stems: new FakeStems(),
           log: () => {},
         },
       );

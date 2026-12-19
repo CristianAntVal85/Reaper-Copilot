@@ -1,6 +1,7 @@
 // Usage: pnpm evals:similarity [file]   (default: evals/similarity/pairs.json)
 // Analyzes each reference segment and render of the pairs file, prints the delta per metric and the Spearman
 // correlation between |delta| and the listening rating. Informative only: it never fails because of the correlation.
+import { DEFAULT_STEMS_PYTHON_PATH, PythonStems } from "@reaper-copilot/adapter-separation-py";
 import { readFile } from "node:fs/promises";
 import { PythonAnalyzer } from "@reaper-copilot/adapter-analysis-py";
 import { SqliteStorage } from "@reaper-copilot/adapter-storage-sqlite";
@@ -25,8 +26,9 @@ try {
     console.log(formatReport([]));
   } else {
     storage = new SqliteStorage({ path: databasePath(config.dataDir) });
+    const stems = new PythonStems({ pythonPath: config.stemsPython ?? DEFAULT_STEMS_PYTHON_PATH });
     const analyzer = new PythonAnalyzer(config.pythonPath === undefined ? {} : { pythonPath: config.pythonPath });
-    const results = await evaluatePairs({ workspaceRoot: config.workspaceRoot, analyzer, storage, log }, pairs);
+    const results = await evaluatePairs({ workspaceRoot: config.workspaceRoot, analyzer, storage, stems, log }, pairs);
     console.log(formatReport(results));
   }
 } catch (error) {

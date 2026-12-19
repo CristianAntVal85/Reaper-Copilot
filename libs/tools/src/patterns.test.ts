@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { FakeAnalyzer, FakeStorage } from "@reaper-copilot/testing";
+import { FakeAnalyzer, FakeStorage, FakeStems } from "@reaper-copilot/testing";
 import { afterEach, describe, expect, it } from "vitest";
 import { expandPattern } from "./expand-pattern.ts";
 import { listPatterns } from "./list-patterns.ts";
@@ -243,7 +243,7 @@ describe("list_patterns", () => {
     const patterns = await loadPatterns(path.join(ROOT, "patterns"));
     const presets = await loadPresets(path.join(ROOT, "presets"));
     const arrangements = await loadArrangements(path.join(ROOT, "arrangements"), patterns, presets);
-    const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), log: () => {}, patterns, arrangements };
+    const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), stems: new FakeStems(), log: () => {}, patterns, arrangements };
     const out = listPatterns.outputSchema.parse(await listPatterns.handler({}, ctx));
     expect(out.patterns).toEqual([
       expect.objectContaining({ id: "bass-long", part: "bass", bars: 4, octave: 2, notes: 4 }),
@@ -296,7 +296,7 @@ describe("list_patterns", () => {
     const patterns = await loadPatterns(path.join(ROOT, "patterns"));
     const presets = await loadPresets(path.join(ROOT, "presets"));
     const arrangements = await loadArrangements(path.join(ROOT, "arrangements"), patterns, presets);
-    const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), log: () => {}, patterns, arrangements };
+    const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), stems: new FakeStems(), log: () => {}, patterns, arrangements };
     const run = async (input: object) => listPatterns.outputSchema.parse(await listPatterns.handler(input, ctx));
     const all = await run({});
     expect(all.patterns).toHaveLength(patterns.length);
@@ -327,7 +327,7 @@ describe("list_patterns", () => {
   });
 
   it("is empty without patterns", async () => {
-    const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), log: () => {} };
+    const ctx = { workspaceRoot: "/ws", analyzer: new FakeAnalyzer(), storage: new FakeStorage(), stems: new FakeStems(), log: () => {} };
     expect(await listPatterns.handler({}, ctx)).toEqual({ patterns: [], arrangements: [] });
   });
 });
