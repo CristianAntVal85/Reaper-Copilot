@@ -1,4 +1,117 @@
 {
   "schemaVersion": 1,
-  "pairs": []
+  "pairs": [
+    {
+      "id": "hardcore-ref-vs-hardcore-drop1",
+      "style": "hardcore",
+      "reference": {
+        "path": "refs/hardcore-ref-1.mp3",
+        "startSec": 81.589,
+        "endSec": 101.794
+      },
+      "render": {
+        "path": "evals-renders/hardcore-drop1.wav"
+      },
+      "rating": 2,
+      "notes": "Drop 1 against Drop 1. Very little alike; the melody is completely different (no metric measures melody yet)."
+    },
+    {
+      "id": "hardstyle-ref-vs-hardstyle-drop1",
+      "style": "hardstyle",
+      "reference": {
+        "path": "refs/hardstyle-ref-1.mp3",
+        "startSec": 114.068,
+        "endSec": 138.075
+      },
+      "render": {
+        "path": "evals-renders/hardstyle-drop1.wav"
+      },
+      "rating": 2,
+      "notes": "Drop 1 against Drop 1. Very little alike; the melody is completely different (no metric measures melody yet)."
+    },
+    {
+      "id": "rawstyle-ref-vs-rawstyle-drop1",
+      "style": "rawstyle",
+      "reference": {
+        "path": "refs/rawstyle-ref-1.mp3",
+        "startSec": 66.458,
+        "endSec": 90.47
+      },
+      "render": {
+        "path": "evals-renders/rawstyle-drop1.wav"
+      },
+      "rating": 2,
+      "notes": "Drop 1 against Drop 1. Very little alike; the melody is completely different (no metric measures melody yet)."
+    },
+    {
+      "id": "uptempo-ref-vs-uptempo-drop1",
+      "style": "uptempo",
+      "reference": {
+        "path": "refs/uptempo-ref-1.mp3",
+        "startSec": 45.558,
+        "endSec": 65.78
+      },
+      "render": {
+        "path": "evals-renders/uptempo-drop1.wav"
+      },
+      "rating": 2,
+      "notes": "Drop 1 against Drop 1. Very little alike; the melody is completely different (no metric measures melody yet)."
+    },
+    {
+      "id": "newstyle-ref-vs-newstyle-drop1",
+      "style": "newstyle",
+      "reference": {
+        "path": "refs/newstyle-ref-1.mp3",
+        "startSec": 22.81,
+        "endSec": 45.397
+      },
+      "render": {
+        "path": "evals-renders/newstyle-drop1.wav"
+      },
+      "rating": 2,
+      "notes": "Drop 1 against Drop 1. Very little alike; the melody is completely different (no metric measures melody yet)."
+    },
+    {
+      "id": "uptempo-ref-vs-hardstyle-drop1",
+      "style": "uptempo",
+      "reference": {
+        "path": "refs/uptempo-ref-1.mp3",
+        "startSec": 45.558,
+        "endSec": 65.78
+      },
+      "render": {
+        "path": "evals-renders/hardstyle-drop1.wav"
+      },
+      "rating": 2,
+      "notes": "Drop 1 against Drop 1. Very little alike; the melody is completely different (no metric measures melody yet)."
+    },
+    {
+      "id": "hardstyle-ref-vs-hardcore-drop1",
+      "style": "hardstyle",
+      "reference": {
+        "path": "refs/hardstyle-ref-1.mp3",
+        "startSec": 114.068,
+        "endSec": 138.075
+      },
+      "render": {
+        "path": "evals-renders/hardcore-drop1.wav"
+      },
+      "rating": 2,
+      "notes": "Drop 1 against Drop 1. Very little alike; the melody is completely different (no metric measures melody yet)."
+    },
+    {
+      "id": "newstyle-ref-vs-uptempo-drop1",
+      "style": "newstyle",
+      "reference": {
+        "path": "refs/newstyle-ref-1.mp3",
+        "startSec": 22.81,
+        "endSec": 45.397
+      },
+      "render": {
+        "path": "evals-renders/uptempo-drop1.wav"
+      },
+      "rating": 2,
+      "notes": "Drop 1 against Drop 1. Very little alike; the melody is completely different (no metric measures melody yet)."
+    }
+  ]
 }

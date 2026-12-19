@@ -194,12 +194,20 @@ Orden aprobado por el usuario (2026-12-18), que se anota en la sección 13 del d
   - Hecho cuando:
     - la prueba con `FakeAnalyzer` comprueba la tabla, Spearman con valores conocidos y el rechazo de un par inválido;
     - `pnpm check` está en verde.
-- [ ] **T7. Medida real y notas de oído** (hilo principal, con Reaper).
+- [x] **T7. Medida real y notas de oído** (hilo principal, con Reaper).
   - Qué incluye:
     - criterios de salida 2 a 5 con Reaper real y las referencias en local;
     - ajustar el umbral de golpes si el riesgo 2 se cumple;
     - el usuario elige de 3 a 5 pares, escucha y pone la nota (criterio 6), y se ejecuta `pnpm evals:similarity`.
   - Hecho cuando las medidas están anotadas en este plan y `pairs.json` tiene las notas.
+  - Medidas (2026-12-19), con renders del Drop 1 de cada estructura y su receta `-loud` en `workspace/evals-renders/` y las referencias en `workspace/refs/` (solo en local):
+    - **Criterio 2:** `decayMs` del bombo solo: newstyle 162,5 ms y hardstyle 316,4 ms (63 golpes cada uno). Centroide en `hardcore-2`: hi-hat 9124 Hz > caja 4245 Hz > bombo 537 Hz. La caja se midió en el Build-up y el bombo en el Kick section, donde suenan solos.
+    - **Riesgo 2 cumplido:** el pad real de Vital daba 42 golpes, por el batido de sus voces desafinadas (de 6 a 10 dB en la envolvente de 256 muestras). La prueba de golpe pasa a una envolvente de 2048 muestras con 100 ms hacia atrás y pide 6 dB de subida y 6 dB de caída (antes, 3). El ataque y la caída se siguen midiendo con la envolvente fina. Con eso, el bombo, la caja y el hi-hat sueltos conservan todos sus golpes y el pad da 0. Las mezclas completas también dan 0: la envolvente solo se mide en partes sueltas hasta los stems de F25. `ANALYSIS_REVISION` pasa a 3, y hay una prueba con un pad desafinado (con el código anterior daba 4 golpes).
+    - **Criterio 3:** el Drop 1 de la referencia hardcore (81,589-101,794 s, de `analyze_structure`) devuelve `segment`. La segunda llamada da `cacheHits=1` (39 ms frente a 2,8 s) y un tramo de 190 a 200 s, sobre un audio de 192,6 s, da `out_of_range`.
+    - **Criterio 4:** `compare_audio` entre ese tramo y el render del Drop 1 de `hardcore-2` devuelve 16 métricas con `delta`.
+    - **Criterio 5:** con una tarea de dos criterios, el de `timbre.centroidHz` (1000-3000 Hz) da `pass` sobre el render del pad (2185 Hz) y el de `envelope.decayMs` da `unmeasured`.
+    - **Criterio 6:** 8 pares en `pairs.json`, 5 del mismo estilo y 3 cruzados (el plan decía de 3 a 5 pares; se subió a 8 para que Spearman tuviera algo de base). El usuario les puso a todos un 2: «muy poco parecido; las melodías son otras por completo». Con las notas iguales, Spearman da `n/a` en todas las métricas. La evaluación queda como línea base para repetirla tras F24.
+    - **Hallazgo para F24:** los 8 renders salen más oscuros que su referencia (centroide de −470 a −4270 Hz, banda `high` de −6 a −29 dB) y de 1 a 2 dB más bajos. La melodía no la mide ninguna métrica: es la propuesta G (F25).
 - [ ] **T8. Documentos.**
   - Qué incluye:
     - documento maestro v2.31: 5.2 (ampliación), 8.1 (contrato v3, tramo, código 4), 9.2 (métricas y la regla de `hits`) y 13 (fila de la fase 5 y la hoja F23-F26);
