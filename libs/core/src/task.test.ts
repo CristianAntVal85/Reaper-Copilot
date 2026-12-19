@@ -20,9 +20,11 @@ function features(over: {
   matches?: boolean | null;
   crest?: number;
   lufs?: number;
+  hits?: number;
 }): AudioFeatures {
   return AudioFeaturesSchema.parse({
-    schemaVersion: 2,
+    schemaVersion: 3,
+    segment: null,
     file: { sha256: "a".repeat(64), durationSec: over.durationSec ?? 5.646, sampleRate: 44100, channels: 2 },
     tempo: {
       bpm: over.bpm ?? 170,
@@ -37,6 +39,8 @@ function features(over: {
     loudness: { integratedLufs: over.lufs ?? -8, peakDb: -0.4 },
     bands: { sub: -18, bass: -12, lowMid: -14, mid: -15, highMid: -17, high: -22 },
     dynamics: { crestFactorDb: over.crest ?? 7.9 },
+    timbre: { centroidHz: 2000, rolloffHz: 6000, flatness: 0.05 },
+    envelope: { hits: over.hits ?? 8, attackMs: 4, decayMs: 200 },
   });
 }
 
@@ -186,6 +190,26 @@ describe("evaluateCriteria", () => {
     const c: TaskCriterion = { id: "faster", derived: false, metric: "tempo.bpm", basis: "delta", min: 5, max: null };
     const r = evaluateCriteria([c], features({ bpm: 170 }), features({ bpm: 150, confidence: 0.05 }));
     expect(r.results[0]?.status).toBe("unmeasured");
+  });
+
+  it("marks envelope criteria unmeasured when the render has no hits", () => {
+    const c: TaskCriterion = { id: "tail", derived: false, metric: "envelope.decayMs", basis: "absolute", min: 100, max: 300 };
+    expect(evaluateCriteria([c], features({}), null).results[0]).toMatchObject({ status: "pass", measured: 200 });
+    const r = evaluateCriteria([c], features({ hits: 0 }), null);
+    expect(r.results[0]).toMatchObject({ status: "unmeasured", measured: 200 });
+    expect(r.pass).toBe(true);
+  });
+
+  it("marks envelope delta criteria unmeasured when render or source have no hits", () => {
+    const c: TaskCriterion = { id: "tail", derived: false, metric: "envelope.attackMs", basis: "delta", min: null, max: 1 };
+    expect(evaluateCriteria([c], features({}), features({})).results[0]?.status).toBe("pass");
+    expect(evaluateCriteria([c], features({ hits: 0 }), features({})).results[0]?.status).toBe("unmeasured");
+    expect(evaluateCriteria([c], features({}), features({ hits: 0 })).results[0]?.status).toBe("unmeasured");
+  });
+
+  it("keeps an absolute envelope criterion measured when only the source has no hits", () => {
+    const c: TaskCriterion = { id: "tail", derived: false, metric: "envelope.decayMs", basis: "absolute", min: 100, max: 300 };
+    expect(evaluateCriteria([c], features({}), features({ hits: 0 })).results[0]?.status).toBe("pass");
   });
 
   it("computes delta as render minus source with 2 decimals", () => {

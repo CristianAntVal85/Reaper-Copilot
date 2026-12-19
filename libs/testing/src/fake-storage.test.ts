@@ -5,7 +5,7 @@ import { describeStorageBehaviour } from "./storage-behaviour.ts";
 
 describeStorageBehaviour("FakeStorage", async () => new FakeStorage());
 
-const KEY = { sha256: "a".repeat(64), targetBpm: null, revision: "r1" };
+const KEY = { sha256: "a".repeat(64), targetBpm: null, revision: "r1", startSec: null, endSec: null };
 
 describe("FakeStorage", () => {
   it("logs every call, in order", async () => {

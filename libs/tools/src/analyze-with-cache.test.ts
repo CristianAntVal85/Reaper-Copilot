@@ -93,6 +93,20 @@ describe("analyzeWithCache", () => {
     expect(analyzer.calls).toHaveLength(3);
   });
 
+  it("keys on the segment: with, without and other segments do not share cache", async () => {
+    const a = { startSec: 10, endSec: 20 };
+    await analyzeWithCache(ctx, file);
+    expect((await analyzeWithCache(ctx, file, a)).cacheHit).toBe(false);
+    expect((await analyzeWithCache(ctx, file, { startSec: 10, endSec: 30 })).cacheHit).toBe(false);
+    expect((await analyzeWithCache(ctx, file, a)).cacheHit).toBe(true);
+    expect((await analyzeWithCache(ctx, file)).cacheHit).toBe(true);
+    expect(analyzer.calls).toHaveLength(3);
+    expect(analyzer.calls[1]?.options).toEqual(a);
+    expect(storage.calls.find((c) => c.method === "putCachedAnalysis" && c.key.startSec === 10)).toMatchObject({
+      key: { startSec: 10, endSec: 20 },
+    });
+  });
+
   it("re-analyzes when the cache revision changes", async () => {
     await analyzeWithCache(ctx, file);
     const bumped = await analyzeWithCache(ctx, file, {}, `${ANALYSIS_CACHE_REVISION}-next`);

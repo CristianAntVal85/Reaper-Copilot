@@ -4,13 +4,16 @@ import { AudioFeaturesSchema, type ReplayAssets, type ReplayRun } from "@reaper-
 export const SAMPLE_TASK_ID = "11111111-1111-4111-8111-111111111111";
 
 const features = AudioFeaturesSchema.parse({
-  schemaVersion: 2,
+  schemaVersion: 3,
   file: { sha256: "a".repeat(64), durationSec: 5.647, sampleRate: 44100, channels: 2 },
+  segment: null,
   tempo: { bpm: 170, confidence: 0.9, alternatives: [85, 340], target: null },
   key: { tonic: "A", mode: "minor", confidence: 0.8 },
   loudness: { integratedLufs: -14, peakDb: -1 },
   bands: { sub: -30, bass: -20, lowMid: -22, mid: -24, highMid: -28, high: -35 },
   dynamics: { crestFactorDb: 12 },
+  timbre: { centroidHz: 2000, rolloffHz: 6000, flatness: 0.05 },
+  envelope: { hits: 8, attackMs: 4, decayMs: 200 },
 });
 
 function assets(): ReplayAssets {

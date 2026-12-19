@@ -57,7 +57,7 @@ const V1_SQL = `CREATE TABLE analysis_cache (
 let counter = 0;
 describeStorageBehaviour("SqliteStorage", async () => open(join(dir, `case-${counter++}.db`)));
 
-const KEY: AnalysisCacheKey = { sha256: "a".repeat(64), targetBpm: null, revision: "r1" };
+const KEY: AnalysisCacheKey = { sha256: "a".repeat(64), targetBpm: null, revision: "r1", startSec: null, endSec: null };
 
 describe("SqliteStorage", () => {
   it("creates missing parent directories and the database", async () => {
@@ -79,7 +79,7 @@ describe("SqliteStorage", () => {
     open(path).close();
     open(path);
     const raw = new DatabaseSync(path);
-    expect(raw.prepare("SELECT version FROM schema_version").all()).toEqual([{ version: 1 }, { version: 2 }]);
+    expect(raw.prepare("SELECT version FROM schema_version").all()).toEqual([{ version: 1 }, { version: 2 }, { version: 3 }]);
     raw.close();
   });
 
@@ -118,10 +118,10 @@ describe("SqliteStorage", () => {
     open(path).close();
     const raw = new DatabaseSync(path);
     const insert = raw.prepare(
-      "INSERT INTO analysis_cache VALUES (?, ?, ?, ?, '2026-01-01T00:00:00Z')",
+      "INSERT INTO analysis_cache VALUES (?, ?, ?, ?, ?, ?, '2026-01-01T00:00:00Z')",
     );
-    insert.run(KEY.sha256, 0, "r1", JSON.stringify({ schemaVersion: 1 }));
-    insert.run(KEY.sha256, 0, "r2", "not json");
+    insert.run(KEY.sha256, 0, -1, -1, "r1", JSON.stringify({ schemaVersion: 1 }));
+    insert.run(KEY.sha256, 0, -1, -1, "r2", "not json");
     raw.close();
     const storage = open(path);
     expect(await storage.getCachedAnalysis(KEY)).toBeNull();
@@ -154,6 +154,41 @@ describe("SqliteStorage", () => {
     expect(trace).toMatchObject({ step: 1, tool: "analyze_audio", taskId: null });
     await storage.recordToolCall({ ...(trace as NonNullable<typeof trace>), step: 2, taskId: "t1" });
     expect((await storage.listToolCalls()).map((t) => t.taskId)).toEqual(["t1", null]);
+  });
+
+  it("migrates a version 2 database keeping tasks, verifications and traces, and keys by segment", async () => {
+    const path = join(dir, "v2.db");
+    const raw = new DatabaseSync(path);
+    raw.exec(V1_SQL);
+    raw.exec(
+      `CREATE TABLE tasks (task_id TEXT PRIMARY KEY, created_at TEXT NOT NULL, task_json TEXT NOT NULL);
+       CREATE TABLE task_verifications (
+         task_id TEXT NOT NULL, attempt INTEGER NOT NULL, verified_at TEXT NOT NULL,
+         verification_json TEXT NOT NULL, UNIQUE (task_id, attempt)
+       );
+       ALTER TABLE tool_calls ADD COLUMN task_id TEXT;
+       CREATE TABLE schema_version (version INTEGER NOT NULL);
+       INSERT INTO schema_version VALUES (1);
+       INSERT INTO schema_version VALUES (2);
+       INSERT INTO tasks VALUES ('t1', '2026-01-01T00:00:00Z', '{}');
+       INSERT INTO task_verifications VALUES ('t1', 1, '2026-01-01T00:00:00Z', '{}');
+       INSERT INTO analysis_cache VALUES ('${KEY.sha256}', 0, 'r1', '{}', '2026-01-01T00:00:00Z');
+       INSERT INTO tool_calls (session_id, step, tool, args_json, ok, result_json, error_code, duration_ms, started_at, cache_hits, task_id)
+         VALUES ('s', 1, 'analyze_audio', '{}', 1, '{}', NULL, 3, '2026-01-01T00:00:00.000Z', 0, 't1');`,
+    );
+    raw.close();
+    const storage = open(path);
+    expect((await storage.listToolCalls()).map((t) => t.taskId)).toEqual(["t1"]);
+    expect(await storage.getCachedAnalysis(KEY)).toBeNull();
+    await storage.putCachedAnalysis(KEY, FEATURES);
+    await storage.putCachedAnalysis({ ...KEY, startSec: 1, endSec: 5 }, { ...FEATURES, segment: { startSec: 1, endSec: 5 } });
+    expect((await storage.getCachedAnalysis(KEY))?.segment).toBeNull();
+    expect((await storage.getCachedAnalysis({ ...KEY, startSec: 1, endSec: 5 }))?.segment).toEqual({ startSec: 1, endSec: 5 });
+    storage.close();
+    const check = new DatabaseSync(path);
+    expect(check.prepare("SELECT COUNT(*) AS n FROM tasks").get()).toEqual({ n: 1 });
+    expect(check.prepare("SELECT COUNT(*) AS n FROM task_verifications").get()).toEqual({ n: 1 });
+    check.close();
   });
 
   it("throws for a stored task that fails the schema, and returns null for a missing one", async () => {

@@ -14,6 +14,11 @@ export const FEATURE_METRICS = [
   "bands.highMid",
   "bands.high",
   "dynamics.crestFactorDb",
+  "timbre.centroidHz",
+  "timbre.rolloffHz",
+  "timbre.flatness",
+  "envelope.attackMs",
+  "envelope.decayMs",
 ] as const;
 
 export type FeatureMetric = (typeof FEATURE_METRICS)[number];
@@ -30,6 +35,11 @@ const METRIC_READERS: Record<FeatureMetric, (f: AudioFeatures) => number> = {
   "bands.highMid": (f) => f.bands.highMid,
   "bands.high": (f) => f.bands.high,
   "dynamics.crestFactorDb": (f) => f.dynamics.crestFactorDb,
+  "timbre.centroidHz": (f) => f.timbre.centroidHz,
+  "timbre.rolloffHz": (f) => f.timbre.rolloffHz,
+  "timbre.flatness": (f) => f.timbre.flatness,
+  "envelope.attackMs": (f) => f.envelope.attackMs,
+  "envelope.decayMs": (f) => f.envelope.decayMs,
 };
 
 export function readMetric(features: AudioFeatures, metric: FeatureMetric): number {

@@ -82,8 +82,20 @@ describe("PythonAnalyzer with the real analysis package", () => {
 
   it("returns tempo.target as null without a target", async () => {
     const features = await analyzer.analyze(asAssetPath(wavPath));
-    expect(features.schemaVersion).toBe(2);
+    expect(features.schemaVersion).toBe(3);
     expect(features.tempo.target).toBeNull();
+  });
+
+  it("analyzes a valid segment and reports it", async () => {
+    const features = await analyzer.analyze(asAssetPath(wavPath), { startSec: 2, endSec: 6 });
+    expect(AudioFeaturesSchema.safeParse(features).success).toBe(true);
+    expect(features.segment).toEqual({ startSec: 2, endSec: 6 });
+  });
+
+  it("reports out_of_range for a segment beyond the audio", async () => {
+    const error = await analyzer.analyze(asAssetPath(wavPath), { startSec: 8, endSec: 30 }).catch((e) => e);
+    expect(error).toBeInstanceOf(CopilotError);
+    expect(error.code).toBe("out_of_range");
   });
 
   it("proposes a structure for a generated WAV and the result passes the contract", async () => {

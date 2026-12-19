@@ -12,6 +12,11 @@ export const METRIC_LABELS: Record<FeatureMetric, string> = {
   "bands.highMid": "High-mid band (dB)",
   "bands.high": "High band (dB)",
   "dynamics.crestFactorDb": "Crest factor (dB)",
+  "timbre.centroidHz": "Spectral centroid (Hz)",
+  "timbre.rolloffHz": "Spectral rolloff (Hz)",
+  "timbre.flatness": "Spectral flatness (0-1)",
+  "envelope.attackMs": "Attack (ms)",
+  "envelope.decayMs": "Decay to -12 dB (ms)",
 };
 
 export function basisLabel(basis: CriterionResult["basis"]): string {

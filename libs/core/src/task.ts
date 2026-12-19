@@ -295,8 +295,13 @@ export function evaluateCriteria(
           source !== null &&
           source.tempo.confidence < TEMPO_CONFIDENCE_THRESHOLD));
 
+    const noHits =
+      metric.startsWith("envelope.") &&
+      (render.envelope.hits === 0 ||
+        (c.basis === "delta" && source !== null && source.envelope.hits === 0));
+
     let status: CriterionResult["status"];
-    if (lowConfidence) {
+    if (lowConfidence || noHits) {
       status = "unmeasured";
     } else if (c.derived && c.id === "tempo" && render.tempo.target !== null) {
       status = render.tempo.target.matches ? "pass" : "fail";

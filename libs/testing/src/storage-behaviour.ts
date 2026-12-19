@@ -13,7 +13,7 @@ import { SAMPLE_AUDIO_FEATURES } from "./fake-analyzer.ts";
 
 const FEATURES = SAMPLE_AUDIO_FEATURES;
 
-const KEY: AnalysisCacheKey = { sha256: "a".repeat(64), targetBpm: null, revision: "r1" };
+const KEY: AnalysisCacheKey = { sha256: "a".repeat(64), targetBpm: null, revision: "r1", startSec: null, endSec: null };
 
 function trace(step: number, overrides: Partial<ToolCallTrace> = {}): ToolCallTrace {
   return {
@@ -108,6 +108,8 @@ export function describeStorageBehaviour(name: string, create: () => Promise<Sto
         { ...KEY, targetBpm: 120 },
         { ...KEY, targetBpm: 121 },
         { ...KEY, revision: "r2" },
+        { ...KEY, startSec: 10, endSec: 20 },
+        { ...KEY, startSec: 10, endSec: 30 },
         { ...KEY, sha256: "b".repeat(64) },
       ];
       for (const [i, key] of keys.entries()) {

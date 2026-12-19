@@ -12,7 +12,7 @@ const okTrace = {
   tool: "analyze_audio",
   args: { path: "demo/a.mp3" },
   ok: true,
-  result: { schemaVersion: 2 },
+  result: { schemaVersion: 3 },
   errorCode: null,
   durationMs: 12.5,
   startedAt: "2026-11-16T10:00:00.000Z",
@@ -23,14 +23,23 @@ const okTrace = {
 const failedTrace = { ...okTrace, ok: false, result: null, errorCode: "file_not_found" };
 
 describe("AnalysisCacheKeySchema", () => {
-  const key = { sha256: "a".repeat(64), targetBpm: null, revision: ANALYSIS_CACHE_REVISION };
+  const key = { sha256: "a".repeat(64), targetBpm: null, revision: ANALYSIS_CACHE_REVISION, startSec: null, endSec: null };
 
   it("accepts a key with and without target", () => {
     expect(AnalysisCacheKeySchema.safeParse(key).success).toBe(true);
     expect(AnalysisCacheKeySchema.safeParse({ ...key, targetBpm: 190 }).success).toBe(true);
   });
 
+  it("accepts a key with a segment", () => {
+    expect(AnalysisCacheKeySchema.safeParse({ ...key, startSec: 45, endSec: 67.1 }).success).toBe(true);
+  });
+
   it.each<[string, unknown]>([
+    ["only startSec", { ...key, startSec: 1 }],
+    ["only endSec", { ...key, endSec: 5 }],
+    ["negative startSec", { ...key, startSec: -1, endSec: 5 }],
+    ["NaN endSec", { ...key, startSec: 1, endSec: NaN }],
+    ["missing segment fields", { sha256: key.sha256, targetBpm: null, revision: key.revision }],
     ["bad sha256", { ...key, sha256: "xyz" }],
     ["zero target", { ...key, targetBpm: 0 }],
     ["missing target", { sha256: key.sha256, revision: key.revision }],
@@ -42,7 +51,7 @@ describe("AnalysisCacheKeySchema", () => {
   });
 
   it("builds the revision from the schema version and the analysis revision", () => {
-    expect(ANALYSIS_CACHE_REVISION).toBe("2.2");
+    expect(ANALYSIS_CACHE_REVISION).toBe("3.3");
   });
 });
 

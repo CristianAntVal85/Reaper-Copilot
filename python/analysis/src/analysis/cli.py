@@ -5,15 +5,16 @@ import sys
 from pathlib import Path
 
 from analysis import __version__
-from analysis.audio import load, to_mono
+from analysis.audio import crop, load, to_mono
 from analysis.errors import AnalysisError, analysis_failed
 from analysis.key import estimate_key
 from analysis.replay import replay_assets
 from analysis.structure import analyze_structure
 from analysis.levels import band_energies_db, crest_factor_db, integrated_lufs, peak_db
 from analysis.tempo import SAMPLE_RATE, estimate_tempo
+from analysis.timbre import envelope_features, timbre_features
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 
 class _Parser(argparse.ArgumentParser):
@@ -30,6 +31,13 @@ def _positive_finite(text: str) -> float:
     return value
 
 
+def _finite(text: str) -> float:
+    value = float(text)
+    if not math.isfinite(value):
+        raise argparse.ArgumentTypeError("must be a finite number")
+    return value
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = _Parser(prog="analysis")
     parser.add_argument("--version", action="version", version=__version__)
@@ -37,6 +45,8 @@ def _build_parser() -> argparse.ArgumentParser:
     analyze = commands.add_parser("analyze", help="analyze an audio file and print JSON")
     analyze.add_argument("path", type=Path)
     analyze.add_argument("--target-bpm", type=_positive_finite, default=None)
+    analyze.add_argument("--start-sec", type=_finite, default=None)
+    analyze.add_argument("--end-sec", type=_finite, default=None)
     structure = commands.add_parser("structure", help="propose song sections on a bar grid and print JSON")
     structure.add_argument("--target-bpm", type=_positive_finite, default=None)
     structure.add_argument("path", type=Path)
@@ -46,18 +56,29 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def analyze(path: Path, target_bpm: float | None) -> dict:
-    audio = load(path)
+def analyze(
+    path: Path,
+    target_bpm: float | None,
+    start_sec: float | None = None,
+    end_sec: float | None = None,
+) -> dict:
+    whole = load(path)
+    audio = whole
+    segment = None
+    if start_sec is not None and end_sec is not None:
+        audio = crop(whole, start_sec, end_sec)
+        segment = {"startSec": round(start_sec, 3), "endSec": round(end_sec, 3)}
     tempo = estimate_tempo(to_mono(audio, SAMPLE_RATE), target_bpm)
     key = estimate_key(audio)
     return {
         "schemaVersion": SCHEMA_VERSION,
         "file": {
-            "sha256": audio.sha256,
-            "durationSec": audio.duration_sec,
-            "sampleRate": audio.sample_rate,
-            "channels": audio.channels,
+            "sha256": whole.sha256,
+            "durationSec": whole.duration_sec,
+            "sampleRate": whole.sample_rate,
+            "channels": whole.channels,
         },
+        "segment": segment,
         "tempo": {
             "bpm": tempo.bpm,
             "confidence": tempo.confidence,
@@ -81,11 +102,16 @@ def analyze(path: Path, target_bpm: float | None) -> dict:
         },
         "bands": {name: round(value, 2) for name, value in band_energies_db(audio).items()},
         "dynamics": {"crestFactorDb": round(crest_factor_db(audio), 2)},
+        "timbre": timbre_features(audio),
+        "envelope": envelope_features(audio),
     }
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = _build_parser().parse_args(argv)
+    parser = _build_parser()
+    args = parser.parse_args(argv)
+    if args.command == "analyze" and (args.start_sec is None) != (args.end_sec is None):
+        parser.error("--start-sec and --end-sec must be given together")
     try:
         try:
             if args.command == "replay-assets":
@@ -93,7 +119,7 @@ def main(argv: list[str] | None = None) -> int:
             elif args.command == "structure":
                 result = analyze_structure(args.path, args.target_bpm)
             else:
-                result = analyze(args.path, args.target_bpm)
+                result = analyze(args.path, args.target_bpm, args.start_sec, args.end_sec)
         except AnalysisError:
             raise
         except Exception as error:
