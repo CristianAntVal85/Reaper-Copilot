@@ -11,14 +11,15 @@ Orden aprobado por el usuario (2026-12-18), que se anota en la sección 13 del d
 | Fase | Contenido (letras del PDF) |
 |---|---|
 | **F23** (esta) | A: descriptores de timbre y envolvente en `AudioFeatures` v3 · B: analizar y comparar un tramo (`startSec`/`endSec`) · I: pares de evaluación con la nota de oído del usuario |
-| F24 | C: criterio `basis: "reference"` · D: preset `eq_match` · espectro en tercios de octava · primer `tune_preset` (EQ y drive) |
-| F25 | E: separación en stems (Demucs, con aprobación de la dependencia) · F: perfil de un golpe de bombo → knobs de Vital · G: transcripción del riff (basic-pitch) → `sections` |
+| F24 | E: separación en stems (Demucs, con aprobación de la dependencia) · F: perfil de un golpe de bombo → knobs de Vital · G: transcripción del riff (basic-pitch) → `sections` |
+| F25 | C: criterio `basis: "reference"` · D: preset `eq_match` · espectro en tercios de octava · primer `tune_preset` (EQ y drive) |
 | F26 | H: `tune_preset` sobre todos los knobs de un arreglo, con presupuesto de renders |
 
 **Decisiones del usuario (2026-12-18):**
 - F22 se cierra antes de empezar F23.
 - La «puntuación» de I es la nota de oído del usuario, de 1 a 5, por par referencia/render. Sirve para comprobar en F24 que la distancia ordena los pares igual que el oído.
 - El espectro en tercios de octava se deja para F24: en F23 solo entran escalares, para no gastar contexto del LLM antes de tiempo.
+- **Cambio de orden (2026-12-19), tras la escucha de la T7:** la melodía va primero. Las fases E-F-G del PDF (stems, perfil de golpe, riff) pasan a F24, y C-D (criterio `reference`, `eq_match`, espectro en tercios, primer `tune_preset`) a F25. En el PDF iban al revés. Donde este plan dice F24 para el espectro, el criterio `reference` o la calibración de la distancia, hay que leer F25.
 
 **Entra:**
 - `AudioFeatures` v3: bloques `timbre` (`centroidHz`, `rolloffHz`, `flatness`) y `envelope` (`hits`, `attackMs`, `decayMs`), y `segment` (el tramo medido o `null`).
