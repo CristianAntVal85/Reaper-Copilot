@@ -166,7 +166,7 @@ describe("apply_mix", () => {
   });
 
   it.each([
-    ["uptempo-1-loud", [-12, -12, 3, -2, -6]],
+    ["uptempo-1-loud", [-12, -12, 3, -2, -2]],
     ["uptempo-2-loud", [-12, -12, 3, -2, -7]],
   ])("applies the shipped %s: four kick layers and Lead faders, a 2-FX master chain, one undo step, nothing missing", async (id, levels) => {
     const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../reaper");
