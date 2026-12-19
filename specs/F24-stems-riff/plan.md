@@ -181,7 +181,7 @@ export interface StemsPort {
   - Hecho cuando:
     - `pytest` pasa con la melodía sintética del criterio 2, una separación real de 5 s de señal sintética (4 WAV con la forma esperada), los argumentos que faltan (código 1), un archivo inexistente (2), un tramo de más de 60 s o fuera del audio (4), una carpeta de salida que ya existe (1) y la falta de pesos simulada (5);
     - la salida cumple el JSON de la sección 2.
-- [ ] **T3. Contratos en el núcleo.**
+- [x] **T3. Contratos en el núcleo.**
   - Qué incluye:
     - `stems.ts` con los esquemas y `riffToSections`;
     - `StemsPort`;
