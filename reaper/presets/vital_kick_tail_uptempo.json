@@ -3,7 +3,7 @@
   "styles": [
     "uptempo"
   ],
-  "description": "Vital synthesizer, uptempo kick tail layer: a saw on the note plus a second saw two octaves up, through a low-pass filter and strong distortion. Envelope 1 delays its start by 245 ms and then sustains until the note ends (release 10 ms), so the dirty tail rings in the last part of each beat. It is an instrument: put it first on its own MIDI track with the same notes as the other uptempo kick layers (around F1). The notes must be long (kick-4x4-long, kick-4x4-break): a note shorter than start is silent. Measured at 160 BPM on F1 in the 16-bar Drop 1 of uptempo-2, fader 0: bass -13.4 dB, sub -16.6, lowMid -20.8, mid -21.3, integratedLufs -11.2, peak -3.0 dB. With the second saw the mids of the tail sit 4.7 dB below its sub; without it, 15.6 dB below.",
+  "description": "Vital synthesizer, uptempo kick tail layer: a saw on the note plus a second saw two octaves up, through a low-pass filter and strong distortion. Envelope 1 delays its start by 150 ms and then sustains until the note ends (release 10 ms), so the dirty tail fills most of each beat, as the distorted body of an uptempo kick does. It is an instrument: put it first on its own MIDI track with the same notes as the other uptempo kick layers (around F1). The notes must be long (kick-4x4-long, kick-4x4-break): a note shorter than start is silent. Tuned by ear on 2026-12-19 against the bass stem of the style's reference Drop 1 (start 245 ms left only about 70 ms of tail per beat at 190 BPM). Measured with the new sub at 189.89 BPM on F in the 16-bar Drop 1 of uptempo-1 (mix uptempo-1-loud), on the Demucs bass stem of the render: centroid 1983 Hz (reference 2193), mid -19.9 dB (reference -16.3), crest factor 6.1 dB (reference 3.8).",
   "fx": [
     {
       "plugin": "Vital (Vital Audio)",
@@ -74,7 +74,7 @@
       "unit": "s",
       "min": 0.15,
       "max": 0.35,
-      "default": 0.245
+      "default": 0.15
     },
     "drive": {
       "description": "Vital distortion drive; more is harder and louder",
